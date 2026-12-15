@@ -96,3 +96,13 @@ Research and the prioritised roadmap: Claude Doc "AI Unleashed Academy: improvem
 - Families page: third tab, a one-page Principal's brief (what the school gets, what it asks, risks handled, three steps to start).
 - Teacher: tap a student's name for a side panel with progress, a suggested next step and a buddy who has finished the lab they're stuck on. Future Me and App Studio added to the progress table (ACTIVITIES). Scheme of work now covers all 11 modules over 12 weeks, with the €200 project as a parallel strand in weeks 6 to 11.
 - AI or Real?: voice-clone scam call simulator ("Is it really Mam?"), done key `aor:scam`, +30 XP.
+
+## v27 to v39 (15 to 16 Dec 2026, 23:20 to midnight)
+- AI Pulse: an anonymous class poll in every drop (`poll` field on each drop, vote kept in localStorage `aiu-poll-<id>`). The December drop links to the scam call sim.
+- Teacher: "Before your first lesson" onboarding checklist (localStorage `aiu-teacher-start`). The student side panel opens the matching cover lesson. Cover lessons added for Module 6 (`aor`) and Module 8 (`future`), so every module now has one.
+- €200 project: a what-if sales slider with a break-even chart, a remove button on budget items, and a live website preview beside the builder prompt.
+- Expo wall (`#expo`, views/Expo.tsx): every team's pitch card, €300 of pretend money in €100 chunks, and an investment leaderboard. Done key `expo:invest`.
+- Portfolio: a "Wrapped"-style 7-slide story (components/wrapped.tsx), built only from the student's own progress.
+- Final boss (`#boss`, views/Boss.tsx): 12 timed questions across all modules, 3 hearts, combos, a relaxed no-timer mode, and the Boss Slayer medal (`boss:win`, +150 XP). The Modules page has a project chapter (P1, Expo, Boss). Up next on the dashboard points to the boss, then the Expo, once every lab is done.
+- Quizzes: `mixOrder(n, key)` in ui.tsx gives a stable shuffled option order (Launch, Pulse, daily recall). The Boss shuffles per run.
+- The Principal's brief is reachable from the welcome page without signing in. PageHead back links are role-aware.
