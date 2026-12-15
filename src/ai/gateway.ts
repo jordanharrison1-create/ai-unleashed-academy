@@ -40,10 +40,10 @@ const RX: Record<Pillar, RegExp[]> = {
     /\b(write|create|make|plan|list|give|explain|design|suggest|come up with|draft|build|compare|summari[sz]e|brainstorm|help me|generate|rewrite|organi[sz]e)\b/gi,
   ],
   format: [
-    /\b(table|bullet(s| points)?|list|numbered|steps?|headings?|paragraphs?|sentences?|words?|one[- ]line|short|email|timetable|schedule|columns?|format|emoji-free|under \d+|max(imum)? \d+|\d+ (ideas|points|options|names|tips|steps|days|questions))\b/gi,
+    /\b(one (question )?at a time|corrections?|in (irish|english)|one page|one-page|timetable|table|bullet(s| points)?|list|numbered|steps?|headings?|paragraphs?|sentences?|words?|one[- ]line|short|email|timetable|schedule|columns?|format|emoji-free|under \d+|max(imum)? \d+|\d+ (ideas|points|options|names|tips|steps|days|questions))\b/gi,
   ],
   warnings: [
-    /\b(don'?t|do not|avoid|never|without|make sure|must|only|no more than|careful|check|not too|nothing|instead of|keep it)\b/gi,
+    /\b(don'?t|do not|avoid|never|without|make sure|must|only|no more than|careful|check|not too|nothing|instead of|keep it|keep the|only use|leave out|no|ban)\b/gi,
   ],
   context: [
     /\b(i'?m|i am|we'?re|we are|our|my|for (a|my|our)|years? old|ty|transition year|students?|class|school|budget|€\s?\d+|\d+\s?euro|because|so that|audience|first years?|parents?|teacher|leaving cert|junior cert|irish|ireland|town|club)\b/gi,
@@ -69,10 +69,14 @@ export function coachOffline(prompt: string, ch: Challenge): CoachResult {
     const score = scoreFor(id, found, words)
     return { id, score, found, tip: ch.tips[id] }
   })
-  const total = pillars.reduce((a, b) => a + b.score, 0)
+  // Guard against keyword stuffing: four real parts need room to say something
+  const raw = pillars.reduce((a, b) => a + b.score, 0)
+  const stuffed = words < 15 && raw > 7
+  const total = stuffed ? 7 : raw
   const weakest = [...pillars].sort((a, b) => a.score - b.score)[0]
-  const headline =
-    total >= 11
+  const headline = stuffed
+    ? 'Lots of the right words, but too short to really say them. Add real detail to each part.'
+    : total >= 11
       ? 'Elite prompt. An AI would know exactly what to do with this.'
       : total >= 8
         ? `Strong. Level up your ${PILLARS.find((p) => p.id === weakest.id)!.name} and it's elite.`
@@ -176,5 +180,47 @@ export const CHALLENGES: Challenge[] = [
       'ChatGPT is a large language model based on the transformer architecture. It uses self-attention mechanisms over tokenised input sequences to generate probabilistic outputs…',
     strongOutput:
       "You know how your phone suggests the next word when you're texting? A chatbot is that, but massive. It read a huge amount of text and got really good at guessing what word comes next, one word at a time. That's why it sounds smart, and also why it can confidently say things that aren't true: it's guessing, not looking things up.",
+  },
+  {
+    id: 'cv',
+    title: 'CV for TY work experience',
+    brief: 'You need a one-page CV to send to a local business for your TY work placement. Get the AI to help you make it.',
+    starter: 'write my cv',
+    tips: {
+      goal: 'Say what the CV is for and what you want back: a draft, or feedback on yours?',
+      format: 'One page? Which headings? Bullet points under each?',
+      warnings: 'Never invent experience. No full address or date of birth on a CV you send out.',
+      context: 'Your year, the placement you want, and the real things you have done (sport, clubs, part-time work).',
+    },
+    upgrade: {
+      goal: 'Help me draft a one-page CV for a TY work placement at a local vet.',
+      format: 'Use the headings Profile, Education, Experience, Skills and Interests, with short bullet points.',
+      warnings: "Only use the facts I give you and don't add skills I haven't mentioned. Leave out my address.",
+      context: "I'm 15, in TY, I volunteer at the dog shelter on Saturdays, I play camogie and I've got a junior first aid cert.",
+    },
+    weakOutput: 'CURRICULUM VITAE\n\nI am a hard-working, motivated team player with excellent communication skills and a passion for success. I have extensive experience in leadership…',
+    strongOutput:
+      'PROFILE\nTY student who loves animals and is looking for a week at a vet clinic.\n\nEXPERIENCE\n• Volunteer, dog shelter (Saturdays, 1 year): walking, feeding, cleaning kennels\n\nSKILLS\n• Junior first aid certificate\n• Teamwork from 6 years of camogie\n\nEvery line is something you told me, so you can talk about it in an interview.',
+  },
+  {
+    id: 'gaeilge',
+    title: 'Irish oral practice partner',
+    brief: 'Your Irish oral is coming up. Set the AI up as a practice partner that helps you improve, not one that does it for you.',
+    starter: 'help with irish oral',
+    tips: {
+      goal: 'Say you want practice, not answers: it should ask you questions.',
+      format: 'One question at a time? Corrections after each answer?',
+      warnings: 'Tell it not to give you a full answer to learn off, and to keep to your level.',
+      context: 'Your level, the topics (mé féin, mo scoil, caitheamh aimsire) and what you find hardest.',
+    },
+    upgrade: {
+      goal: 'Be my Irish oral practice partner and ask me questions as an examiner would.',
+      format: 'Ask one question at a time in Irish, wait for my answer, then give me 2 corrections in English.',
+      warnings: "Don't write model answers for me to learn off, and keep the Irish at Junior Cycle level.",
+      context: "I'm in TY doing ordinary level, topics are mé féin, mo scoil and caitheamh aimsire, and I mix up the past tense.",
+    },
+    weakOutput: 'Here is a full answer about yourself you can learn off: "Is mise Seán. Tá mé sé bliana déag d\'aois. Tá mé i mo chónaí…" (200 words)',
+    strongOutput:
+      'Ceist 1: Inis dom fút féin.\n\n(Waits for your answer.)\n\nCorrections:\n1. You said "Téim go dtí an pháirc inné". For yesterday use the past tense: "Chuaigh mé".\n2. Nice use of "is breá liom". Try adding a reason with "mar".',
   },
 ]
