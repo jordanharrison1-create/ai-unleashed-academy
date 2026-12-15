@@ -422,6 +422,7 @@ function Pitch({ b }: { b: BusinessState }) {
         <button disabled={secs < 20 || secs > 75} onClick={() => { complete('biz:pitch', 80, '€200 project: pitch finished'); award('founder', 'Founder') }}>
           Finish my pitch
         </button>
+        <a className="btn btn-gold" href="#expo">See the class Expo wall →</a>
       </div>
       {prompter && createPortal(<Teleprompter text={text} close={() => setPrompter(false)} />, document.body)}
     </>
