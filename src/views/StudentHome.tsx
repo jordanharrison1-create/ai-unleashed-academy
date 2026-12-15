@@ -75,7 +75,9 @@ export function Radar({ scores, size = 280, labels = true }: { scores: Record<st
 export default function StudentHome() {
   const s = useStore((x) => x)
   const labs = labsFor(s)
-  const next = labs.find((a) => a.progress < 1) ?? labs[0]
+  const next = labs.find((a) => a.progress < 1) ?? (s.done['boss:win']
+    ? { id: 'expo', route: 'expo', title: 'The Expo wall', blurb: "Every lab done. See every team's pitch and invest your pretend €300.", icon: 'founder', progress: 0, tag: 'Project', mins: 20 }
+    : { id: 'boss', route: 'boss', title: 'The final boss', blurb: 'Every lab done. Twelve timed questions from all 11 modules. Beat The Deepfake.', icon: 'boss', progress: 0, tag: 'Final challenge', mins: 10 })
   const { lvl, into, need } = level(s.xp)
   const hour = new Date().getHours()
   const hi = hour < 12 ? 'Maidin mhaith' : hour < 18 ? 'Dia duit' : 'Tráthnóna maith'
