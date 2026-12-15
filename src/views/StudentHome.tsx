@@ -3,6 +3,7 @@ import { MODULES, PULSE, SKILLS, ALL_BADGES } from '../data/content'
 import { level, streak, today, useStore, xpToday, type State } from '../store'
 import { ClassQuest, DailyQuests, EventBanner, League, Tour, rank } from '../components/game'
 import { LabScene, Robot, type SceneKind } from '../components/scenes'
+import { DailyRecall } from '../components/recall'
 
 export type Lab = { id: string; route: string; title: string; blurb: string; icon: string; progress: number; tag: string; mins: number }
 
@@ -156,9 +157,14 @@ export default function StudentHome() {
       </section>
       <section className="wrap section" style={{ paddingBottom: 0, paddingTop: 28 }}>
         <div className="grid g2" style={{ alignItems: 'start' }}>
-          <Reveal>
-            <DailyQuests />
-          </Reveal>
+          <div className="stack">
+            <Reveal>
+              <DailyQuests />
+            </Reveal>
+            <Reveal delay={60}>
+              <DailyRecall />
+            </Reveal>
+          </div>
           <div className="stack">
             <Reveal delay={60}>
               <ClassQuest />
