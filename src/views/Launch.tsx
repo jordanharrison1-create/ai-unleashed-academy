@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BadgeIcon, Logo, Mascot, PageHead, StepDots } from '../components/ui'
+import { Icon, Mark, PageHead } from '../components/ui'
 import { FACT_STEPS, IS_IT_AI, PROMPT_PARTS, SKILLS } from '../data/content'
 import { award, complete, useStore } from '../store'
 
@@ -30,20 +30,17 @@ export default function Launch() {
 
   return (
     <>
-      <PageHead kicker="Module 0 · Launch" title={<>AI <span className="hl">Unleashed</span></>}>
+      <PageHead num="00" kicker="Module 0 · Launch" title={<>AI <em className="goldtext">Unleashed</em></>}>
         <p style={{ maxWidth: 620 }}>The five skills from the workshop, in about 40 minutes. Finish them all to earn your Workshop Passport.</p>
         <div style={{ maxWidth: 520 }}>
-          <StepDots n={8} at={at} done={nDone} />
+          <div className="stepper" style={{ marginTop: 18 }}>
+            {STEP_IDS.map((id, i) => (
+              <button key={id} aria-label={`Step ${i + 1}`} className={i === at ? 'on' : done[`launch:${id}`] ? 'done' : ''} onClick={() => setAt(i)} disabled={i > nDone && !done[`launch:${id}`]} />
+            ))}
+          </div>
         </div>
       </PageHead>
-      <section className="wrap" style={{ marginTop: 24 }}>
-        <div className="row" style={{ marginBottom: 12 }}>
-          {STEP_IDS.map((id, i) => (
-            <button key={id} className={`btn-sm ${i === at ? '' : 'btn-ghost'}`} onClick={() => setAt(i)} disabled={i > nDone && !done[`launch:${id}`]}>
-              {i + 1}
-            </button>
-          ))}
-        </div>
+      <section className="wrap section" key={at}>
         {steps[at]}
       </section>
     </>
@@ -52,8 +49,8 @@ export default function Launch() {
 
 function Step({ title, kicker, children }: { title: string; kicker: string; children: React.ReactNode }) {
   return (
-    <div className="card stack" style={{ animation: 'pop .3s ease' }}>
-      <p className="pill purple">{kicker}</p>
+    <div className="card stack reveal">
+      <div className="label">{kicker}</div>
       <h2>{title}</h2>
       {children}
     </div>
@@ -67,7 +64,7 @@ function Welcome({ onDone }: { onDone: () => void }) {
         <div>
           <p style={{ fontSize: 18 }}>
             AI is already in your phone, your feeds and your homework. Today you'll learn the five skills that separate people who
-            <i> use</i> AI from people who are <span className="hl">good at it</span>.
+            <i> use</i> AI from people who are <em className="goldtext">good at it</em>.
           </p>
           <ol style={{ paddingLeft: 20 }}>
             {SKILLS.map((s) => (
@@ -78,10 +75,10 @@ function Welcome({ onDone }: { onDone: () => void }) {
           </ol>
         </div>
         <div style={{ display: 'grid', placeItems: 'center' }}>
-          <Mascot size={200} className="float" />
+          <Mark size={260} tone="dark" className="float" />
         </div>
       </div>
-      <button className="btn-lime" onClick={onDone}>Let's go →</button>
+      <button className="btn-gold" onClick={onDone}>Let's go →</button>
     </Step>
   )
 }
@@ -99,7 +96,7 @@ function IsItAI({ onDone }: { onDone: () => void }) {
       <p>AI learns patterns from data and makes predictions. If it just follows fixed rules, it isn't AI. Sort these {IS_IT_AI.length}.</p>
       <div className="card flat" style={{ textAlign: 'center', padding: 28 }}>
         <p className="small muted">{i + 1} of {IS_IT_AI.length}</p>
-        <p className="marker" style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}>{item.item}</p>
+        <p className="serif" style={{ fontSize: 'clamp(22px, 3vw, 30px)' }}>{item.item}</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <button onClick={() => !answered && setAns({ ...ans, [i]: true })} disabled={answered} style={{ minWidth: 140 }}>
             AI
@@ -119,8 +116,8 @@ function IsItAI({ onDone }: { onDone: () => void }) {
         {answered && i < IS_IT_AI.length - 1 && <button onClick={() => setI(i + 1)}>Next →</button>}
         {all && (
           <>
-            <span className="marker" style={{ fontSize: 22 }}>{score} / {IS_IT_AI.length}</span>
-            <button className="btn-lime" onClick={onDone}>Continue →</button>
+            <span className="serif" style={{ fontSize: 22 }}>{score} / {IS_IT_AI.length}</span>
+            <button className="btn-gold" onClick={onDone}>Continue →</button>
           </>
         )}
       </div>
@@ -159,7 +156,7 @@ function PromptParts({ onDone }: { onDone: () => void }) {
       </div>
       <div className="row">
         <button onClick={() => setChecked(true)} disabled={Object.keys(sel).length < 4}>Check</button>
-        {checked && (allRight ? <button className="btn-lime" onClick={onDone}>Earn Prompt Pro →</button> : <span className="small" style={{ color: 'var(--bad)', fontWeight: 600 }}>Some are in the wrong place. Try again.</span>)}
+        {checked && (allRight ? <button className="btn-gold" onClick={onDone}>Earn Prompt Pro →</button> : <span className="small" style={{ color: 'var(--bad)', fontWeight: 600 }}>Some are in the wrong place. Try again.</span>)}
       </div>
     </Step>
   )
@@ -178,7 +175,7 @@ function Quiz({ q, opts, correct, why, onDone, cta }: { q: string; opts: string[
         ))}
       </div>
       {pick !== null && <div className={`feedback ${pick === correct ? 'good' : 'bad'}`}>{pick === correct ? why : 'Not that one. Have another go.'}</div>}
-      {pick === correct && <button className="btn-lime" onClick={onDone}>{cta}</button>}
+      {pick === correct && <button className="btn-gold" onClick={onDone}>{cta}</button>}
     </>
   )
 }
@@ -223,16 +220,16 @@ function BuildApp({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           <div className="card flat small" style={{ fontFamily: 'ui-monospace, monospace' }}>{prompt}</div>
-          {feat.length === 3 && <button className="btn-lime" onClick={onDone}>Earn App Builder →</button>}
+          {feat.length === 3 && <button className="btn-gold" onClick={onDone}>Earn App Builder →</button>}
         </div>
-        <div style={{ justifySelf: 'center', width: 230, borderRadius: 32, border: '8px solid #22113f', background: '#f4efff', padding: 14, minHeight: 400, color: '#22113f' }} aria-label="App preview">
+        <div style={{ justifySelf: 'center', width: 230, borderRadius: 32, border: '8px solid #0e1e2e', background: '#f4efff', padding: 14, minHeight: 400, color: '#0e1e2e' }} aria-label="App preview">
           <div className="row spread" style={{ marginBottom: 10 }}>
-            <b className="marker" style={{ fontSize: 16 }}>TY Galway</b>
-            <Logo size={22} />
+            <b className="serif" style={{ fontSize: 16 }}>TY Galway</b>
+            <Mark size={26} tone="dark" />
           </div>
           {feat.length === 0 && <p className="small" style={{ opacity: 0.6 }}>Your app appears here as you pick features.</p>}
           {feat.map((f) => (
-            <div key={f} style={{ background: f === feat[0] ? '#6b3fd1' : '#fff', color: f === feat[0] ? '#fff' : '#22113f', borderRadius: 14, padding: 12, marginBottom: 8, animation: 'pop .3s ease', boxShadow: '0 2px 0 #ddd2f5' }}>
+            <div key={f} style={{ background: f === feat[0] ? '#c8963e' : '#fff', color: f === feat[0] ? '#fff' : '#0e1e2e', borderRadius: 14, padding: 12, marginBottom: 8, animation: 'rise .45s ease both', boxShadow: '0 2px 0 #e3d9ca' }}>
               <b className="small">{f}</b>
               <MiniWidget f={f} />
             </div>
@@ -244,7 +241,7 @@ function BuildApp({ onDone }: { onDone: () => void }) {
 }
 
 function MiniWidget({ f }: { f: string }) {
-  if (f.startsWith('Countdown')) return <div className="marker" style={{ fontSize: 26 }}>23 days</div>
+  if (f.startsWith('Countdown')) return <div className="serif" style={{ fontSize: 26 }}>23 days</div>
   if (f.startsWith('Packing')) return <div className="tiny">✓ Rain jacket<br />✓ Charger<br />○ Euro for chips</div>
   if (f.startsWith('Who')) return <div className="tiny">Cian owes €12 · Aoife owes €5</div>
   if (f.startsWith('Photo')) return <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 4, marginTop: 4 }}>{[0, 1, 2].map((i) => <i key={i} style={{ height: 34, borderRadius: 6, background: ['#cdb9f7', '#d8f65a', '#ffb86b'][i] }} />)}</div>
@@ -264,16 +261,16 @@ function ImageGen({ onDone }: { onDone: () => void }) {
         </svg>
         <span style={{ fontSize: 28 }}>→</span>
         <svg width="110" height="110" viewBox="0 0 110 110" aria-label="Finished logo">
-          <rect width="110" height="110" rx="24" fill="#6b3fd1" />
+          <rect width="110" height="110" rx="24" fill="#c8963e" />
           <rect x="20" y="38" width="10" height="34" rx="4" fill="#d8f65a" />
           <rect x="80" y="38" width="10" height="34" rx="4" fill="#d8f65a" />
           <rect x="30" y="52" width="50" height="6" rx="3" fill="#fff" />
-          <text x="55" y="94" textAnchor="middle" fontSize="13" fill="#fff" fontFamily="Permanent Marker, cursive">LIFT LAB</text>
+          <text x="55" y="94" textAnchor="middle" fontSize="13" fill="#fff" fontFamily="Fraunces, serif">LIFT LAB</text>
         </svg>
       </div>
       <Quiz
         q="Which prompt gives the best logo?"
-        opts={['"Make a cool gym logo"', '"A flat, minimal logo of a dumbbell for a student gym brand called Lift Lab. Purple and lime. Simple shapes, no text in the image, white background."', '"Logo, gym, nice, modern, 4k, amazing"']}
+        opts={['"Make a cool gym logo"', '"A flat, minimal logo of a dumbbell for a student gym brand called Lift Lab. Navy and gold. Simple shapes, no text in the image, white background."', '"Logo, gym, nice, modern, 4k, amazing"']}
         correct={1}
         why="Yes. Style, subject, name, colours, and a warning (no text, since image AI often misspells words). That's all four parts of a prompt again."
         onDone={onDone}
@@ -303,7 +300,7 @@ function FactCheck({ onDone }: { onDone: () => void }) {
       </div>
       <div className="row">
         {FACT_STEPS.map((_, i) => (
-          <span key={i} className="pill" style={{ minWidth: 92, justifyContent: 'center', fontSize: 15, padding: '8px 12px', background: seq[i] ? (wrong ? 'var(--bad)' : 'var(--lime)') : undefined, color: seq[i] ? (wrong ? '#fff' : 'var(--lime-ink)') : undefined }}>
+          <span key={i} className="pill" style={{ minWidth: 92, justifyContent: 'center', fontSize: 15, padding: '8px 12px', background: seq[i] ? (wrong ? 'var(--bad)' : 'var(--gold)') : undefined, color: seq[i] ? (wrong ? '#fff' : '#1b1408') : undefined }}>
             {i + 1}. {seq[i] ?? '…'}
           </span>
         ))}
@@ -321,7 +318,7 @@ function FactCheck({ onDone }: { onDone: () => void }) {
             ))}
           </div>
           <div className="card flat" style={{ fontSize: 15 }}>{harvard}</div>
-          <button className="btn-lime" onClick={onDone}>Earn Fact Checker →</button>
+          <button className="btn-gold" onClick={onDone}>Earn Fact Checker →</button>
         </>
       )}
     </Step>
@@ -337,24 +334,30 @@ function Passport({ onMount }: { onMount: () => void }) {
   }, []) // eslint-disable-line
   const date = new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
-    <div className="card purple" style={{ textAlign: 'center', padding: 'clamp(24px, 5vw, 56px)', animation: 'pop .4s ease' }}>
+    <div className="card navy on-navy grain reveal" style={{ textAlign: 'center', padding: 'clamp(28px, 6vw, 72px)', position: 'relative', overflow: 'hidden', border: '1px solid rgba(233,197,125,.35)' }}>
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 14, border: '1px solid rgba(233,197,125,.25)', borderRadius: 14, pointerEvents: 'none' }} />
       <div className="row" style={{ justifyContent: 'center' }}>
-        <Logo size={48} />
+        <Mark size={150} className="glow float" />
       </div>
-      <p className="marker" style={{ fontSize: 20, marginTop: 12, color: 'var(--lime)' }}>Workshop Passport</p>
-      <h1 style={{ color: '#fff' }}>{name || 'Student'}</h1>
-      <p style={{ color: '#e2d6ff' }}>has completed the AI Unleashed Launch module · {date}</p>
-      <div className="row" style={{ justifyContent: 'center', gap: 18, margin: '24px 0' }}>
-        {SKILLS.map((s) => (
-          <div key={s.id} className="badge" style={{ color: '#fff', opacity: badges.includes(s.id) ? 1 : 0.35 }}>
-            <div className="disc" style={{ background: s.colour, border: '3px solid #fff' }}>
-              <BadgeIcon id={s.id} />
+      <div className="label" style={{ justifyContent: 'center', marginTop: 14 }}>Workshop Passport</div>
+      <h1 style={{ margin: '12px 0 6px' }}>
+        <em className="goldtext">{name || 'Student'}</em>
+      </h1>
+      <p className="muted">has completed the AI Unleashed Launch module · {date}</p>
+      <div className="row" style={{ justifyContent: 'center', gap: 26, margin: '30px 0' }}>
+        {SKILLS.map((s, i) => (
+          <div key={s.id} className={`medal ${badges.includes(s.id) ? '' : 'off'}`} style={{ color: 'var(--cream)', animationDelay: `${i * 120}ms` }}>
+            <div className="disc">
+              <Icon id={s.id} size={28} />
             </div>
             <span>{s.name}</span>
           </div>
         ))}
       </div>
-      <p style={{ color: '#e2d6ff' }}>Next up: train your own AI in <a href="#build-a-brain" style={{ color: 'var(--lime)' }}>Build a Brain</a>.</p>
+      <hr className="rule" style={{ maxWidth: 420, margin: '0 auto 22px' }} />
+      <a className="btn btn-gold" href="#build-a-brain">
+        Next: train your own AI <Icon id="arrow" size={18} />
+      </a>
     </div>
   )
 }

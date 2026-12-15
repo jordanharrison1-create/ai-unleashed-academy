@@ -1,13 +1,16 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, type ReactNode } from 'react'
 import './styles.css'
-import { Logo, Toasts, XPChip } from './components/ui'
+import { Mark, Toasts, Wordmark, XPChip } from './components/ui'
 import { useStore } from './store'
 import Welcome from './views/Welcome'
 import StudentHome from './views/StudentHome'
+import Modules from './views/Modules'
 import Launch from './views/Launch'
 import PromptGym from './views/PromptGym'
 import BuildABrain from './views/BuildABrain'
+import LanguageModel from './views/LanguageModel'
+import HallucinationHunt from './views/HallucinationHunt'
 import AiOrReal from './views/AiOrReal'
 import Business from './views/Business'
 import Teacher from './views/Teacher'
@@ -28,32 +31,30 @@ function useRoute() {
   return r
 }
 
-const STUDENT_NAV = [
+const MODULE_ROUTES = ['modules', 'launch', 'build-a-brain', 'language-model', 'prompt-gym', 'hallucination-hunt']
+const STUDENT_NAV: [string, string][] = [
   ['home', 'Dashboard'],
-  ['launch', 'Launch'],
-  ['build-a-brain', 'Build a Brain'],
-  ['prompt-gym', 'Prompt Gym'],
+  ['modules', 'Modules'],
   ['ai-or-real', 'AI or Real?'],
-  ['business', '€200 Business'],
+  ['business', '€200 Project'],
+  ['pulse', 'AI Pulse'],
 ]
 
 function Shell({ route, children }: { route: string; children: ReactNode }) {
   const role = useStore((s) => s.role)
-  const nav = role === 'teacher' ? [['teacher', 'Class dashboard'], ...STUDENT_NAV.slice(1)] : STUDENT_NAV
+  const nav: [string, string][] = role === 'teacher' ? [['teacher', 'Class'], ...STUDENT_NAV.slice(1)] : STUDENT_NAV
+  const active = MODULE_ROUTES.includes(route) ? 'modules' : route
   return (
     <>
       <header className="top">
         <div className="wrap">
-          <a className="brand" href={role === 'teacher' ? '#teacher' : '#home'}>
-            <Logo />
-            <span>
-              AI Unleashed Academy
-              <small>{role === 'teacher' ? 'Teacher view' : 'Student view'} · prototype</small>
-            </span>
+          <a className="brand" href={role === 'teacher' ? '#teacher' : '#home'} aria-label="AI Unleashed Academy home">
+            <Mark size={46} />
+            <Wordmark sub={`Academy · ${role === 'teacher' ? 'Teacher' : 'Student'}`} />
           </a>
           <nav className="nav" aria-label="Main">
             {nav.map(([k, v]) => (
-              <a key={k} href={`#${k}`} className={route === k ? 'on' : ''}>
+              <a key={k} href={`#${k}`} className={active === k ? 'on' : ''}>
                 {v}
               </a>
             ))}
@@ -61,10 +62,22 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
           {role === 'student' && <XPChip />}
         </div>
       </header>
-      <main>{children}</main>
-      <footer className="wrap tiny muted" style={{ paddingTop: 40, paddingBottom: 60 }}>
-        AI Unleashed Academy prototype, December 2026. Progress is saved in this browser only. Every AI feature runs through the
-        school-safe gateway, so students never need accounts on outside AI tools. <a href="#welcome">Switch between student and teacher view</a>
+      <main key={route} className="reveal" style={{ animationDuration: '.5s' }}>
+        {children}
+      </main>
+      <footer className="on-navy grain" style={{ background: 'var(--navy)', color: 'var(--cream)', marginTop: 64 }}>
+        <div className="wrap" style={{ paddingBlock: 40, display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 24, alignItems: 'center' }}>
+          <Mark size={70} />
+          <div>
+            <Wordmark sub="Academy · prototype for the January 2027 pilot" />
+            <p className="small muted" style={{ margin: '12px 0 0', maxWidth: 760 }}>
+              Every AI feature runs through the school-safe gateway, so students never need accounts on outside AI tools. Progress is saved in this browser only.{' '}
+              <a href="#welcome" style={{ color: 'var(--gold-hi)' }}>
+                Switch between student and teacher view
+              </a>
+            </p>
+          </div>
+        </div>
       </footer>
       <Toasts />
     </>
@@ -83,9 +96,12 @@ function App() {
     )
   const views: Record<string, ReactNode> = {
     home: <StudentHome />,
+    modules: <Modules />,
     launch: <Launch />,
     'prompt-gym': <PromptGym />,
     'build-a-brain': <BuildABrain />,
+    'language-model': <LanguageModel />,
+    'hallucination-hunt': <HallucinationHunt />,
     'ai-or-real': <AiOrReal />,
     business: <Business />,
     teacher: <Teacher />,

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { PageHead } from '../components/ui'
 import { award, complete, setState, useStore, type BusinessState } from '../store'
 
 const PRODUCTS = ['hand-poured candles', 'custom phone cases', 'revision flashcards', 'upcycled tote bags', 'dog treats', 'hot chocolate kits', 'GAA club keyrings', 'plant cuttings', 'friendship bracelets', 'study playlists and planners']
 const CUSTOMERS = ['first years', 'parents at the Christmas market', 'local sports clubs', 'teachers', 'dog owners in town', 'Leaving Cert students', 'grandparents', 'tourists in summer']
 const PALETTES = [
-  ['#6b3fd1', '#d8f65a', '#ffffff'],
+  ['#c8963e', '#d8f65a', '#ffffff'],
   ['#0f5257', '#f2b134', '#fff8e7'],
   ['#c23b3b', '#ffd6c9', '#2b1a1a'],
   ['#1d3557', '#a8dadc', '#f1faee'],
@@ -29,7 +30,7 @@ export default function Business() {
 
   return (
     <>
-      <PageHead kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <span className="hl">€200</span> business</>}>
+      <PageHead kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <em className="goldtext">€200</em> business</>}>
         <p style={{ maxWidth: 640 }}>
           Picks up right where the workshop left off. Use AI as your co-founder to go from idea to pitch. Everything saves as you
           go and becomes a TY portfolio piece.
@@ -45,8 +46,8 @@ export default function Business() {
         </div>
       </PageHead>
 
-      <section className="wrap grid" style={{ marginTop: 24, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }}>
-        <div className="card stack" key={at} style={{ animation: 'pop .3s ease' }}>
+      <section className="wrap grid section" style={{ paddingBottom: 0, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }}>
+        <div className="card stack" key={at} style={{ animation: 'rise .45s ease both' }}>
           {at === 0 && <Idea b={b} next={() => setAt(1)} />}
           {at === 1 && <Budget b={b} next={() => setAt(2)} />}
           {at === 2 && <Brand b={b} next={() => setAt(3)} />}
@@ -82,7 +83,7 @@ function Idea({ b, next }: { b: BusinessState; next: () => void }) {
     <>
       <h2>1. What will you sell, and to whom?</h2>
       <p>Stuck? Spin the idea machine, then make the idea your own. The best businesses solve a real problem for a specific group.</p>
-      <button className="btn-lime" onClick={spin} disabled={spinning} style={{ alignSelf: 'start' }}>
+      <button className="btn-gold" onClick={spin} disabled={spinning} style={{ alignSelf: 'start' }}>
         {spinning ? 'Spinning…' : 'Spin the idea machine'}
       </button>
       <div>
@@ -109,19 +110,19 @@ function Budget({ b, next }: { b: BusinessState; next: () => void }) {
   return (
     <>
       <h2>2. Spend your €200</h2>
-      <div className="card flat" style={{ background: over ? 'color-mix(in srgb, var(--bad) 12%, var(--panel))' : undefined }}>
+      <div className="card flat" style={{ background: over ? 'color-mix(in srgb, var(--bad) 12%, var(--paper))' : undefined }}>
         <div className="row spread">
-          <b className="marker" style={{ fontSize: 34, color: over ? 'var(--bad)' : 'var(--purple-deep)' }}>€{total}</b>
+          <b className="serif" style={{ fontSize: 34, color: over ? 'var(--bad)' : 'var(--ink)' }}>€{total}</b>
           <span className="small" style={{ fontWeight: 600 }}>{over ? `€${total - 200} over budget!` : `€${200 - total} left`}</span>
         </div>
         <div className="bar" style={{ height: 16 }}>
-          <i style={{ width: `${Math.min(100, (total / 200) * 100)}%`, background: over ? 'var(--bad)' : 'var(--lime)' }} />
+          <i style={{ width: `${Math.min(100, (total / 200) * 100)}%`, background: over ? 'var(--bad)' : 'var(--gold)' }} />
         </div>
       </div>
       {b.budget.map((x) => (
         <div key={x.id} className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) 56px', gap: 10, alignItems: 'center' }}>
           <input aria-label="Budget item" value={x.label} onChange={(e) => setItem(x.id, { label: e.target.value })} />
-          <input aria-label={`Amount for ${x.label}`} type="range" min={0} max={150} step={5} value={x.amount} onChange={(e) => setItem(x.id, { amount: +e.target.value })} style={{ padding: 0, border: 0, accentColor: '#6b3fd1' }} />
+          <input aria-label={`Amount for ${x.label}`} type="range" min={0} max={150} step={5} value={x.amount} onChange={(e) => setItem(x.id, { amount: +e.target.value })} style={{ padding: 0, border: 0, accentColor: '#c8963e' }} />
           <b>€{x.amount}</b>
         </div>
       ))}
@@ -166,7 +167,7 @@ export function LogoMark({ b, size = 96 }: { b: BusinessState; size?: number }) 
     <svg width={size} height={size} viewBox="0 0 100 100" aria-label={`${b.name || 'Business'} logo`}>
       {shapes[b.shape]}
       <circle cx="74" cy="26" r="9" fill={c2} />
-      <text x="50" y="62" textAnchor="middle" fontSize="34" fontFamily="Permanent Marker, cursive" fill={c3}>
+      <text x="50" y="62" textAnchor="middle" fontSize="34" fontFamily="Fraunces, serif" fill={c3}>
         {initials}
       </text>
     </svg>
@@ -193,7 +194,7 @@ function Brand({ b, next }: { b: BusinessState; next: () => void }) {
         <label>Colour palette</label>
         <div className="row">
           {PALETTES.map((p, i) => (
-            <button key={i} aria-label={`Palette ${i + 1}`} onClick={() => upd({ palette: i })} style={{ padding: 4, background: 'transparent', boxShadow: b.palette === i ? 'inset 0 0 0 3px var(--purple)' : 'inset 0 0 0 2px var(--line)', borderRadius: 14 }}>
+            <button key={i} aria-label={`Palette ${i + 1}`} onClick={() => upd({ palette: i })} style={{ padding: 4, background: 'transparent', boxShadow: b.palette === i ? 'inset 0 0 0 3px var(--gold)' : 'inset 0 0 0 2px var(--line)', borderRadius: 14 }}>
               {p.map((c) => (
                 <i key={c} style={{ width: 24, height: 32, background: c, display: 'inline-block', borderRadius: 6, border: '1px solid rgba(0,0,0,.1)' }} />
               ))}
@@ -205,7 +206,7 @@ function Brand({ b, next }: { b: BusinessState; next: () => void }) {
         <label>Logo shape</label>
         <div className="row">
           {[0, 1, 2, 3].map((i) => (
-            <button key={i} aria-label={`Shape ${i + 1}`} onClick={() => upd({ shape: i })} style={{ padding: 4, background: 'transparent', boxShadow: b.shape === i ? 'inset 0 0 0 3px var(--purple)' : 'inset 0 0 0 2px var(--line)', borderRadius: 14 }}>
+            <button key={i} aria-label={`Shape ${i + 1}`} onClick={() => upd({ shape: i })} style={{ padding: 4, background: 'transparent', boxShadow: b.shape === i ? 'inset 0 0 0 3px var(--gold)' : 'inset 0 0 0 2px var(--line)', borderRadius: 14 }}>
               <LogoMark b={{ ...b, shape: i }} size={52} />
             </button>
           ))}
@@ -276,7 +277,7 @@ function Pitch({ b }: { b: BusinessState }) {
           <span style={{ color: secs > 60 ? 'var(--bad)' : secs >= 40 ? 'var(--good)' : 'var(--muted)' }}>{secs > 60 ? 'Too long, cut it down' : secs >= 40 ? 'Perfect length' : 'Aim for 40 to 60 seconds'}</span>
         </div>
         <div className="bar" style={{ marginTop: 6 }}>
-          <i style={{ width: `${Math.min(100, (secs / 60) * 100)}%`, background: secs > 60 ? 'var(--bad)' : 'var(--lime)' }} />
+          <i style={{ width: `${Math.min(100, (secs / 60) * 100)}%`, background: secs > 60 ? 'var(--bad)' : 'var(--gold)' }} />
         </div>
       </div>
       <div className="row">
@@ -285,7 +286,7 @@ function Pitch({ b }: { b: BusinessState }) {
           Finish my pitch
         </button>
       </div>
-      {prompter && <Teleprompter text={text} close={() => setPrompter(false)} />}
+      {prompter && createPortal(<Teleprompter text={text} close={() => setPrompter(false)} />, document.body)}
     </>
   )
 }
@@ -309,8 +310,8 @@ function Teleprompter({ text, close }: { text: string; close: () => void }) {
   return (
     <div className="cover" role="dialog" aria-label="Teleprompter">
       <div className="row spread" style={{ padding: 16 }}>
-        <span className="marker" style={{ fontSize: 28, color: t > 60 ? '#ff8a80' : 'var(--lime)' }}>{Math.max(0, 60 - Math.floor(t))}s</span>
-        <button className="btn-lime" onClick={close}>Close</button>
+        <span className="serif" style={{ fontSize: 28, color: t > 60 ? '#ff8a80' : 'var(--gold)' }}>{Math.max(0, 60 - Math.floor(t))}s</span>
+        <button className="btn-gold" onClick={close}>Close</button>
       </div>
       <div ref={box} style={{ overflow: 'hidden', padding: '30vh clamp(20px, 8vw, 120px)', fontSize: 'clamp(28px, 4.5vw, 52px)', lineHeight: 1.4, fontWeight: 600 }}>
         {text}
@@ -336,7 +337,7 @@ function PitchCard({ b }: { b: BusinessState }) {
         </div>
       </div>
       <div style={{ padding: 20 }} className="stack">
-        <p className="pill" style={{ background: c2, color: '#22113f' }}>Live pitch card</p>
+        <p className="pill" style={{ background: c2, color: '#0e1e2e' }}>Live pitch card</p>
         <p>
           <b>What:</b> {b.idea || '…'}
           <br />
@@ -347,7 +348,7 @@ function PitchCard({ b }: { b: BusinessState }) {
           <Fig n={`€${b.price.toFixed(2)}`} l="price" />
           <Fig n={Number.isFinite(be) ? String(be) : '—'} l="sales to break even" />
         </div>
-        {b.pitch.hook && <blockquote style={{ margin: 0, padding: '10px 14px', borderLeft: `4px solid ${c1}`, background: 'var(--panel2)', borderRadius: 8, fontStyle: 'italic' }}>"{b.pitch.hook}"</blockquote>}
+        {b.pitch.hook && <blockquote style={{ margin: 0, padding: '10px 14px', borderLeft: `4px solid ${c1}`, background: 'var(--paper2)', borderRadius: 8, fontStyle: 'italic' }}>"{b.pitch.hook}"</blockquote>}
         <p className="tiny muted" style={{ margin: 0 }}>This card goes into the student's TY portfolio export.</p>
       </div>
     </div>
@@ -356,8 +357,8 @@ function PitchCard({ b }: { b: BusinessState }) {
 
 function Fig({ n, l }: { n: string; l: string }) {
   return (
-    <div style={{ background: 'var(--panel2)', borderRadius: 12, padding: '10px 4px' }}>
-      <div className="marker" style={{ fontSize: 24 }}>{n}</div>
+    <div style={{ background: 'var(--paper2)', borderRadius: 12, padding: '10px 4px' }}>
+      <div className="serif" style={{ fontSize: 24 }}>{n}</div>
       <div className="tiny muted">{l}</div>
     </div>
   )

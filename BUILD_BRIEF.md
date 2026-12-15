@@ -9,18 +9,23 @@ Two promises drive every decision:
 - **Students:** it should feel like doing real AI, not reading about it. Polish and interactivity over breadth.
 - **Teachers:** no AI expertise and no prep. A cover teacher can run any lesson from one screen.
 
-## What's built (prototype v1, Dec 2026)
+## What's built (prototype v2, Dec 2026)
+
+v2 is a premium redesign after Jordan's feedback that v1 was too basic: new logo, navy/gold/cream design, a motion system, two new labs and a much deeper teacher view.
 | Area | Where | Notes |
 |---|---|---|
 | Welcome + role choice | `src/views/Welcome.tsx` | Demo class code UNL-4821 |
 | Student dashboard | `src/views/StudentHome.tsx` | Levels, XP, 8 badges, module map 0 to 10 |
 | Module 0 Launch | `src/views/Launch.tsx` | The 5 workshop skills, ends in a Workshop Passport |
 | Module 2 Build a Brain | `src/views/BuildABrain.tsx`, `src/ai/knn.ts` | On-device classifier: draw mode + webcam mode, "what the brain sees" PCA map, garbage-data mission |
+| Module 3 Be the Language Model | `src/views/LanguageModel.tsx`, `src/ai/bigram.ts` | Learn / Play / Build / Reflect. Next-word prediction game, then a real trainable bigram model with a temperature dial |
+| Module 5 Hallucination Hunt | `src/views/HallucinationHunt.tsx` | Newgrange answer with 3 planted errors, Find-Check-Judge-Cite-Reference, Harvard builder |
+| Modules hub | `src/views/Modules.tsx` | All 11 Fundamentals |
 | Module 4 Prompt Gym | `src/views/PromptGym.tsx`, `src/ai/gateway.ts` | Goal / Return Format / Warnings / Context Dump coach, live pillar bars, 4 challenges |
 | AI or Real? daily | `src/views/AiOrReal.tsx` | Text rounds (public-domain Irish writing vs AI), 5 a day, leaderboard |
 | €200 business project | `src/views/Business.tsx` | Idea spinner, budget + break-even, brand/logo maker, 4-part website prompt, pitch timer + teleprompter |
 | AI Pulse (sample drop) | `src/views/Pulse.tsx` | Explainer, "so what", 5-min starter, quiz |
-| Teacher dashboard | `src/views/Teacher.tsx` | Live student row + 24 sample students, nudges, safety toggles, AI activity log, portfolio summary |
+| Teacher dashboard | `src/views/Teacher.tsx` | Live student row + 24 sample students, class skill radar, engagement chart, misconceptions, nudges, safety toggles, 12-week scheme of work with curriculum alignment, AI activity log, portfolio summary with reflections |
 | Cover mode | `src/views/Teacher.tsx`, `src/data/lessons.ts` | Full-screen lesson, timer, teacher script, arrow keys |
 
 All content is plain data in `src/data/` so it can move to a CMS later.
@@ -32,8 +37,12 @@ All content is plain data in `src/data/` so it can move to a CMS later.
 - Minimum student data: first name, class, progress. Sign-in via school Google/Microsoft accounts.
 - Every sample/demo value is labelled as such in the UI. Don't invent testimonials or results.
 
-## Brand
-Lilac `#efe8fd`/`#cdb9f7`, purple `#6b3fd1`, deep `#2a1552`, lime highlighter `#d8f65a`. Headings in Permanent Marker, body in Lexend. Robot mascot and brain+lightning logo are SVG in `src/components/ui.tsx`. Source: Nov 2026 TY workshop deck.
+## Brand and motion
+From the 2026 AI Unleashed logo (engraved brain, gold arc and bolt). Navy `#0e1e2e`, gold gradient `#f0d08e → #c8963e → #9a6a24`, cream `#f6f1ea`. Display serif Fraunces, body Manrope, wordmark Montserrat. Logo marks in `src/assets/` (light version for navy, dark for cream).
+
+Motion lives in `src/components/ui.tsx`: `NeuralField` (gold neural network canvas that reacts to the pointer), `Reveal` (scroll-in), `CountUp`, `Tilt` (3D card tilt with sheen), `Typewriter` (streamed AI answers), `Ring` (animated progress), medal minting. All of it respects `prefers-reduced-motion`.
+
+Every lab follows Learn → Do → Reflect; reflections save to the student's TY portfolio.
 
 ## Run it
 ```

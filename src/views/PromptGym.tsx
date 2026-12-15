@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { PageHead } from '../components/ui'
+import { PageHead, Typewriter } from '../components/ui'
 import { CHALLENGES, PILLARS, coachOffline, coachPrompt, type CoachResult } from '../ai/gateway'
 import { award, complete, logActivity, useStore } from '../store'
 
-const PCOL: Record<string, string> = { goal: '#6b3fd1', format: '#2b8fd6', warnings: '#e0622d', context: '#1f9e6a' }
+const PCOL: Record<string, string> = { goal: '#c8963e', format: '#2b5b87', warnings: '#b0533f', context: '#2f8f6b' }
 
 export default function PromptGym() {
   const [ci, setCi] = useState(0)
@@ -35,20 +35,20 @@ export default function PromptGym() {
 
   return (
     <>
-      <PageHead kicker="Module 4 · Prompting like a pro" title={<>Prompt <span className="hl">Gym</span></>}>
+      <PageHead num="04" kicker="Module 4 · Prompting like a pro" title={<>Prompt <em className="goldtext">Gym</em></>}>
         <p style={{ maxWidth: 640 }}>
           A great prompt has four parts: <b>Goal</b>, <b>Return Format</b>, <b>Warnings</b> and <b>Context Dump</b>. Write one,
           get coached, and score 9 or more out of 12 to beat each challenge.
         </p>
       </PageHead>
 
-      <section className="wrap" style={{ marginTop: 24 }}>
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
         <div className="grid g4">
           {CHALLENGES.map((c, i) => (
-            <button key={c.id} onClick={() => pick(i)} className="choice" style={{ display: 'block', boxShadow: i === ci ? 'inset 0 0 0 3px var(--purple)' : undefined }}>
+            <button key={c.id} onClick={() => pick(i)} className="choice" style={{ display: 'block', boxShadow: i === ci ? 'inset 0 0 0 3px var(--gold)' : undefined }}>
               <span className="row spread" style={{ flexWrap: 'nowrap' }}>
                 <b>{c.title}</b>
-                {done[`gym:${c.id}`] ? <span className="pill lime">Beaten</span> : <span className="pill">+60 XP</span>}
+                {done[`gym:${c.id}`] ? <span className="pill gold">Beaten</span> : <span className="pill">+60 XP</span>}
               </span>
             </button>
           ))}
@@ -59,7 +59,7 @@ export default function PromptGym() {
         <div className="grid g2" style={{ marginTop: 20, alignItems: 'start' }}>
           <div className="card stack">
             <div>
-              <p className="pill purple">Challenge</p>
+              <p className="pill navy">Challenge</p>
               <h2 style={{ marginTop: 8 }}>{ch.title}</h2>
               <p>{ch.brief}</p>
             </div>
@@ -72,7 +72,7 @@ export default function PromptGym() {
                 const meta = PILLARS.find((x) => x.id === p.id)!
                 return (
                   <div key={p.id} style={{ textAlign: 'center' }}>
-                    <div style={{ height: 8, borderRadius: 99, background: p.score >= 2 ? PCOL[p.id] : p.score === 1 ? `color-mix(in srgb, ${PCOL[p.id]} 35%, var(--panel2))` : 'var(--line)', transition: 'background .3s' }} />
+                    <div style={{ height: 8, borderRadius: 99, background: p.score >= 2 ? PCOL[p.id] : p.score === 1 ? `color-mix(in srgb, ${PCOL[p.id]} 35%, var(--paper2))` : 'var(--line)', transition: 'background .3s' }} />
                     <span className="tiny" style={{ fontWeight: 600, color: p.score >= 2 ? PCOL[p.id] : 'var(--muted)' }}>{meta.name}</span>
                   </div>
                 )
@@ -101,11 +101,11 @@ export default function PromptGym() {
         <div className="grid g2" style={{ marginTop: 24 }}>
           <div className="card flat">
             <p className="pill">A vague prompt tends to get…</p>
-            <pre style={{ whiteSpace: 'pre-wrap', font: '15px/1.6 Lexend, sans-serif', margin: '12px 0 0' }}>{ch.weakOutput}</pre>
+            <pre style={{ whiteSpace: 'pre-wrap', font: '15px/1.6 Manrope, sans-serif', margin: '12px 0 0' }}>{ch.weakOutput}</pre>
           </div>
-          <div className="card" style={{ background: 'var(--lime)', color: 'var(--lime-ink)' }}>
-            <p className="pill" style={{ background: '#22113f', color: '#fff' }}>A four-part prompt gets…</p>
-            <pre style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, Menlo, Consolas, monospace', margin: '12px 0 0', overflowX: 'auto' }}>{ch.strongOutput}</pre>
+          <div className="card navy on-navy">
+            <p className="pill line">A four-part prompt gets…</p>
+            <pre style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, Menlo, Consolas, monospace', margin: '12px 0 0', overflowX: 'auto', minHeight: 150 }}><Typewriter key={ch.id + String(!!res)} text={ch.strongOutput} /></pre>
           </div>
         </div>
         <p className="tiny muted" style={{ marginTop: 8 }}>Example answers written in advance for this prototype. In the pilot, students see live answers through the gateway.</p>
@@ -138,12 +138,12 @@ function Result({ r }: { r: CoachResult }) {
   const pct = r.total / r.max
   const C = 2 * Math.PI * 52
   return (
-    <div className="card" style={{ animation: 'pop .35s ease' }}>
+    <div className="card" style={{ animation: 'rise .45s ease both' }}>
       <div className="row" style={{ flexWrap: 'nowrap', gap: 20 }}>
         <svg width="128" height="128" viewBox="0 0 128 128" style={{ flex: 'none' }} role="img" aria-label={`Score ${r.total} out of ${r.max}`}>
           <circle cx="64" cy="64" r="52" fill="none" stroke="var(--line)" strokeWidth="14" />
-          <circle cx="64" cy="64" r="52" fill="none" stroke={pct >= 0.75 ? '#9fc21a' : pct >= 0.4 ? '#e3a21a' : '#d6453d'} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 64 64)" style={{ transition: 'stroke-dasharray .8s' }} />
-          <text x="64" y="72" textAnchor="middle" fontSize="30" fontFamily="Permanent Marker, cursive" fill="currentColor">
+          <circle cx="64" cy="64" r="52" fill="none" stroke={pct >= 0.75 ? '#c8963e' : pct >= 0.4 ? '#e3a21a' : '#d6453d'} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 64 64)" style={{ transition: 'stroke-dasharray .8s' }} />
+          <text x="64" y="72" textAnchor="middle" fontSize="30" fontFamily="Fraunces, serif" fill="currentColor">
             {r.total}/{r.max}
           </text>
         </svg>

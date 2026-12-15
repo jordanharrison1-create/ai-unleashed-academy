@@ -17,10 +17,10 @@ export default function Pulse() {
 
   return (
     <>
-      <PageHead kicker={`AI Pulse · ${PULSE.month}`} title={PULSE.title} mood="wow">
-        <p className="pill lime">Links to {PULSE.fundamental}</p>
+      <PageHead kicker={`AI Pulse · ${PULSE.month}`} title={PULSE.title}>
+        <p className="pill gold">Links to {PULSE.fundamental}</p>
       </PageHead>
-      <section className="wrap grid g2" style={{ marginTop: 24, alignItems: 'start' }}>
+      <section className="wrap grid g2 section" style={{ alignItems: 'start', paddingBottom: 0 }}>
         <div className="stack">
           <div className="card">
             <h2>3-minute explainer</h2>
@@ -28,15 +28,15 @@ export default function Pulse() {
               <p key={p} style={{ fontSize: 17 }}>{p}</p>
             ))}
           </div>
-          <div className="card lime">
+          <div className="card gold">
             <h2>So what for me?</h2>
             <p style={{ fontSize: 17 }}>{PULSE.soWhat}</p>
             <p style={{ fontSize: 17, margin: 0 }}><b>Do this:</b> {PULSE.tip}</p>
           </div>
-          <div className="card deep">
+          <div className="card navy on-navy">
             <p className="pill" style={{ background: 'rgba(255,255,255,.15)', color: '#fff' }}>5-minute class starter</p>
-            <p className="marker" style={{ fontSize: 26, marginTop: 10, lineHeight: 1.25 }}>{PULSE.starter}</p>
-            <p className="small" style={{ color: '#c9b4ff', margin: 0 }}>Any subject teacher can open a class with this.</p>
+            <p className="serif" style={{ fontSize: 26, marginTop: 10, lineHeight: 1.25 }}>{PULSE.starter}</p>
+            <p className="small" style={{ color: '#aab7c4', margin: 0 }}>Any subject teacher can open a class with this.</p>
           </div>
         </div>
         <div className="card stack">

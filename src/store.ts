@@ -29,9 +29,10 @@ export type State = {
   business: BusinessState
   toggles: Record<string, boolean>
   log: { t: number; who: string; text: string }[]
+  reflections: Record<string, string>
 }
 
-const KEY = 'aiu-academy-v1'
+const KEY = 'aiu-academy-v2'
 
 export const defaultBusiness: BusinessState = {
   idea: '',
@@ -62,6 +63,7 @@ const initial: State = {
   business: defaultBusiness,
   toggles: { coach: true, camera: true, liveAI: false, leaderboard: true },
   log: [],
+  reflections: {},
 }
 
 function load(): State {
@@ -165,4 +167,9 @@ export function resetAll() {
   state = initial
   save()
   subs.forEach((f) => f())
+}
+
+export function saveReflection(id: string, text: string, xp = 30) {
+  setState((s) => ({ reflections: { ...s.reflections, [id]: text } }))
+  complete(`reflect:${id}`, xp, 'Saved a reflection to the TY portfolio')
 }

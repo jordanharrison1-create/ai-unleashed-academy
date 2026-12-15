@@ -5,17 +5,19 @@ export type Skill = { id: string; name: string; short: string; colour: string }
 
 // The five skills from the AI Unleashed TY workshop (Nov 2026 deck)
 export const SKILLS: Skill[] = [
-  { id: 'prompting', name: 'Prompt Pro', short: 'Prompting', colour: '#7b4fd6' },
-  { id: 'research', name: 'Deep Diver', short: 'Deep research', colour: '#2b8fd6' },
-  { id: 'build', name: 'App Builder', short: 'Build with AI', colour: '#e0622d' },
-  { id: 'image', name: 'Brand Maker', short: 'Image generation', colour: '#d63f8c' },
-  { id: 'factcheck', name: 'Fact Checker', short: 'Fact-check and reference', colour: '#1f9e6a' },
+  { id: 'prompting', name: 'Prompt Pro', short: 'Prompting', colour: '#8f6424' },
+  { id: 'research', name: 'Deep Diver', short: 'Deep research', colour: '#2b5b87' },
+  { id: 'build', name: 'App Builder', short: 'Build with AI', colour: '#2f7a6b' },
+  { id: 'image', name: 'Brand Maker', short: 'Image generation', colour: '#9a4f3a' },
+  { id: 'factcheck', name: 'Fact Checker', short: 'Fact-check and reference', colour: '#5b4b8a' },
 ]
 
 export const EXTRA_BADGES: Skill[] = [
   { id: 'brain', name: 'Brain Builder', short: 'Trained a model', colour: '#3b1f6e' },
   { id: 'spotter', name: 'Fake Spotter', short: 'AI or Real?', colour: '#a07c00' },
   { id: 'founder', name: 'Founder', short: '€200 business', colour: '#c23b3b' },
+  { id: 'oracle', name: 'Word Oracle', short: 'Be the Language Model', colour: '#2b5b87' },
+  { id: 'hunter', name: 'Truth Hunter', short: 'Hallucination Hunt', colour: '#8f6424' },
 ]
 
 export const ALL_BADGES = [...SKILLS, ...EXTRA_BADGES]
@@ -34,9 +36,9 @@ export const MODULES: ModuleInfo[] = [
   { n: 0, title: 'Launch: AI Unleashed', idea: "The workshop's five skills in one go", activity: 'Workshop Passport', route: 'launch', minutes: 40 },
   { n: 1, title: 'What AI really is', idea: "AI finds patterns and makes predictions. It doesn't think or feel.", activity: '"Is it AI?" sorting game', minutes: 40 },
   { n: 2, title: 'How machines learn', idea: 'Training data shapes everything', activity: 'Build a Brain', route: 'build-a-brain', minutes: 40 },
-  { n: 3, title: 'Inside a chatbot', idea: 'Chatbots predict the next word', activity: 'Be the Language Model', minutes: 40 },
+  { n: 3, title: 'Inside a chatbot', idea: 'Chatbots predict the next word', activity: 'Be the Language Model', route: 'language-model', minutes: 40 },
   { n: 4, title: 'Prompting like a pro', idea: 'Goal, Return Format, Warnings, Context Dump', activity: 'Prompt Gym', route: 'prompt-gym', minutes: 40 },
-  { n: 5, title: 'Research, truth and referencing', idea: 'Find, Check, Judge, Cite, Reference', activity: 'Hallucination Hunt', minutes: 80 },
+  { n: 5, title: 'Research, truth and referencing', idea: 'Find, Check, Judge, Cite, Reference', activity: 'Hallucination Hunt', route: 'hallucination-hunt', minutes: 80 },
   { n: 6, title: "Seeing isn't believing", idea: 'Anything can be generated, so check the source', activity: 'AI or Real?', route: 'ai-or-real', minutes: 40 },
   { n: 7, title: 'Bias, fairness and privacy', idea: 'AI mirrors its data', activity: 'Bias Detective', minutes: 80 },
   { n: 8, title: 'AI, the planet and your future', idea: 'Energy, jobs and new careers', activity: 'Career map', minutes: 40 },
@@ -190,7 +192,9 @@ export const PULSE = {
 export const ACTIVITIES = [
   { id: 'launch', label: 'Launch' },
   { id: 'brain', label: 'Build a Brain' },
+  { id: 'lm', label: 'Language Model' },
   { id: 'gym', label: 'Prompt Gym' },
+  { id: 'hunt', label: 'Hallucination Hunt' },
   { id: 'aor', label: 'AI or Real?' },
   { id: 'biz', label: '€200 project' },
 ]
@@ -208,7 +212,7 @@ export type Student = { name: string; xp: number; status: number[]; aor: number;
 
 export const DEMO_CLASS: Student[] = FIRST.map((f, i) => {
   const r = seeded(i + 1)
-  const pace = Math.floor(r * 5) + 1
+  const pace = Math.floor(r * ACTIVITIES.length) + 1
   const status = ACTIVITIES.map((_, j) => {
     if (j < pace - 1) return 2
     if (j === pace - 1) return seeded(i * 7 + j) < 0.22 ? 3 : 1
@@ -229,4 +233,62 @@ export const DEMO_LOG = [
   { who: 'Niamh N.', text: 'AI or Real?: 5 out of 5 today', when: '9:31' },
   { who: 'Cian O.', text: 'Asked the gateway: "is it cheating to use AI for my CBA?" (answered, no flags)', when: '9:27' },
   { who: 'Darragh F.', text: '€200 project: budget plan saved (€196 of €200)', when: '9:20' },
+]
+
+// ---------- Module 3: Be the Language Model ----------
+// Probabilities are illustrative, hand-set to show how prediction works.
+export const NEXT_WORD: { stem: string; options: { w: string; p: number }[]; lesson: string }[] = [
+  { stem: "Ireland's capital city is", options: [{ w: 'Dublin', p: 0.92 }, { w: 'a', p: 0.04 }, { w: 'Cork', p: 0.02 }, { w: 'Galway', p: 0.02 }], lesson: 'When the training data agrees, the model is very sure, and usually right.' },
+  { stem: 'Once upon a', options: [{ w: 'time', p: 0.97 }, { w: 'midnight', p: 0.01 }, { w: 'hill', p: 0.01 }, { w: 'day', p: 0.01 }], lesson: 'Common phrases are almost certain. The model has seen them millions of times.' },
+  { stem: 'After school I usually get the', options: [{ w: 'bus', p: 0.46 }, { w: 'dinner', p: 0.14 }, { w: 'Luas', p: 0.07 }, { w: 'chance', p: 0.05 }], lesson: 'Now there are several sensible answers. The model spreads its bets.' },
+  { stem: 'The best thing about Transition Year is the', options: [{ w: 'trips', p: 0.22 }, { w: 'freedom', p: 0.19 }, { w: 'work', p: 0.16 }, { w: 'people', p: 0.12 }], lesson: 'Opinions have no single right answer, so the probabilities are flat. Any of these could come out.' },
+  { stem: 'The first person to walk on Mars was', options: [{ w: 'Neil', p: 0.31 }, { w: 'an', p: 0.24 }, { w: 'Elon', p: 0.12 }, { w: 'nobody', p: 0.04 }], lesson: 'Nobody has walked on Mars. But the model still predicts a confident-sounding next word. This is how a hallucination starts.' },
+]
+
+// A tiny corpus for the live "mini language model". Written for the portal.
+export const MINI_CORPUS = `the students in transition year built an app for the school. the app helps first years find their classes. the teacher said the app was brilliant. the students wanted to sell the app to other schools. the first years love the app because it is simple. our school has a garden and a library. the library has books about ireland and about space. students read books in the library after school. the teacher reads a story to the class every friday. the class went on a trip to galway in the rain. the rain in galway never stops. the students ate chips in the rain and laughed. ai can help students learn but students must check the facts. ai predicts the next word and sometimes it is wrong. the students checked the facts in the library. the best ideas come from students who ask good questions.`
+
+// ---------- Module 5: Hallucination Hunt ----------
+export const HUNT = {
+  question: 'Tell me about Newgrange.',
+  sentences: [
+    { t: 'Newgrange is a huge passage tomb in County Meath, in the Boyne Valley.', wrong: false },
+    { t: 'It was built around 3200 BC, which makes it older than Stonehenge and the Great Pyramids of Giza.', wrong: false },
+    { t: 'It was built by Viking settlers who arrived in Ireland around 800 AD.', wrong: true, fix: 'It was built by Neolithic farming communities over 5,000 years ago. The Vikings arrived around 4,000 years later.' },
+    { t: 'Every year on the summer solstice, sunlight shines through a roof-box and lights up the inner chamber.', wrong: true, fix: "It's the winter solstice, around 21 December, when the sun rises lowest and its light reaches the chamber." },
+    { t: 'The mound is ringed by 97 large kerbstones, many carved with spirals and other patterns.', wrong: false },
+    { t: 'Newgrange was named a UNESCO World Heritage Site in 2011.', wrong: true, fix: 'It was listed in 1993, as part of the Brú na Bóinne World Heritage Site.' },
+    { t: 'Each year, thousands of people enter a lottery for a chance to stand inside the chamber at sunrise on the solstice.', wrong: false },
+  ],
+  sources: ["Heritage Ireland (OPW): Brú na Bóinne visitor information", 'UNESCO World Heritage Centre: Archaeological Ensemble of the Bend of the Boyne'],
+}
+
+// ---------- Teacher insights (sample data for the demo class) ----------
+export const MISCONCEPTIONS = [
+  { pct: 38, text: 'think Google Translate is "not AI" because it doesn\'t chat', fix: 'Module 1 sorting game, item 5', route: 'launch' },
+  { pct: 31, text: 'believe chatbots look answers up on the internet', fix: 'Be the Language Model, Learn stage', route: 'language-model' },
+  { pct: 24, text: 'missed the Viking error in Hallucination Hunt', fix: 'Revisit "almost right" details as a class', route: 'hallucination-hunt' },
+]
+
+export const ENGAGEMENT = [6, 9, 14, 11, 4, 0, 0, 13, 17, 19, 15, 8, 0, 0, 16, 21, 22, 18, 12, 2, 0, 18, 23, 24, 20, 17]
+
+// 12-week TY scheme of work (one double class a week)
+export const SCHEME = [
+  { wk: '1', title: 'Launch: AI Unleashed', mod: 'M0', kind: 'core' },
+  { wk: '2', title: 'What AI really is', mod: 'M1', kind: 'core' },
+  { wk: '3', title: 'Build a Brain', mod: 'M2', kind: 'lab' },
+  { wk: '4', title: 'Be the Language Model', mod: 'M3', kind: 'lab' },
+  { wk: '5', title: 'Prompt Gym', mod: 'M4', kind: 'lab' },
+  { wk: '6', title: 'Hallucination Hunt', mod: 'M5', kind: 'lab' },
+  { wk: '7', title: "Seeing isn't believing", mod: 'M6', kind: 'core' },
+  { wk: '8', title: 'Bias Detective', mod: 'M7', kind: 'core' },
+  { wk: '9–11', title: '€200 business project', mod: 'P1', kind: 'project' },
+  { wk: '12', title: 'Showcase and portfolio', mod: 'Expo', kind: 'project' },
+]
+
+export const ALIGNMENT = [
+  { h: 'TY Programme Statement', t: 'Portfolio-ready outputs for every module and project' },
+  { h: 'Junior Cycle Key Skills', t: 'Being literate, managing information and thinking, being creative' },
+  { h: 'Senior Cycle coursework', t: 'Research, referencing and AI-use declarations (Modules 5 and 10)' },
+  { h: 'UNESCO AI competencies', t: 'Human-centred mindset, ethics, AI techniques, system design' },
 ]

@@ -54,24 +54,24 @@ export default function AiOrReal() {
 
   return (
     <>
-      <PageHead kicker="Daily challenge · Module 6" title={<>AI or <span className="hl">Real?</span></>} mood="wow">
+      <PageHead kicker="Daily challenge · Module 6" title={<>AI or <em className="goldtext">Real?</em></>}>
         <p style={{ maxWidth: 620 }}>
           Each pair has one line written by a human and one written by AI. Tap the one you think a <b>human</b> wrote. New rounds every day.
         </p>
         <div className="row">
           {rounds.map((r, k) => (
-            <span key={r.id} style={{ width: 34, height: 34, borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 700, background: r.id in answers ? (answers[r.id] ? 'var(--good)' : 'var(--bad)') : k === i ? 'var(--purple)' : 'var(--panel)', color: r.id in answers || k === i ? '#fff' : 'var(--muted)' }}>
+            <span key={r.id} style={{ width: 34, height: 34, borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 700, background: r.id in answers ? (answers[r.id] ? 'var(--good)' : 'var(--bad)') : k === i ? 'var(--gold)' : 'var(--paper)', color: r.id in answers || k === i ? '#fff' : 'var(--muted)' }}>
               {k + 1}
             </span>
           ))}
-          <span className="marker" style={{ fontSize: 22, marginLeft: 8 }}>{score} pts</span>
+          <span className="serif" style={{ fontSize: 22, marginLeft: 8 }}>{score} pts</span>
         </div>
       </PageHead>
 
-      <section className="wrap" style={{ marginTop: 24 }}>
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
         {round && (
           <div className="card">
-            <p className="pill purple">Round {i + 1} of 5</p>
+            <p className="pill navy">Round {i + 1} of 5</p>
             <h3 style={{ marginTop: 10, fontSize: 20 }}>{round.prompt}</h3>
             <div className="grid g2" style={{ marginTop: 12 }}>
               {cards.map((c, k) => {
@@ -80,7 +80,7 @@ export default function AiOrReal() {
                 return (
                   <button key={k} className={`choice ${cls}`} onClick={() => choose(c.human)} disabled={answered} style={{ minHeight: 150, display: 'block', fontSize: 19, lineHeight: 1.5 }}>
                     <span className="pill" style={{ marginBottom: 10 }}>{k === 0 ? 'A' : 'B'}{answered ? (c.human ? ' · Human' : ' · AI') : ''}</span>
-                    <span style={{ display: 'block', whiteSpace: 'pre-line', fontFamily: 'Georgia, serif', marginTop: 8 }}>"{c.text}"</span>
+                    <span style={{ display: 'block', whiteSpace: 'pre-line', fontFamily: 'var(--serif)', marginTop: 8 }}>"{c.text}"</span>
                   </button>
                 )
               })}

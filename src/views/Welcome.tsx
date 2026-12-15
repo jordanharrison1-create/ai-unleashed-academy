@@ -1,7 +1,20 @@
 import { useState } from 'react'
-import { Logo, Mascot } from '../components/ui'
+import { CountUp, Icon, Mark, NeuralField, Reveal, Tilt, Wordmark } from '../components/ui'
 import { setState, useStore } from '../store'
-import { SKILLS } from '../data/content'
+
+const SHOWCASE = [
+  { icon: 'brain', title: 'Build a Brain', text: 'Train a real image recogniser in under a minute, on the device, then break it with bad data.' },
+  { icon: 'oracle', title: 'Be the Language Model', text: 'Play against a chatbot at its own game: predicting the next word. Then train your own.' },
+  { icon: 'prompting', title: 'Prompt Gym', text: 'Live coaching on Goal, Return Format, Warnings and Context Dump, the method from the workshop.' },
+  { icon: 'hunter', title: 'Hallucination Hunt', text: 'A confident AI answer with planted errors. Find them, fix them, cite the source.' },
+]
+
+const FIT = [
+  ['Transition Year', 'A ready-made TY module with portfolio-ready project work'],
+  ['Senior Cycle', 'Research, referencing and honest AI use for coursework'],
+  ['Department guidance', 'A practical way to act on the national guidance on AI in schools'],
+  ['Safe by design', 'No student accounts on outside AI tools. Ever.'],
+]
 
 export default function Welcome() {
   const saved = useStore((s) => s.name)
@@ -15,79 +28,141 @@ export default function Welcome() {
 
   return (
     <div>
-      <section className="band purple" style={{ paddingBottom: 0, overflow: 'hidden' }}>
-        <div className="wrap">
-          <div className="row" style={{ gap: 10 }}>
-            <Logo size={40} />
-            <span className="marker" style={{ fontSize: 22 }}>AI Unleashed Academy</span>
+      <section className="hero on-navy grain" style={{ minHeight: 'min(100vh, 860px)', display: 'grid' }}>
+        <NeuralField density={1.3} />
+        <div className="wrap" style={{ display: 'grid', alignContent: 'space-between', paddingBlock: 28, width: '100%' }}>
+          <div className="row spread">
+            <div className="row" style={{ gap: 12 }}>
+              <Mark size={52} />
+              <Wordmark sub="Academy" />
+            </div>
+            <span className="pill line">Pilot · January 2027</span>
           </div>
-          <div className="grid g2" style={{ alignItems: 'end', marginTop: 24 }}>
-            <div style={{ paddingBottom: 48 }}>
-              <h1 style={{ fontSize: 'clamp(40px, 6.4vw, 72px)' }}>
-                Don't just use AI.
-                <br />
-                <span className="hl">Understand it.</span>
+
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'center', gap: 40, paddingBlock: 40 }}>
+            <div>
+              <div className="label reveal">The AI Unleashed workshop, carried on all year</div>
+              <h1 style={{ fontSize: 'clamp(46px, 7.4vw, 96px)', lineHeight: 0.98, marginTop: 18 }}>
+                <span className="reveal" style={{ display: 'block', animationDelay: '.05s' }}>Don't just use AI.</span>
+                <span className="reveal goldtext" style={{ display: 'block', fontStyle: 'italic', animationDelay: '.25s', paddingBottom: '.08em' }}>
+                  Understand it.
+                </span>
               </h1>
-              <p style={{ fontSize: 19, maxWidth: 560, color: '#efe8ff' }}>
-                Train your own AI, catch a fake, sharpen your prompts and launch a business on €200. The AI Unleashed workshop,
-                carried on all year.
+              <p className="reveal" style={{ fontSize: 19, maxWidth: 560, animationDelay: '.45s' }}>
+                Train your own AI. Out-predict a chatbot. Catch a fake and expose a hallucination. Then launch a business on €200. A learning portal for Irish secondary schools.
               </p>
-              <div className="row" style={{ marginTop: 20 }}>
-                {SKILLS.map((s) => (
-                  <span key={s.id} className="pill" style={{ background: 'rgba(255,255,255,.14)', color: '#fff' }}>
-                    {s.short}
-                  </span>
-                ))}
+              <div className="row reveal" style={{ marginTop: 26, animationDelay: '.6s' }}>
+                <button className="btn-gold" onClick={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} style={{ fontSize: 16, minHeight: 52, paddingInline: 28 }}>
+                  Get started <Icon id="arrow" size={18} />
+                </button>
+                <button className="btn-ghost" onClick={() => go('teacher')} style={{ minHeight: 52 }}>
+                  I'm a teacher
+                </button>
               </div>
             </div>
-            <div style={{ display: 'grid', placeItems: 'center' }}>
-              <Mascot size={300} className="float" mood="wow" />
+            <div style={{ display: 'grid', placeItems: 'center', position: 'relative' }} className="hide-sm">
+              <div aria-hidden="true" style={{ position: 'absolute', width: '88%', aspectRatio: '1', borderRadius: '50%', border: '1px solid rgba(233,197,125,.18)', animation: 'floaty 9s ease-in-out infinite' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', width: '66%', aspectRatio: '1', borderRadius: '50%', border: '1px dashed rgba(233,197,125,.22)', animation: 'spin 60s linear infinite' }} />
+              <Mark size={420} className="glow float reveal" style={{ maxWidth: '100%', height: 'auto', animationDelay: '.2s' }} />
             </div>
+          </div>
+
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', borderTop: '1px solid rgba(233,197,125,.2)', paddingTop: 22 }}>
+            {[
+              [11, 'Fundamentals modules'],
+              [5, 'workshop skills'],
+              [7, 'hands-on AI labs'],
+              [0, 'student AI accounts needed'],
+            ].map(([n, l]) => (
+              <div key={l}>
+                <div className="serif goldtext" style={{ fontSize: 44, lineHeight: 1 }}>
+                  <CountUp to={n as number} />
+                </div>
+                <div className="small muted">{l}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="wrap" style={{ marginTop: -8, paddingTop: 32 }}>
-        <div className="grid g2">
-          <div className="card stack">
-            <p className="pill lime">Students</p>
-            <h2>Jump in</h2>
+      <section className="wrap section" id="start">
+        <Reveal>
+          <div className="label">Choose your way in</div>
+          <h2 style={{ marginTop: 10 }}>Ready when you are</h2>
+        </Reveal>
+        <div className="grid g2" style={{ marginTop: 18 }}>
+          <Reveal className="card stack">
+            <div className="row spread">
+              <h3 style={{ margin: 0 }}>Students</h3>
+              <Icon id="spark" size={26} style={{ color: 'var(--gold)' }} />
+            </div>
             <div>
               <label htmlFor="nm">Your first name</label>
-              <input id="nm" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aoife" maxLength={24} autoComplete="off" />
+              <input id="nm" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aoife" maxLength={24} autoComplete="off" onKeyDown={(e) => e.key === 'Enter' && go('student')} />
             </div>
             <div>
-              <label htmlFor="cc">Class code from your teacher</label>
+              <label htmlFor="cc">Class code</label>
               <input id="cc" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-              <p className="tiny muted" style={{ marginTop: 6 }}>
-                Demo code filled in for you. In the pilot, students sign in with their school Google or Microsoft account. Only a first name is stored.
-              </p>
+              <p className="tiny muted" style={{ marginTop: 8 }}>A demo code is filled in for you. In the pilot, students sign in with their school Google or Microsoft account, and only a first name is stored.</p>
             </div>
-            <button className="btn-lime" onClick={() => go('student')} style={{ fontSize: 18 }}>
-              Start my AI journey →
+            <button className="btn-gold" onClick={() => go('student')} style={{ fontSize: 16, minHeight: 52 }}>
+              Start my AI journey <Icon id="arrow" size={18} />
             </button>
-          </div>
-          <div className="card deep stack">
-            <p className="pill" style={{ background: 'rgba(255,255,255,.14)', color: '#fff' }}>Teachers</p>
-            <h2>No AI expertise needed. No prep.</h2>
-            <p style={{ color: '#ddd0ff' }}>
-              See your class at a glance, switch AI features on or off, and run any lesson from one screen, even as a cover
-              teacher with 10 minutes' notice.
+          </Reveal>
+          <Reveal delay={120} className="card navy stack on-navy">
+            <div className="row spread">
+              <h3 style={{ margin: 0 }}>Teachers</h3>
+              <Icon id="users" size={26} style={{ color: 'var(--gold-hi)' }} />
+            </div>
+            <p className="serif" style={{ fontSize: 28, lineHeight: 1.2, margin: 0 }}>
+              No AI expertise needed. <em className="goldtext">No prep.</em>
             </p>
-            <ul style={{ color: '#ddd0ff', paddingLeft: 20, margin: 0 }}>
-              <li>Live class dashboard with "needs a nudge" alerts</li>
-              <li>Cover mode: a full lesson with the script on screen</li>
-              <li>TY portfolio summary for every student</li>
+            <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0, display: 'grid', gap: 10 }}>
+              {['Live class dashboard with skill insights and nudges', 'Cover mode: a full lesson from one screen, script included', 'A 12-week TY scheme of work, mapped to the curriculum', 'Switch any AI feature on or off for your class'].map((t) => (
+                <li key={t} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', color: '#dfe6ec' }}>
+                  <Icon id="check" size={18} style={{ color: 'var(--gold-hi)', marginTop: 3 }} /> {t}
+                </li>
+              ))}
             </ul>
-            <button className="btn-lime" onClick={() => go('teacher')} style={{ fontSize: 18, marginTop: 'auto' }}>
-              Open the teacher view →
+            <button className="plain" onClick={() => go('teacher')} style={{ marginTop: 'auto', minHeight: 52 }}>
+              Open the teacher view <Icon id="arrow" size={18} />
             </button>
-          </div>
+          </Reveal>
         </div>
-        <p className="tiny muted" style={{ marginTop: 20 }}>
-          Prototype for the January 2027 pilot. Progress is saved in this browser only.
-        </p>
       </section>
+
+      <section className="wrap" style={{ paddingBottom: 40 }}>
+        <Reveal>
+          <div className="label">Inside the labs</div>
+          <h2 style={{ marginTop: 10, maxWidth: 760 }}>
+            Free resources give teachers slides. <em>AI Unleashed gives students an experience.</em>
+          </h2>
+        </Reveal>
+        <div className="grid g4" style={{ marginTop: 22 }}>
+          {SHOWCASE.map((s, i) => (
+            <Reveal key={s.title} delay={i * 90}>
+              <Tilt className="card" style={{ height: '100%' }}>
+                <div style={{ width: 52, height: 52, borderRadius: 16, background: 'var(--navy)', color: 'var(--gold-hi)', display: 'grid', placeItems: 'center' }}>
+                  <Icon id={s.icon} size={26} />
+                </div>
+                <h3 style={{ marginTop: 18 }}>{s.title}</h3>
+                <p className="muted small" style={{ margin: 0 }}>{s.text}</p>
+              </Tilt>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal className="card cream" style={{ marginTop: 28 }}>
+          <div className="grid g4">
+            {FIT.map(([h, t]) => (
+              <div key={h}>
+                <div className="serif" style={{ fontSize: 20 }}>{h}</div>
+                <div className="small muted">{t}</div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+      <style>{'@keyframes spin{to{transform:rotate(360deg)}}'}</style>
     </div>
   )
 }

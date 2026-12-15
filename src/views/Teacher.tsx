@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Mascot } from '../components/ui'
-import { ACTIVITIES, ALL_BADGES, DEMO_CLASS, DEMO_LOG, type Student } from '../data/content'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { CountUp, Icon, Mark, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
+import { ACTIVITIES, ALIGNMENT, ALL_BADGES, DEMO_CLASS, DEMO_LOG, ENGAGEMENT, MISCONCEPTIONS, SCHEME, SKILLS, type Student } from '../data/content'
 import { LESSONS, type Lesson } from '../data/lessons'
 import { setState, today, useStore, type State } from '../store'
 import { LogoMark } from './Business'
+import { Radar, skillScores } from './StudentHome'
 
 const STATUS = ['Not started', 'In progress', 'Done', 'Stuck']
 
 function liveStudent(s: State): Student {
   const has = (p: string) => Object.keys(s.done).filter((k) => k.startsWith(p)).length
   const st = (n: number, of: number) => (n >= of ? 2 : n > 0 ? 1 : 0)
-  const aor = s.aiOrReal.day === today() ? Object.values(s.aiOrReal.answers).filter(Boolean).length * 20 : 0
+  const aorN = s.aiOrReal.day === today() ? Object.keys(s.aiOrReal.answers).length : 0
   return {
     name: `${s.name || 'Demo student'} (live)`,
     xp: s.xp,
-    status: [st(has('launch:'), 8), st(has('brain:'), 3), st(has('gym:'), 2), st(s.aiOrReal.day === today() ? Object.keys(s.aiOrReal.answers).length : 0, 5), st(has('biz:'), 5)],
-    aor,
+    status: [st(has('launch:'), 8), st(has('brain:'), 4), st(has('lm:'), 4), st(has('gym:'), 2), st(has('hunt:'), 3), st(aorN, 5), st(has('biz:'), 5)],
+    aor: s.aiOrReal.day === today() ? Object.values(s.aiOrReal.answers).filter(Boolean).length * 20 : 0,
     lastSeen: 'Now',
   }
 }
@@ -32,47 +34,104 @@ export default function Teacher() {
   const avgAor = Math.round(students.reduce((a, x) => a + x.aor, 0) / students.length)
   const active = students.filter((x) => x.lastSeen === 'Today' || x.lastSeen === 'Now').length
   const shown = filter === null ? students : students.filter((x) => x.status.includes(filter))
+  // class skill profile: sample class average blended with the live student
+  const classSkills = useMemo(() => {
+    const live = skillScores(s)
+    const base: Record<string, number> = { prompting: 0.68, research: 0.52, build: 0.61, image: 0.47, factcheck: 0.41 }
+    return Object.fromEntries(SKILLS.map((k) => [k.id, (base[k.id] * 24 + live[k.id]) / 25]))
+  }, [s])
 
   return (
     <>
-      <section className="band lilac">
-        <div className="wrap row" style={{ gap: 24, flexWrap: 'nowrap' }}>
-          <div style={{ flex: 1 }}>
-            <p className="pill purple">Demo class · code UNL-4821</p>
-            <h1 style={{ marginTop: 10 }}>TY Group A</h1>
-            <p className="muted" style={{ maxWidth: 620 }}>
-              {students.length} students. The top row is live: open a module in the student view and watch it update here. Everyone else is sample data.
-            </p>
-            <div className="row">
-              <button className="btn-lime" onClick={() => setLesson(LESSONS[0])}>Run a lesson now (cover mode)</button>
-              <a className="btn btn-ghost" href="#welcome">Try the student view</a>
+      <section className="hero on-navy grain">
+        <NeuralField density={0.8} />
+        <div className="wrap" style={{ paddingBlock: 'clamp(36px, 6vw, 70px)' }}>
+          <div className="row spread" style={{ alignItems: 'flex-end' }}>
+            <div className="reveal">
+              <div className="label">Demo class · code UNL-4821 · Tuesday double</div>
+              <h1 style={{ margin: '12px 0 8px' }}>
+                TY Group <em className="goldtext">A</em>
+              </h1>
+              <p style={{ maxWidth: 600, margin: 0 }}>{students.length} students. The highlighted row is live: play any lab in the student view and watch it update here. Everyone else is sample data.</p>
+            </div>
+            <div className="row reveal" style={{ animationDelay: '.15s' }}>
+              <button className="btn-gold" onClick={() => setLesson(LESSONS[0])} style={{ minHeight: 52 }}>
+                <Icon id="play" size={18} /> Run a lesson now
+              </button>
+              <a className="btn btn-ghost" href="#welcome" style={{ minHeight: 52 }}>Student view</a>
             </div>
           </div>
-          <Mascot size={140} className="float hide-sm" />
+          <div className="grid g4" style={{ marginTop: 34 }}>
+            {[
+              [active, `/${students.length}`, 'active today', 'users'],
+              [pct, '%', 'of lab work complete', 'check'],
+              [avgAor, '%', 'average AI or Real? score', 'spotter'],
+              [stuck.length, '', 'students need a nudge', 'bolt'],
+            ].map(([n, suf, l, ic], i) => (
+              <div key={l as string} className="reveal" style={{ animationDelay: `${0.1 + i * 0.08}s`, borderRadius: 20, padding: '20px 22px', background: 'linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02))', boxShadow: 'inset 0 0 0 1px rgba(233,197,125,.22)' }}>
+                <div className="row spread">
+                  <div className="serif" style={{ fontSize: 46, lineHeight: 1 }}>
+                    <CountUp to={n as number} />
+                    <span className="goldtext" style={{ fontSize: 26 }}>{suf}</span>
+                  </div>
+                  <Icon id={ic as string} size={22} style={{ color: 'var(--gold-hi)' }} />
+                </div>
+                <div className="small muted" style={{ marginTop: 6 }}>{l}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="wrap" style={{ marginTop: 24 }}>
-        <div className="grid g4">
-          <Tile n={`${active}/${students.length}`} l="active today" />
-          <Tile n={`${pct}%`} l="of class activities complete" accent />
-          <Tile n={`${avgAor}%`} l="average AI or Real? score" />
-          <Tile n={String(stuck.length)} l="need a nudge" warn />
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' }}>
+          <Reveal className="card">
+            <div className="label">Class skill profile</div>
+            <h3 style={{ marginTop: 8 }}>Strongest at prompting. <em>Fact-checking needs work.</em></h3>
+            <Radar scores={classSkills} size={300} />
+          </Reveal>
+          <Reveal delay={100} className="card">
+            <div className="label">Engagement · last 4 weeks</div>
+            <h3 style={{ marginTop: 8 }}>
+              <CountUp to={ENGAGEMENT.slice(-5).reduce((a, b) => a + b, 0)} /> sessions this week, <em>up 31%</em>
+            </h3>
+            <Spark data={ENGAGEMENT} />
+            <p className="tiny muted" style={{ margin: '8px 0 0' }}>Daily active students. Gaps are weekends. Sample data.</p>
+          </Reveal>
+          <Reveal delay={200} className="card navy on-navy">
+            <div className="label">Misconceptions to address</div>
+            <div className="stack" style={{ marginTop: 14 }}>
+              {MISCONCEPTIONS.map((m) => (
+                <a key={m.text} href={`#${m.route}`} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', textDecoration: 'none', gap: 14 }}>
+                  <span className="serif goldtext" style={{ fontSize: 34, lineHeight: 1, width: 64, flex: 'none' }}>{m.pct}%</span>
+                  <span>
+                    <span style={{ display: 'block' }}>{m.text}</span>
+                    <span className="tiny muted">Try: {m.fix}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </Reveal>
         </div>
+      </section>
 
-        <div className="card" style={{ marginTop: 20 }}>
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <Reveal className="card">
           <div className="row spread">
-            <h2 style={{ margin: 0 }}>Class progress</h2>
+            <div>
+              <div className="label">Class progress</div>
+              <h2 style={{ margin: '6px 0 0' }}>Who's where</h2>
+            </div>
             <div className="row" style={{ gap: 6 }}>
               {[null, 2, 1, 3].map((f) => (
-                <button key={String(f)} className={`btn-sm ${filter === f ? '' : 'btn-ghost'}`} onClick={() => setFilter(f)}>
+                <button key={String(f)} className={`chip ${filter === f ? 'on' : ''}`} onClick={() => setFilter(f)}>
                   {f === null ? 'Everyone' : STATUS[f]}
                 </button>
               ))}
             </div>
           </div>
-          <div className="scroll" style={{ marginTop: 12 }}>
-            <table style={{ minWidth: 640 }}>
+          <div className="scroll" style={{ marginTop: 16 }}>
+            <table style={{ minWidth: 820 }}>
               <thead>
                 <tr>
                   <th>Student</th>
@@ -85,103 +144,187 @@ export default function Teacher() {
               </thead>
               <tbody>
                 {shown.map((st, i) => (
-                  <tr key={st.name} style={{ background: i === 0 && filter === null ? 'color-mix(in srgb, var(--lime) 18%, transparent)' : undefined }}>
-                    <td style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{st.name}</td>
+                  <tr key={st.name} style={{ background: st.lastSeen === 'Now' ? 'color-mix(in srgb, var(--gold) 12%, transparent)' : undefined, animation: `rise .5s ${Math.min(i, 12) * 30}ms both` }}>
+                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{st.name}</td>
                     {st.status.map((v, j) => (
                       <td key={j}>
                         <span className={`heat h${v}`} title={STATUS[v]}>{v === 2 ? 'Done' : v === 3 ? 'Stuck' : v === 1 ? 'Going' : ''}</span>
                       </td>
                     ))}
-                    <td>{st.xp}</td>
+                    <td className="serif" style={{ fontSize: 17 }}>{st.xp}</td>
                     <td className="small muted">{st.lastSeen}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </Reveal>
+      </section>
 
-        <div className="grid g2" style={{ marginTop: 20, alignItems: 'start' }}>
-          <div className="card">
-            <h2>Needs a nudge</h2>
-            <p className="small muted">Stuck on a step, or not seen this week.</p>
-            <div className="stack">
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <div className="grid g2" style={{ alignItems: 'start' }}>
+          <Reveal className="card">
+            <div className="label">Needs a nudge</div>
+            <p className="small muted" style={{ marginTop: 6 }}>Stuck on a step, or not seen this week.</p>
+            <div style={{ display: 'grid', gap: 12 }}>
               {stuck.slice(0, 6).map((st) => {
                 const j = st.status.indexOf(3)
+                const sent = nudged.includes(st.name)
                 return (
-                  <div key={st.name} className="row spread" style={{ flexWrap: 'nowrap' }}>
-                    <div>
-                      <b>{st.name}</b>
-                      <div className="small muted">{j >= 0 ? `Stuck on ${ACTIVITIES[j].label}` : `Last seen ${st.lastSeen.toLowerCase()}`}</div>
+                  <div key={st.name} className="row spread" style={{ flexWrap: 'nowrap', paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
+                    <div className="row" style={{ flexWrap: 'nowrap' }}>
+                      <span style={{ width: 38, height: 38, borderRadius: '50%', background: 'var(--navy)', color: 'var(--gold-hi)', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 14, flex: 'none' }}>{st.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
+                      <div>
+                        <b>{st.name}</b>
+                        <div className="small muted">{j >= 0 ? `Stuck on ${ACTIVITIES[j].label}` : `Last seen ${st.lastSeen.toLowerCase()}`}</div>
+                      </div>
                     </div>
-                    <button className="btn-sm btn-ghost" disabled={nudged.includes(st.name)} onClick={() => setNudged([...nudged, st.name])}>
-                      {nudged.includes(st.name) ? 'Nudge sent' : 'Send nudge'}
+                    <button className={`btn-sm ${sent ? 'btn-ghost' : ''}`} disabled={sent} onClick={() => setNudged([...nudged, st.name])}>
+                      {sent ? <><Icon id="check" size={16} /> Sent</> : 'Nudge'}
                     </button>
                   </div>
                 )
               })}
             </div>
-            <p className="tiny muted" style={{ marginTop: 10 }}>Nudges appear on the student's dashboard in the portal. Nothing is emailed.</p>
-          </div>
-
-          <div className="card">
-            <h2>Safety controls</h2>
-            <p className="small muted">Every AI feature goes through the school-safe gateway. Switch any of them off for your class.</p>
-            <div className="stack">
+            <p className="tiny muted" style={{ marginTop: 10, marginBottom: 0 }}>Nudges appear on the student's dashboard. Nothing is emailed.</p>
+          </Reveal>
+          <Reveal delay={100} className="card">
+            <div className="row spread">
+              <div className="label">Safety controls</div>
+              <Icon id="shield" size={24} style={{ color: 'var(--gold)' }} />
+            </div>
+            <p className="small muted" style={{ marginTop: 6 }}>Every AI feature goes through the school-safe gateway. Switch any of them off for your class, instantly.</p>
+            <div style={{ display: 'grid', gap: 16 }}>
               <Toggle k="coach" label="Prompt Gym coach" desc="AI feedback on student prompts" />
               <Toggle k="camera" label="Webcam in Build a Brain" desc="Video stays on the device and is never uploaded" />
               <Toggle k="leaderboard" label="Class leaderboard" desc="Show first names and scores for AI or Real?" />
-              <Toggle k="liveAI" label="Live AI answers" desc="Arrives in the pilot. Off by default." disabled />
+              <Toggle k="liveAI" label="Live AI answers" desc="Arrives with the pilot gateway. Off by default." disabled />
             </div>
-          </div>
+          </Reveal>
         </div>
+      </section>
 
-        <h2 style={{ marginTop: 32 }}>Ready-to-teach lessons</h2>
-        <p className="muted">Each one runs from a single screen with the teacher script built in. No prep, and no AI knowledge needed.</p>
-        <div className="grid g3">
-          {LESSONS.map((l) => (
-            <div key={l.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div className="row spread">
-                <span className="pill">{l.module}</span>
-                <span className="pill lime">{l.mins} min</span>
-              </div>
-              <h3 className="marker" style={{ fontSize: 24, fontWeight: 400, margin: 0 }}>{l.title}</h3>
-              <p className="small muted" style={{ flex: 1 }}>{l.summary}</p>
-              <button onClick={() => setLesson(l)}>Run in cover mode</button>
-            </div>
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <Reveal>
+          <div className="label">Ready-to-teach lessons</div>
+          <h2 style={{ marginTop: 8 }}>Run any lesson from one screen</h2>
+          <p className="muted" style={{ maxWidth: 680 }}>Each lesson has slides, timings and a teacher script built in, so a cover teacher can run it with ten minutes' notice and no AI knowledge.</p>
+        </Reveal>
+        <div className="grid g3" style={{ marginTop: 16 }}>
+          {LESSONS.map((l, i) => (
+            <Reveal key={l.id} delay={(i % 3) * 90}>
+              <Tilt className={`card ${i === 0 ? 'navy on-navy' : ''}`} style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="row spread">
+                  <span className={`pill ${i === 0 ? 'line' : ''}`}>{l.module}</span>
+                  <span className="serif" style={{ fontSize: 22 }}>{l.mins}<span className="tiny muted"> min</span></span>
+                </div>
+                <h3 style={{ margin: '6px 0 0', fontSize: 25 }}>{l.title}</h3>
+                <p className="small muted" style={{ flex: 1, margin: 0 }}>{l.summary}</p>
+                <div className="row spread">
+                  <span className="tiny muted">{l.slides.length} steps</span>
+                  <button className={i === 0 ? 'btn-gold btn-sm' : 'btn-sm'} onClick={() => setLesson(l)}>
+                    <Icon id="play" size={16} /> Cover mode
+                  </button>
+                </div>
+              </Tilt>
+            </Reveal>
           ))}
         </div>
+      </section>
 
-        <div className="grid g2" style={{ marginTop: 24, alignItems: 'start' }}>
-          <Portfolio s={s} />
-          <div className="card">
-            <h2>AI activity</h2>
-            <p className="small muted">Every AI interaction in your class is visible here.</p>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {[...s.log.slice(0, 6).map((l) => ({ who: `${l.who} (live)`, text: l.text, when: new Date(l.t).toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }) })), ...DEMO_LOG].slice(0, 10).map((l, i) => (
-                <li key={i} style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
-                  <div className="row spread small">
-                    <b>{l.who}</b>
-                    <span className="muted">{l.when}</span>
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <Reveal className="card">
+          <div className="row spread">
+            <div>
+              <div className="label">Scheme of work</div>
+              <h2 style={{ margin: '6px 0 0' }}>A 12-week TY module, ready to go</h2>
+            </div>
+            <div className="row tiny" style={{ gap: 14 }}>
+              <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--navy)' }} />Core</span>
+              <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--goldgrad)' }} />Lab</span>
+              <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: '#2b5b87' }} />Project</span>
+            </div>
+          </div>
+          <div className="scroll" style={{ marginTop: 18 }}>
+            <div style={{ display: 'flex', gap: 8, minWidth: 900 }}>
+              {SCHEME.map((w, i) => (
+                <div key={w.wk} style={{ flex: w.wk.includes('–') ? 3 : 1, animation: `rise .6s ${i * 60}ms both` }}>
+                  <div className="tiny muted" style={{ fontWeight: 700 }}>Week {w.wk}</div>
+                  <div style={{ marginTop: 6, borderRadius: 14, padding: '12px 12px', minHeight: 92, background: w.kind === 'lab' ? 'var(--goldgrad)' : w.kind === 'project' ? '#2b5b87' : 'var(--navy)', color: w.kind === 'lab' ? '#1b1408' : 'var(--cream)' }}>
+                    <div className="serif" style={{ fontSize: 15, opacity: 0.8 }}>{w.mod}</div>
+                    <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{w.title}</div>
                   </div>
-                  <div className="small">{l.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid g4" style={{ marginTop: 22 }}>
+            {ALIGNMENT.map((a) => (
+              <div key={a.h} style={{ borderTop: '1px solid var(--gold)', paddingTop: 10 }}>
+                <b className="small">{a.h}</b>
+                <div className="tiny muted">{a.t}</div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="wrap section">
+        <div className="grid g2" style={{ alignItems: 'start' }}>
+          <Portfolio s={s} />
+          <Reveal delay={100} className="card">
+            <div className="label">AI activity</div>
+            <p className="small muted" style={{ marginTop: 6 }}>Every AI interaction in your class, visible to you.</p>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+              {[...s.log.slice(0, 6).map((l) => ({ who: `${l.who} (live)`, text: l.text, when: new Date(l.t).toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }) })), ...DEMO_LOG].slice(0, 9).map((l, i) => (
+                <li key={i} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)', display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto', gap: 12, alignItems: 'start' }}>
+                  <span style={{ width: 8, height: 8, borderRadius: 99, background: l.who.includes('(live)') ? 'var(--gold)' : 'var(--line)', marginTop: 8 }} />
+                  <div>
+                    <b className="small">{l.who}</b>
+                    <div className="small">{l.text}</div>
+                  </div>
+                  <span className="tiny muted">{l.when}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </Reveal>
         </div>
       </section>
-      {lesson && <CoverMode lesson={lesson} close={() => setLesson(null)} />}
+      {lesson && createPortal(<CoverMode lesson={lesson} close={() => setLesson(null)} />, document.body)}
     </>
   )
 }
 
-function Tile({ n, l, accent, warn }: { n: string; l: string; accent?: boolean; warn?: boolean }) {
+function Spark({ data }: { data: number[] }) {
+  const ref = useRef<SVGPathElement>(null)
+  const W = 320, H = 120, max = Math.max(...data)
+  const pts = data.map((v, i) => [(i / (data.length - 1)) * W, H - 8 - (v / max) * (H - 20)])
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')
+  useEffect(() => {
+    const p = ref.current
+    if (!p) return
+    const len = p.getTotalLength()
+    p.style.strokeDasharray = `${len}`
+    p.style.strokeDashoffset = `${len}`
+    requestAnimationFrame(() => {
+      p.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1)'
+      p.style.strokeDashoffset = '0'
+    })
+  }, [])
   return (
-    <div className={`card ${accent ? 'lime' : ''}`} style={warn ? { background: '#2a1552', color: '#fff' } : undefined}>
-      <div className="marker" style={{ fontSize: 40, lineHeight: 1 }}>{n}</div>
-      <div className="small" style={{ opacity: 0.85, marginTop: 6 }}>{l}</div>
-    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 10 }} role="img" aria-label="Daily active students over four weeks, rising">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c8963e" stopOpacity=".35" />
+          <stop offset="1" stopColor="#c8963e" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${d} L${W},${H} L0,${H} Z`} fill="url(#sg)" />
+      <path ref={ref} d={d} fill="none" stroke="#c8963e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="4.5" fill="#c8963e">
+        <animate attributeName="r" values="4;7;4" dur="2s" repeatCount="indefinite" />
+      </circle>
+    </svg>
   )
 }
 
@@ -202,25 +345,32 @@ function Portfolio({ s }: { s: State }) {
   const [copied, setCopied] = useState(false)
   const b = s.business
   const badges = ALL_BADGES.filter((x) => s.badges.includes(x.id)).map((x) => x.name)
+  const refl = Object.entries(s.reflections ?? {})
   const summary = `AI Unleashed Academy: TY portfolio summary
-Student: ${s.name || 'Demo student'}
-XP: ${s.xp} · Badges: ${badges.join(', ') || 'none yet'}
-Project: ${b.name || 'Untitled business'}. Selling ${b.idea || '…'} to ${b.customer || '…'}.
-Budget: €${b.budget.reduce((a, x) => a + x.amount, 0)} of €200. Price €${b.price.toFixed(2)}.
-Pitch: ${[b.pitch.hook, b.pitch.problem, b.pitch.solution, b.pitch.ask].filter(Boolean).join(' ') || 'not written yet'}`
+Student: ${s.name || 'Demo student'} · ${s.xp} XP
+Medals: ${badges.join(', ') || 'none yet'}
+Project: ${b.name || 'Untitled business'}. Selling ${b.idea || '…'} to ${b.customer || '…'}. Budget €${b.budget.reduce((a, x) => a + x.amount, 0)} of €200, price €${b.price.toFixed(2)}.
+Pitch: ${[b.pitch.hook, b.pitch.problem, b.pitch.solution, b.pitch.ask].filter(Boolean).join(' ') || 'not written yet'}
+Reflections: ${refl.length ? refl.map(([k, v]) => `[${k}] ${v}`).join(' | ') : 'none yet'}`
   return (
-    <div className="card">
+    <Reveal className="card">
       <div className="row spread">
-        <h2 style={{ margin: 0 }}>TY portfolio export</h2>
+        <div className="label">TY portfolio</div>
         <span className="pill">Live student</span>
       </div>
-      <p className="small muted">One summary per student, built from their work. The pilot version exports a PDF with certificate.</p>
-      <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-        <div style={{ flex: 'none' }}>
-          <LogoMark b={b} size={64} />
+      <div className="row" style={{ flexWrap: 'nowrap', marginTop: 14, gap: 16 }}>
+        <div style={{ flex: 'none', borderRadius: 18, overflow: 'hidden', boxShadow: 'var(--shadow)' }}>
+          <LogoMark b={b} size={72} />
         </div>
-        <pre style={{ whiteSpace: 'pre-wrap', font: '14px/1.55 Lexend, sans-serif', margin: 0, background: 'var(--panel2)', borderRadius: 12, padding: 12, flex: 1 }}>{summary}</pre>
+        <div>
+          <h3 style={{ margin: 0 }}>{s.name || 'Demo student'}</h3>
+          <div className="small muted">{badges.length} medals · {refl.length} reflections · {b.name || 'project not started'}</div>
+        </div>
+        <Ring value={Math.min(1, (badges.length + refl.length) / 14)} size={58} stroke={5}>
+          <span className="tiny" style={{ fontWeight: 800 }}>{Math.round(Math.min(1, (badges.length + refl.length) / 14) * 100)}%</span>
+        </Ring>
       </div>
+      <pre style={{ whiteSpace: 'pre-wrap', font: '13.5px/1.6 Manrope, sans-serif', margin: '16px 0 0', background: 'var(--paper2)', borderRadius: 14, padding: 14, maxHeight: 220, overflow: 'auto' }}>{summary}</pre>
       <button
         className="btn-ghost"
         style={{ marginTop: 12 }}
@@ -235,15 +385,17 @@ Pitch: ${[b.pitch.hook, b.pitch.problem, b.pitch.solution, b.pitch.ask].filter(B
       >
         {copied ? 'Copied' : 'Copy summary'}
       </button>
-    </div>
+      <p className="tiny muted" style={{ margin: '8px 0 0' }}>The pilot version exports a designed PDF with certificate.</p>
+    </Reveal>
   )
 }
 
 function CoverMode({ lesson, close }: { lesson: Lesson; close: () => void }) {
   const [i, setI] = useState(0)
-  const [secs, setSecs] = useState(0)
+  const [secs, setSecs] = useState(lesson.slides[0].mins * 60)
   const [running, setRunning] = useState(true)
   const slide = lesson.slides[i]
+  const total = slide.mins * 60
   useEffect(() => setSecs(slide.mins * 60), [i, slide.mins])
   useEffect(() => {
     if (!running) return
@@ -260,46 +412,63 @@ function CoverMode({ lesson, close }: { lesson: Lesson; close: () => void }) {
     return () => removeEventListener('keydown', k)
   }, [lesson, close])
   const mm = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+  const lines = slide.body.split('\n').filter(Boolean)
 
   return (
-    <div className="cover" role="dialog" aria-label={`Cover mode: ${lesson.title}`}>
-      <div className="row spread" style={{ padding: '12px clamp(16px, 4vw, 40px)' }}>
+    <div className="cover grain" role="dialog" aria-label={`Cover mode: ${lesson.title}`}>
+      <NeuralField density={0.6} />
+      <div className="row spread" style={{ padding: '14px clamp(16px, 4vw, 44px)', position: 'relative' }}>
         <div className="row">
-          <span className="pill" style={{ background: 'rgba(255,255,255,.12)', color: '#fff' }}>{lesson.title}</span>
-          <span className="small" style={{ color: '#c9b4ff' }}>Step {i + 1} of {lesson.slides.length}</span>
+          <Mark size={40} />
+          <div>
+            <div className="small" style={{ fontWeight: 700 }}>{lesson.title}</div>
+            <div className="tiny muted">{lesson.module}</div>
+          </div>
         </div>
         <div className="row">
-          <button className="btn-sm" style={{ background: secs === 0 ? '#d6453d' : 'rgba(255,255,255,.12)' }} onClick={() => setRunning(!running)} aria-label="Pause or resume timer">
-            <span className="marker" style={{ fontSize: 20 }}>{mm}</span> {running ? 'Pause' : 'Resume'}
+          <button className="btn-ghost btn-sm" onClick={() => setRunning(!running)} aria-label="Pause or resume timer" style={{ color: secs === 0 ? '#ff9b8a' : 'var(--cream)' }}>
+            <Ring value={secs / total} size={30} stroke={3} track="rgba(255,255,255,.15)" />
+            <span className="serif" style={{ fontSize: 20 }}>{mm}</span>
+            <span className="tiny">{running ? 'Pause' : 'Resume'}</span>
           </button>
-          <button className="btn-sm btn-lime" onClick={close}>Exit</button>
+          <button className="btn-gold btn-sm" onClick={close}>Exit</button>
         </div>
       </div>
       <div className="slide" key={i}>
-        <div style={{ maxWidth: 1000, textAlign: 'center', animation: 'pop .35s ease' }}>
-          <h1 style={{ color: '#fff' }}>{slide.title}</h1>
-          {slide.body && (
-            <p style={{ fontSize: 'clamp(20px, 2.6vw, 30px)', whiteSpace: 'pre-line', color: '#e2d6ff', lineHeight: 1.5 }}>
-              {slide.body.split('\n').map((line, k) => (
-                <span key={k} style={{ display: 'block' }}>{k === 0 && lesson.slides.length > 1 ? <span className="hl">{line}</span> : line}</span>
-              ))}
+        <div style={{ maxWidth: 1040, textAlign: 'center' }}>
+          <div className="label reveal" style={{ justifyContent: 'center' }}>Step {i + 1} of {lesson.slides.length}</div>
+          <h1 className="reveal" style={{ marginTop: 16, animationDelay: '.08s' }}>{slide.title}</h1>
+          {lines.map((line, k) => (
+            <p key={k} className="reveal serif" style={{ fontSize: 'clamp(20px, 2.6vw, 32px)', margin: '6px 0', color: k === 0 ? 'var(--gold-hi)' : '#dfe6ec', animationDelay: `${0.25 + k * 0.15}s` }}>
+              {line}
             </p>
-          )}
+          ))}
           {slide.open && (
-            <a className="btn btn-lime" href={`#${slide.open}`} onClick={close} style={{ marginTop: 12 }}>
-              Students: open this in the portal
+            <a className="btn btn-gold reveal" href={`#${slide.open}`} onClick={close} style={{ marginTop: 22, animationDelay: '.6s' }}>
+              Open it in the portal <Icon id="arrow" size={18} />
             </a>
           )}
         </div>
       </div>
-      <div className="script">
-        <div style={{ flex: 1, minWidth: 240 }}>
-          <span className="tiny" style={{ color: 'var(--lime)', fontWeight: 700 }}>Teacher script · {slide.mins} min</span>
-          <p style={{ margin: '4px 0 0', color: '#efe8ff' }}>{slide.script}</p>
+      <div className="script" style={{ position: 'relative' }}>
+        <div className="stepper" style={{ position: 'absolute', top: -3, left: 0, right: 0, gap: 3 }}>
+          {lesson.slides.map((_, k) => (
+            <button key={k} aria-label={`Go to step ${k + 1}`} className={k === i ? 'on' : k < i ? 'done' : ''} onClick={() => setI(k)} style={{ borderRadius: 0, height: 3 }} />
+          ))}
         </div>
-        <div className="row">
-          <button className="btn-ghost" style={{ color: '#fff' }} disabled={i === 0} onClick={() => setI(i - 1)}>← Back</button>
-          {i < lesson.slides.length - 1 ? <button className="btn-lime" onClick={() => setI(i + 1)}>Next →</button> : <button className="btn-lime" onClick={close}>Finish lesson</button>}
+        <div style={{ flex: 1, minWidth: 240 }}>
+          <span className="label">Teacher script · {slide.mins} min</span>
+          <p style={{ margin: '6px 0 0', color: '#e6ecf1', fontSize: 17 }}>{slide.script}</p>
+        </div>
+        <div className="row on-navy">
+          <button className="btn-ghost" disabled={i === 0} onClick={() => setI(i - 1)}>Back</button>
+          {i < lesson.slides.length - 1 ? (
+            <button className="btn-gold" onClick={() => setI(i + 1)}>
+              Next <Icon id="arrow" size={18} />
+            </button>
+          ) : (
+            <button className="btn-gold" onClick={close}>Finish lesson</button>
+          )}
         </div>
       </div>
     </div>

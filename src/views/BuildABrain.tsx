@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { PageHead } from '../components/ui'
+import { PageHead, Reflect, Reveal } from '../components/ui'
 import { drawingFeatures, frameFeatures, predict, project2d, type Vec } from '../ai/knn'
-import { award, complete, useStore } from '../store'
+import { award, complete, saveReflection, useStore } from '../store'
 
 type Cls = { name: string; colour: string; ex: Vec[]; thumbs: string[] }
-const COLOURS = ['#6b3fd1', '#e0622d', '#1f9e6a', '#d63f8c']
+const COLOURS = ['#c8963e', '#2b5b87', '#2f8f6b', '#b0533f']
 const DRAW_DEFAULT = ['Smiley', 'Star']
 const CAM_DEFAULT = ['Thumbs up', 'Peace sign', 'Nothing']
 
@@ -69,23 +69,23 @@ export default function BuildABrain() {
 
   return (
     <>
-      <PageHead kicker="Module 2 · How machines learn" title={<>Build a <span className="hl">Brain</span></>} mood="think">
+      <PageHead num="02" kicker="Module 2 · How machines learn" title={<>Build a <em className="goldtext">Brain</em></>}>
         <p style={{ maxWidth: 620 }}>
           Every AI learns from examples. Teach this one to tell things apart, test it, then try to break it. It runs entirely on
           this device, so nothing you draw or film leaves the classroom.
         </p>
-        <div className="row" role="tablist">
-          <button className={mode === 'draw' ? '' : 'btn-ghost'} onClick={() => switchMode('draw')} role="tab" aria-selected={mode === 'draw'}>
+        <div className="row" role="tablist" style={{ marginTop: 20 }}>
+          <button className={mode === 'draw' ? 'btn-gold' : 'btn-ghost'} onClick={() => switchMode('draw')} role="tab" aria-selected={mode === 'draw'}>
             Draw mode
           </button>
-          <button className={mode === 'camera' ? '' : 'btn-ghost'} onClick={() => switchMode('camera')} role="tab" aria-selected={mode === 'camera'} disabled={!cameraAllowed}>
+          <button className={mode === 'camera' ? 'btn-gold' : 'btn-ghost'} onClick={() => switchMode('camera')} role="tab" aria-selected={mode === 'camera'} disabled={!cameraAllowed}>
             Webcam mode
           </button>
           {!cameraAllowed && <span className="small muted">Your teacher has switched the camera off.</span>}
         </div>
       </PageHead>
 
-      <section className="wrap" style={{ marginTop: 24 }}>
+      <Reveal as="section" className="wrap section" style={{ paddingBottom: 0 }}>
         <Missions teach={!!done['brain:teach']} test={!!done['brain:test']} trick={!!done['brain:trick']} ready={ready} sabotaged={sabotaged} onSabotage={sabotage} onClean={clean} />
 
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', marginTop: 16, alignItems: 'start' }}>
@@ -123,15 +123,19 @@ export default function BuildABrain() {
           </div>
         </div>
 
-        <div className="card lime" style={{ marginTop: 24 }}>
-          <h2>The big idea</h2>
+        <div className="card navy on-navy grain" style={{ marginTop: 28 }}>
+          <div className="label">The big idea</div>
+          <h2 style={{ marginTop: 8 }}>Garbage in, <em className="goldtext">garbage out</em></h2>
           <p style={{ maxWidth: 760, fontSize: 18 }}>
             Your brain didn't learn what a "star" <i>is</i>. It learned patterns from the examples you gave it, and nothing else.
             Feed it messy or wrong examples and it gets confidently wrong. Real AI works the same way, just with millions of
-            examples. <b>Garbage in, garbage out.</b>
+            examples. That's why who collects the data, and who is missing from it, matters so much.
           </p>
         </div>
-      </section>
+        <div style={{ marginTop: 28 }}>
+          <Reflect id="brain" prompt="Your brain only learned from your examples. Where could that cause real harm if the examples were unfair?" onSave={(t) => saveReflection('brain', t)} />
+        </div>
+      </Reveal>
     </>
   )
 }
@@ -145,10 +149,10 @@ function Missions(p: { teach: boolean; test: boolean; trick: boolean; ready: boo
   return (
     <div className="grid g3">
       {items.map((m, i) => (
-        <div key={i} className="card flat" style={{ background: m.done ? 'var(--lime)' : undefined, color: m.done ? 'var(--lime-ink)' : undefined }}>
+        <div key={i} className="card flat" style={{ background: m.done ? 'var(--goldgrad)' : undefined, color: m.done ? '#1b1408' : undefined, border: m.done ? 0 : undefined }}>
           <div className="row spread">
             <h3 style={{ margin: 0 }}>{m.title}</h3>
-            <span className="pill" style={{ background: m.done ? '#22113f' : undefined, color: m.done ? '#fff' : undefined }}>{m.done ? 'Done' : i === 2 ? '+75 XP' : '+50 XP'}</span>
+            <span className="pill" style={{ background: m.done ? '#0e1e2e' : undefined, color: m.done ? 'var(--cream)' : undefined }}>{m.done ? 'Done' : i === 2 ? '+75 XP' : '+50 XP'}</span>
           </div>
           <p className="small" style={{ margin: '6px 0 0' }}>{m.text}</p>
           {i === 2 && (
@@ -158,7 +162,7 @@ function Missions(p: { teach: boolean; test: boolean; trick: boolean; ready: boo
                   Feed it garbage
                 </button>
               ) : (
-                <button className="btn-sm btn-lime" onClick={p.onClean}>
+                <button className="btn-sm btn-gold" onClick={p.onClean}>
                   Clean the data
                 </button>
               )}
@@ -196,7 +200,7 @@ function DrawPad({ classes, onAdd, onChange }: { classes: Cls[]; onAdd: (i: numb
   }
   const line = (p: [number, number]) => {
     const ctx = cv.current!.getContext('2d')!
-    ctx.strokeStyle = '#22113f'
+    ctx.strokeStyle = getComputedStyle(document.body).color || '#0e1e2e'
     ctx.lineWidth = 26
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -240,7 +244,7 @@ function DrawPad({ classes, onAdd, onChange }: { classes: Cls[]; onAdd: (i: numb
           onPointerMove={(e) => drawing.current && line(pos(e))}
           onPointerUp={up}
           onPointerCancel={up}
-          style={{ width: '100%', aspectRatio: '1', borderRadius: 16, background: 'var(--panel2)', border: '3px dashed var(--line)', touchAction: 'none', cursor: 'crosshair', display: 'block' }}
+          style={{ width: '100%', aspectRatio: '1', borderRadius: 16, background: 'var(--paper2)', border: '1.5px dashed var(--gold)', backgroundImage: 'radial-gradient(circle, rgba(200,150,62,.18) 1px, transparent 1.2px)', backgroundSize: '22px 22px', touchAction: 'none', cursor: 'crosshair', display: 'block' }}
           aria-label="Drawing canvas"
         />
         {empty && (
@@ -319,12 +323,12 @@ function CamPad({ classes, onAdd, onFrame, onTest }: { classes: Cls[]; onAdd: (i
   return (
     <div className="stack">
       <h3 style={{ margin: 0 }}>Webcam</h3>
-      <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: '#1b0d37', aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }}>
+      <div style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', background: 'var(--navy)', aspectRatio: '4 / 3', display: 'grid', placeItems: 'center' }}>
         <video ref={video} muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)', display: on ? 'block' : 'none' }} />
         {!on && (
           <div style={{ textAlign: 'center', color: '#fff', padding: 20 }}>
-            {err ? <p>{err}</p> : <button className="btn-lime" onClick={start}>Turn on camera</button>}
-            <p className="small" style={{ color: '#c9b4ff', marginTop: 10 }}>Video is processed on this device only and never uploaded.</p>
+            {err ? <p>{err}</p> : <button className="btn-gold" onClick={start}>Turn on camera</button>}
+            <p className="small" style={{ color: '#aab7c4', marginTop: 10 }}>Video is processed on this device only and never uploaded.</p>
           </div>
         )}
       </div>
@@ -356,7 +360,7 @@ function BrainMap({ classes, current }: { classes: Cls[]; current: Vec | null })
     <div className="card">
       <h3>What the brain sees</h3>
       <p className="small muted">Each dot is one example, squashed onto a map. Similar examples land close together. The ring is your newest drawing.</p>
-      <svg viewBox="0 0 100 100" style={{ width: '100%', maxHeight: 260, background: 'var(--panel2)', borderRadius: 12 }} role="img" aria-label="Map of training examples">
+      <svg viewBox="0 0 100 100" style={{ width: '100%', maxHeight: 260, background: 'var(--paper2)', borderRadius: 12 }} role="img" aria-label="Map of training examples">
         {pts.map((p, i) =>
           p.c === -1 ? (
             <circle key={i} cx={p.x} cy={p.y} r="4" fill="none" stroke="var(--ink)" strokeWidth="1.5">
@@ -403,7 +407,7 @@ function ClassEditor({ classes, setClasses }: { classes: Cls[]; setClasses: (f: 
                   t === 'BAD' ? (
                     <span key={k} title="Mislabelled example" style={{ width: 28, height: 28, borderRadius: 6, background: '#d6453d', color: '#fff', fontSize: 11, display: 'grid', placeItems: 'center', fontWeight: 700 }}>?!</span>
                   ) : (
-                    <img key={k} src={t} alt="" width={28} height={28} style={{ borderRadius: 6, background: 'var(--panel2)', objectFit: 'cover' }} />
+                    <img key={k} src={t} alt="" width={28} height={28} style={{ borderRadius: 6, background: 'var(--paper2)', objectFit: 'cover' }} />
                   ),
                 )}
               </div>
