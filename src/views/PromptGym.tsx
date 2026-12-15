@@ -1,9 +1,10 @@
+import { VIDEOS } from '../data/content'
 import { useMemo, useState } from 'react'
 import { PageHead, Typewriter } from '../components/ui'
 import { CHALLENGES, PILLARS, coachOffline, coachPrompt, type CoachResult } from '../ai/gateway'
 import { award, complete, logActivity, useStore } from '../store'
 
-const PCOL: Record<string, string> = { goal: '#c8963e', format: '#2b5b87', warnings: '#b0533f', context: '#2f8f6b' }
+const PCOL: Record<string, string> = { goal: '#7b3fe4', format: '#2f7fd8', warnings: '#b0533f', context: '#2f8f6b' }
 
 export default function PromptGym() {
   const [ci, setCi] = useState(0)
@@ -35,7 +36,7 @@ export default function PromptGym() {
 
   return (
     <>
-      <PageHead num="04" kicker="Module 4 · Prompting like a pro" title={<>Prompt <em className="goldtext">Gym</em></>}>
+      <PageHead video={VIDEOS.gym} num="04" kicker="Module 4 · Prompting like a pro" title={<>Prompt <em className="goldtext">Gym</em></>}>
         <p style={{ maxWidth: 640 }}>
           A great prompt has four parts: <b>Goal</b>, <b>Return Format</b>, <b>Warnings</b> and <b>Context Dump</b>. Write one,
           get coached, and score 9 or more out of 12 to beat each challenge.
@@ -142,7 +143,7 @@ function Result({ r }: { r: CoachResult }) {
       <div className="row" style={{ flexWrap: 'nowrap', gap: 20 }}>
         <svg width="128" height="128" viewBox="0 0 128 128" style={{ flex: 'none' }} role="img" aria-label={`Score ${r.total} out of ${r.max}`}>
           <circle cx="64" cy="64" r="52" fill="none" stroke="var(--line)" strokeWidth="14" />
-          <circle cx="64" cy="64" r="52" fill="none" stroke={pct >= 0.75 ? '#c8963e' : pct >= 0.4 ? '#e3a21a' : '#d6453d'} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 64 64)" style={{ transition: 'stroke-dasharray .8s' }} />
+          <circle cx="64" cy="64" r="52" fill="none" stroke={pct >= 0.75 ? '#7b3fe4' : pct >= 0.4 ? '#e3a21a' : '#d6453d'} strokeWidth="14" strokeLinecap="round" strokeDasharray={`${C * pct} ${C}`} transform="rotate(-90 64 64)" style={{ transition: 'stroke-dasharray .8s' }} />
           <text x="64" y="72" textAnchor="middle" fontSize="30" fontFamily="Fraunces, serif" fill="currentColor">
             {r.total}/{r.max}
           </text>

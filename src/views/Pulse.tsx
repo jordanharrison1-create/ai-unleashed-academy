@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { PageHead } from '../components/ui'
-import { PULSE } from '../data/content'
+import { PageHead, VideoSlot } from '../components/ui'
+import { PULSE, VIDEOS } from '../data/content'
 import { complete } from '../store'
 
 export default function Pulse() {
@@ -22,6 +22,7 @@ export default function Pulse() {
       </PageHead>
       <section className="wrap grid g2 section" style={{ alignItems: 'start', paddingBottom: 0 }}>
         <div className="stack">
+          <VideoSlot v={VIDEOS.pulse} />
           <div className="card">
             <h2>3-minute explainer</h2>
             {PULSE.explainer.map((p) => (
@@ -34,9 +35,9 @@ export default function Pulse() {
             <p style={{ fontSize: 17, margin: 0 }}><b>Do this:</b> {PULSE.tip}</p>
           </div>
           <div className="card navy on-navy">
-            <p className="pill" style={{ background: 'rgba(255,255,255,.15)', color: '#fff' }}>5-minute class starter</p>
+            <p className="pill" style={{ background: 'rgba(123,63,228,.25)', color: '#fff' }}>5-minute class starter</p>
             <p className="serif" style={{ fontSize: 26, marginTop: 10, lineHeight: 1.25 }}>{PULSE.starter}</p>
-            <p className="small" style={{ color: '#aab7c4', margin: 0 }}>Any subject teacher can open a class with this.</p>
+            <p className="small" style={{ color: 'var(--soft)', margin: 0 }}>Any subject teacher can open a class with this.</p>
           </div>
         </div>
         <div className="card stack">

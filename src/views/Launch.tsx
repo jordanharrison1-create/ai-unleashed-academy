@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icon, Mark, PageHead } from '../components/ui'
-import { FACT_STEPS, IS_IT_AI, PROMPT_PARTS, SKILLS } from '../data/content'
+import { FACT_STEPS, IS_IT_AI, PROMPT_PARTS, SKILLS, VIDEOS } from '../data/content'
 import { award, complete, useStore } from '../store'
 
 const STEP_IDS = ['welcome', 'isai', 'prompt', 'research', 'build', 'image', 'factcheck', 'passport']
@@ -30,7 +30,7 @@ export default function Launch() {
 
   return (
     <>
-      <PageHead num="00" kicker="Module 0 · Launch" title={<>AI <em className="goldtext">Unleashed</em></>}>
+      <PageHead video={VIDEOS.launch} num="00" kicker="Module 0 · Launch" title={<>AI <em className="goldtext">Unleashed</em></>}>
         <p style={{ maxWidth: 620 }}>The five skills from the workshop, in about 40 minutes. Finish them all to earn your Workshop Passport.</p>
         <div style={{ maxWidth: 520 }}>
           <div className="stepper" style={{ marginTop: 18 }}>
@@ -222,14 +222,14 @@ function BuildApp({ onDone }: { onDone: () => void }) {
           <div className="card flat small" style={{ fontFamily: 'ui-monospace, monospace' }}>{prompt}</div>
           {feat.length === 3 && <button className="btn-gold" onClick={onDone}>Earn App Builder →</button>}
         </div>
-        <div style={{ justifySelf: 'center', width: 230, borderRadius: 32, border: '8px solid #0e1e2e', background: '#f4efff', padding: 14, minHeight: 400, color: '#0e1e2e' }} aria-label="App preview">
+        <div style={{ justifySelf: 'center', width: 230, borderRadius: 32, border: '8px solid #1d0e3c', background: '#f4efff', padding: 14, minHeight: 400, color: '#1d0e3c' }} aria-label="App preview">
           <div className="row spread" style={{ marginBottom: 10 }}>
             <b className="serif" style={{ fontSize: 16 }}>TY Galway</b>
             <Mark size={26} tone="dark" />
           </div>
           {feat.length === 0 && <p className="small" style={{ opacity: 0.6 }}>Your app appears here as you pick features.</p>}
           {feat.map((f) => (
-            <div key={f} style={{ background: f === feat[0] ? '#c8963e' : '#fff', color: f === feat[0] ? '#fff' : '#0e1e2e', borderRadius: 14, padding: 12, marginBottom: 8, animation: 'rise .45s ease both', boxShadow: '0 2px 0 #e3d9ca' }}>
+            <div key={f} style={{ background: f === feat[0] ? '#7b3fe4' : '#fff', color: f === feat[0] ? '#fff' : '#1d0e3c', borderRadius: 14, padding: 12, marginBottom: 8, animation: 'rise .45s ease both', boxShadow: '0 2px 0 #e3d9ca' }}>
               <b className="small">{f}</b>
               <MiniWidget f={f} />
             </div>
@@ -261,7 +261,7 @@ function ImageGen({ onDone }: { onDone: () => void }) {
         </svg>
         <span style={{ fontSize: 28 }}>→</span>
         <svg width="110" height="110" viewBox="0 0 110 110" aria-label="Finished logo">
-          <rect width="110" height="110" rx="24" fill="#c8963e" />
+          <rect width="110" height="110" rx="24" fill="#7b3fe4" />
           <rect x="20" y="38" width="10" height="34" rx="4" fill="#d8f65a" />
           <rect x="80" y="38" width="10" height="34" rx="4" fill="#d8f65a" />
           <rect x="30" y="52" width="50" height="6" rx="3" fill="#fff" />
@@ -300,7 +300,7 @@ function FactCheck({ onDone }: { onDone: () => void }) {
       </div>
       <div className="row">
         {FACT_STEPS.map((_, i) => (
-          <span key={i} className="pill" style={{ minWidth: 92, justifyContent: 'center', fontSize: 15, padding: '8px 12px', background: seq[i] ? (wrong ? 'var(--bad)' : 'var(--gold)') : undefined, color: seq[i] ? (wrong ? '#fff' : '#1b1408') : undefined }}>
+          <span key={i} className="pill" style={{ minWidth: 92, justifyContent: 'center', fontSize: 15, padding: '8px 12px', background: seq[i] ? (wrong ? 'var(--bad)' : 'var(--gold)') : undefined, color: seq[i] ? (wrong ? '#fff' : '#15121f') : undefined }}>
             {i + 1}. {seq[i] ?? '…'}
           </span>
         ))}
@@ -334,8 +334,8 @@ function Passport({ onMount }: { onMount: () => void }) {
   }, []) // eslint-disable-line
   const date = new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })
   return (
-    <div className="card navy on-navy grain reveal" style={{ textAlign: 'center', padding: 'clamp(28px, 6vw, 72px)', position: 'relative', overflow: 'hidden', border: '1px solid rgba(233,197,125,.35)' }}>
-      <div aria-hidden="true" style={{ position: 'absolute', inset: 14, border: '1px solid rgba(233,197,125,.25)', borderRadius: 14, pointerEvents: 'none' }} />
+    <div className="card navy on-navy grain reveal" style={{ textAlign: 'center', padding: 'clamp(28px, 6vw, 72px)', position: 'relative', overflow: 'hidden', border: '1px solid rgba(167,123,255,.35)' }}>
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 14, border: '1px solid rgba(167,123,255,.25)', borderRadius: 14, pointerEvents: 'none' }} />
       <div className="row" style={{ justifyContent: 'center' }}>
         <Mark size={150} className="glow float" />
       </div>

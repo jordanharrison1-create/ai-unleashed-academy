@@ -5,19 +5,19 @@ export type Skill = { id: string; name: string; short: string; colour: string }
 
 // The five skills from the AI Unleashed TY workshop (Nov 2026 deck)
 export const SKILLS: Skill[] = [
-  { id: 'prompting', name: 'Prompt Pro', short: 'Prompting', colour: '#8f6424' },
-  { id: 'research', name: 'Deep Diver', short: 'Deep research', colour: '#2b5b87' },
-  { id: 'build', name: 'App Builder', short: 'Build with AI', colour: '#2f7a6b' },
-  { id: 'image', name: 'Brand Maker', short: 'Image generation', colour: '#9a4f3a' },
-  { id: 'factcheck', name: 'Fact Checker', short: 'Fact-check and reference', colour: '#5b4b8a' },
+  { id: 'prompting', name: 'Prompt Pro', short: 'Prompting', colour: '#7b3fe4' },
+  { id: 'research', name: 'Deep Diver', short: 'Deep research', colour: '#2f7fd8' },
+  { id: 'build', name: 'App Builder', short: 'Build with AI', colour: '#4f9a1c' },
+  { id: 'image', name: 'Brand Maker', short: 'Image generation', colour: '#e0603f' },
+  { id: 'factcheck', name: 'Fact Checker', short: 'Fact-check and reference', colour: '#a43fd0' },
 ]
 
 export const EXTRA_BADGES: Skill[] = [
   { id: 'brain', name: 'Brain Builder', short: 'Trained a model', colour: '#3b1f6e' },
   { id: 'spotter', name: 'Fake Spotter', short: 'AI or Real?', colour: '#a07c00' },
   { id: 'founder', name: 'Founder', short: '€200 business', colour: '#c23b3b' },
-  { id: 'oracle', name: 'Word Oracle', short: 'Be the Language Model', colour: '#2b5b87' },
-  { id: 'hunter', name: 'Truth Hunter', short: 'Hallucination Hunt', colour: '#8f6424' },
+  { id: 'oracle', name: 'Word Oracle', short: 'Be the Language Model', colour: '#2f7fd8' },
+  { id: 'hunter', name: 'Truth Hunter', short: 'Hallucination Hunt', colour: '#7b3fe4' },
 ]
 
 export const ALL_BADGES = [...SKILLS, ...EXTRA_BADGES]
@@ -292,3 +292,17 @@ export const ALIGNMENT = [
   { h: 'Senior Cycle coursework', t: 'Research, referencing and AI-use declarations (Modules 5 and 10)' },
   { h: 'UNESCO AI competencies', t: 'Human-centred mindset, ethics, AI techniques, system design' },
 ]
+
+/** Video slots across the portal. Each brief doubles as the shot list for filming. Add `src` once recorded. */
+export const VIDEOS = {
+  welcome: { title: 'Meet AI Unleashed', mins: '60s', brief: 'Jordan to camera: who we are, what the Academy is, and what students will be able to do by May. Cut in clips from real workshops.' },
+  launch: { title: 'Welcome to your Launch module', mins: '90s', brief: 'Jordan introduces the five workshop skills and the Workshop Passport, with quick screen clips of each skill.' },
+  brain: { title: 'How a machine learns from examples', mins: '2 min', brief: 'Jordan trains a classifier live on webcam (thumbs up vs thumbs down), then fools it with a bad example. Shows why data matters.' },
+  lm: { title: 'Why chatbots sound so sure', mins: '2 min', brief: 'Jordan plays the next-word game with a student (or on a whiteboard) and shows how a fluent sentence can still be wrong.' },
+  gym: { title: 'Bad prompt, good prompt', mins: '90s', brief: 'Screen recording: the same €200 business question asked badly then well, using Goal, Return Format, Warnings and Context Dump.' },
+  hunt: { title: 'Catching a hallucination', mins: '2 min', brief: 'Screen recording: an AI gives a confident wrong fact, Jordan checks it with Find, Check, Judge, Cite, Reference.' },
+  aor: { title: 'How to spot AI-made content', mins: '90s', brief: 'Jordan walks through three tells for AI text and three for AI images, using examples from the workshop deck.' },
+  biz: { title: 'A 60-second pitch, done well', mins: '60s', brief: 'A sample pitch for a €200 business (Hook, Problem, Solution, Ask), ideally from a past TY student with permission.' },
+  pulse: { title: 'This month in AI', mins: '3 min', brief: 'Monthly news drop: Jordan covers one big story, what it means for students, and sets the quiz. Filmed each month.' },
+  teacher: { title: 'Teacher walkthrough', mins: '3 min', brief: 'Screen recording of the dashboard: class code, heatmap, nudges, safety switches and launching cover mode.' },
+} satisfies Record<string, { title: string; mins: string; brief: string; src?: string }>

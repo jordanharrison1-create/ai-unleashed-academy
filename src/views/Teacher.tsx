@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CountUp, Icon, Mark, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
-import { ACTIVITIES, ALIGNMENT, ALL_BADGES, DEMO_CLASS, DEMO_LOG, ENGAGEMENT, MISCONCEPTIONS, SCHEME, SKILLS, type Student } from '../data/content'
+import { CountUp, Icon, Mark, NeuralField, Reveal, Ring, Tilt, VideoSlot } from '../components/ui'
+import { ACTIVITIES, ALIGNMENT, ALL_BADGES, DEMO_CLASS, DEMO_LOG, ENGAGEMENT, MISCONCEPTIONS, SCHEME, SKILLS, VIDEOS, type Student } from '../data/content'
 import { LESSONS, type Lesson } from '../data/lessons'
 import { setState, today, useStore, type State } from '../store'
 import { LogoMark } from './Business'
@@ -43,7 +43,7 @@ export default function Teacher() {
 
   return (
     <>
-      <section className="hero on-navy grain">
+      <section className="hero grain">
         <NeuralField density={0.8} />
         <div className="wrap" style={{ paddingBlock: 'clamp(36px, 6vw, 70px)' }}>
           <div className="row spread" style={{ alignItems: 'flex-end' }}>
@@ -68,7 +68,7 @@ export default function Teacher() {
               [avgAor, '%', 'average AI or Real? score', 'spotter'],
               [stuck.length, '', 'students need a nudge', 'bolt'],
             ].map(([n, suf, l, ic], i) => (
-              <div key={l as string} className="reveal" style={{ animationDelay: `${0.1 + i * 0.08}s`, borderRadius: 20, padding: '20px 22px', background: 'linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02))', boxShadow: 'inset 0 0 0 1px rgba(233,197,125,.22)' }}>
+              <div key={l as string} className="reveal" style={{ animationDelay: `${0.1 + i * 0.08}s`, borderRadius: 20, padding: '20px 22px', background: 'linear-gradient(160deg, rgba(123,63,228,.18), rgba(123,63,228,.12))', boxShadow: 'inset 0 0 0 1px rgba(167,123,255,.22)' }}>
                 <div className="row spread">
                   <div className="serif" style={{ fontSize: 46, lineHeight: 1 }}>
                     <CountUp to={n as number} />
@@ -209,6 +209,9 @@ export default function Teacher() {
           <div className="label">Ready-to-teach lessons</div>
           <h2 style={{ marginTop: 8 }}>Run any lesson from one screen</h2>
           <p className="muted" style={{ maxWidth: 680 }}>Each lesson has slides, timings and a teacher script built in, so a cover teacher can run it with ten minutes' notice and no AI knowledge.</p>
+          <div style={{ maxWidth: 560, marginBlock: 8 }}>
+            <VideoSlot v={VIDEOS.teacher} />
+          </div>
         </Reveal>
         <div className="grid g3" style={{ marginTop: 16 }}>
           {LESSONS.map((l, i) => (
@@ -242,7 +245,7 @@ export default function Teacher() {
             <div className="row tiny" style={{ gap: 14 }}>
               <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--navy)' }} />Core</span>
               <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--goldgrad)' }} />Lab</span>
-              <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: '#2b5b87' }} />Project</span>
+              <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 4, background: '#2f7fd8' }} />Project</span>
             </div>
           </div>
           <div className="scroll" style={{ marginTop: 18 }}>
@@ -250,7 +253,7 @@ export default function Teacher() {
               {SCHEME.map((w, i) => (
                 <div key={w.wk} style={{ flex: w.wk.includes('–') ? 3 : 1, animation: `rise .6s ${i * 60}ms both` }}>
                   <div className="tiny muted" style={{ fontWeight: 700 }}>Week {w.wk}</div>
-                  <div style={{ marginTop: 6, borderRadius: 14, padding: '12px 12px', minHeight: 92, background: w.kind === 'lab' ? 'var(--goldgrad)' : w.kind === 'project' ? '#2b5b87' : 'var(--navy)', color: w.kind === 'lab' ? '#1b1408' : 'var(--cream)' }}>
+                  <div style={{ marginTop: 6, borderRadius: 14, padding: '12px 12px', minHeight: 92, background: w.kind === 'lab' ? 'var(--goldgrad)' : w.kind === 'project' ? '#2f7fd8' : 'var(--navy)', color: w.kind === 'lab' ? '#15121f' : 'var(--cream)' }}>
                     <div className="serif" style={{ fontSize: 15, opacity: 0.8 }}>{w.mod}</div>
                     <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{w.title}</div>
                   </div>
@@ -315,13 +318,13 @@ function Spark({ data }: { data: number[] }) {
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', display: 'block', marginTop: 10 }} role="img" aria-label="Daily active students over four weeks, rising">
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#c8963e" stopOpacity=".35" />
-          <stop offset="1" stopColor="#c8963e" stopOpacity="0" />
+          <stop offset="0" stopColor="#7b3fe4" stopOpacity=".35" />
+          <stop offset="1" stopColor="#7b3fe4" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={`${d} L${W},${H} L0,${H} Z`} fill="url(#sg)" />
-      <path ref={ref} d={d} fill="none" stroke="#c8963e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="4.5" fill="#c8963e">
+      <path ref={ref} d={d} fill="none" stroke="#7b3fe4" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="4.5" fill="#7b3fe4">
         <animate attributeName="r" values="4;7;4" dur="2s" repeatCount="indefinite" />
       </circle>
     </svg>
@@ -427,7 +430,7 @@ function CoverMode({ lesson, close }: { lesson: Lesson; close: () => void }) {
         </div>
         <div className="row">
           <button className="btn-ghost btn-sm" onClick={() => setRunning(!running)} aria-label="Pause or resume timer" style={{ color: secs === 0 ? '#ff9b8a' : 'var(--cream)' }}>
-            <Ring value={secs / total} size={30} stroke={3} track="rgba(255,255,255,.15)" />
+            <Ring value={secs / total} size={30} stroke={3} track="rgba(123,63,228,.25)" />
             <span className="serif" style={{ fontSize: 20 }}>{mm}</span>
             <span className="tiny">{running ? 'Pause' : 'Resume'}</span>
           </button>
@@ -439,7 +442,7 @@ function CoverMode({ lesson, close }: { lesson: Lesson; close: () => void }) {
           <div className="label reveal" style={{ justifyContent: 'center' }}>Step {i + 1} of {lesson.slides.length}</div>
           <h1 className="reveal" style={{ marginTop: 16, animationDelay: '.08s' }}>{slide.title}</h1>
           {lines.map((line, k) => (
-            <p key={k} className="reveal serif" style={{ fontSize: 'clamp(20px, 2.6vw, 32px)', margin: '6px 0', color: k === 0 ? 'var(--gold-hi)' : '#dfe6ec', animationDelay: `${0.25 + k * 0.15}s` }}>
+            <p key={k} className="reveal serif" style={{ fontSize: 'clamp(20px, 2.6vw, 32px)', margin: '6px 0', color: k === 0 ? 'var(--gold-hi)' : 'var(--cream)', animationDelay: `${0.25 + k * 0.15}s` }}>
               {line}
             </p>
           ))}

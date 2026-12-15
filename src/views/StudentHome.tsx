@@ -1,6 +1,7 @@
 import { CountUp, Icon, Medals, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
 import { MODULES, PULSE, SKILLS } from '../data/content'
-import { level, today, useStore, type State } from '../store'
+import { level, streak, today, useStore, xpToday, type State } from '../store'
+import { DailyQuests, League, rank } from '../components/game'
 
 export type Lab = { id: string; route: string; title: string; blurb: string; icon: string; progress: number; tag: string; mins: number }
 
@@ -43,12 +44,12 @@ export function Radar({ scores, size = 280, labels = true }: { scores: Record<st
         const [x, y] = pt(i, R)
         return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="var(--line)" />
       })}
-      <polygon points={poly((i) => Math.max(0.06, scores[SKILLS[i].id] ?? 0))} fill="rgba(200,150,62,.28)" stroke="#c8963e" strokeWidth="2" strokeLinejoin="round" style={{ transition: 'all 1s' }}>
+      <polygon points={poly((i) => Math.max(0.06, scores[SKILLS[i].id] ?? 0))} fill="rgba(123,63,228,.28)" stroke="#7b3fe4" strokeWidth="2" strokeLinejoin="round" style={{ transition: 'all 1s' }}>
         <animate attributeName="opacity" from="0" to="1" dur=".9s" />
       </polygon>
       {SKILLS.map((sk, i) => {
         const [x, y] = pt(i, R * Math.max(0.06, scores[sk.id] ?? 0))
-        return <circle key={sk.id} cx={x} cy={y} r="4" fill="#c8963e" />
+        return <circle key={sk.id} cx={x} cy={y} r="4" fill="#7b3fe4" />
       })}
       {labels &&
         SKILLS.map((sk, i) => {
@@ -70,34 +71,35 @@ export default function StudentHome() {
   const { lvl, into, need } = level(s.xp)
   const hour = new Date().getHours()
   const hi = hour < 12 ? 'Maidin mhaith' : hour < 18 ? 'Dia duit' : 'Tráthnóna maith'
-  const titles = ['Curious Mind', 'AI Explorer', 'Pattern Spotter', 'AI Builder', 'Truth Seeker', 'AI Unleashed']
   const scores = skillScores(s)
 
   return (
     <>
-      <section className="hero on-navy grain">
+      <section className="hero grain">
         <NeuralField density={0.9} />
         <div className="wrap" style={{ paddingBlock: 'clamp(36px, 6vw, 72px)' }}>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap: 32, alignItems: 'center' }}>
             <div className="reveal">
               <div className="label">{hi}, {s.name || 'there'}</div>
               <div className="row" style={{ gap: 26, marginTop: 18, flexWrap: 'nowrap' }}>
-                <Ring value={into / need} size={128} stroke={9} track="rgba(255,255,255,.1)">
+                <Ring value={into / need} size={128} stroke={9} track="rgba(123,63,228,.2)">
                   <div>
                     <div className="tiny muted">Level</div>
                     <div className="serif goldtext" style={{ fontSize: 52, lineHeight: 0.9 }}>{lvl}</div>
                   </div>
                 </Ring>
                 <div>
-                  <h1 style={{ margin: 0 }}>{titles[Math.min(lvl - 1, titles.length - 1)]}</h1>
-                  <p className="small muted" style={{ margin: '8px 0 0' }}>{need - into} XP to level {lvl + 1}</p>
+                  <div className="tiny muted" style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.08em' }}>Rank</div>
+                  <h1 style={{ margin: '4px 0 0' }}>{rank(lvl)}</h1>
+                  <p className="small muted" style={{ margin: '8px 0 0' }}>{need - into} XP to level {lvl + 1}: <b style={{ color: 'var(--ink)' }}>{rank(lvl + 1)}</b></p>
                 </div>
               </div>
               <div className="row" style={{ gap: 34, marginTop: 28 }}>
                 {[
                   [s.xp, 'XP earned'],
                   [s.badges.length, 'medals'],
-                  [s.streakDays.length, s.streakDays.length === 1 ? 'day active' : 'days active'],
+                  [streak(s.streakDays), 'day streak'],
+                  [xpToday(s), 'XP today'],
                   [Object.keys(s.reflections ?? {}).length, 'reflections'],
                 ].map(([n, l]) => (
                   <div key={l as string}>
@@ -109,13 +111,13 @@ export default function StudentHome() {
                 ))}
               </div>
             </div>
-            <Tilt href={`#${next.route}`} className="reveal" style={{ borderRadius: 24, padding: 'clamp(22px, 3vw, 34px)', background: 'linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.02))', boxShadow: 'inset 0 0 0 1px rgba(233,197,125,.28), 0 30px 60px -30px rgba(0,0,0,.6)', backdropFilter: 'blur(8px)', color: 'var(--cream)', animationDelay: '.15s' }}>
+            <Tilt href={`#${next.route}`} className="reveal" style={{ borderRadius: 24, padding: 'clamp(22px, 3vw, 34px)', background: 'rgba(255,255,255,.8)', border: '2px solid var(--ink)', boxShadow: '6px 6px 0 var(--ink), 0 30px 60px -30px rgba(90,40,180,.6)', backdropFilter: 'blur(8px)', color: 'var(--ink)', animationDelay: '.15s' }}>
               <div className="row spread">
                 <span className="pill line">{next.progress > 0 ? 'Continue where you left off' : 'Up next'}</span>
                 <span className="tiny muted">{next.tag} · {next.mins ? `${next.mins} min` : '4 to 6 weeks'}</span>
               </div>
               <div className="row" style={{ marginTop: 22, gap: 18, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-                <div style={{ width: 64, height: 64, borderRadius: 18, background: 'var(--goldgrad)', color: '#1b1408', display: 'grid', placeItems: 'center', flex: 'none' }}>
+                <div style={{ width: 64, height: 64, borderRadius: 18, background: 'var(--goldgrad)', color: '#15121f', display: 'grid', placeItems: 'center', flex: 'none' }}>
                   <Icon id={next.icon} size={32} />
                 </div>
                 <div>
@@ -134,6 +136,17 @@ export default function StudentHome() {
               </div>
             </Tilt>
           </div>
+        </div>
+      </section>
+
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <div className="grid g2" style={{ alignItems: 'start' }}>
+          <Reveal>
+            <DailyQuests />
+          </Reveal>
+          <Reveal delay={120}>
+            <League />
+          </Reveal>
         </div>
       </section>
 
@@ -158,7 +171,7 @@ export default function StudentHome() {
               <Tilt href={`#${a.route}`} className={`card ${i % 3 === 1 ? 'navy on-navy' : ''}`} style={{ height: '100%', minHeight: 230, display: 'flex', flexDirection: 'column' }}>
                 <div className="row spread">
                   <span className={`pill ${i % 3 === 1 ? 'line' : ''}`}>{a.tag}</span>
-                  <Ring value={a.progress} size={42} stroke={4} track={i % 3 === 1 ? 'rgba(255,255,255,.12)' : 'var(--line)'}>
+                  <Ring value={a.progress} size={42} stroke={4} track={i % 3 === 1 ? 'rgba(123,63,228,.22)' : 'var(--line)'}>
                     <Icon id={a.progress >= 1 ? 'check' : a.icon} size={18} style={{ color: 'var(--gold)' }} />
                   </Ring>
                 </div>
@@ -227,7 +240,7 @@ function Journey({ s }: { s: State }) {
             <li key={m.n} style={{ scrollSnapAlign: 'start', width: 170, position: 'relative' }}>
               {i < MODULES.length - 1 && <span aria-hidden="true" style={{ position: 'absolute', top: 27, left: 56, right: -2, height: 2, background: state === 'done' ? 'var(--goldgrad)' : 'var(--line)' }} />}
               <a href={m.route ? `#${m.route}` : undefined} style={{ textDecoration: 'none', display: 'block', paddingRight: 16, cursor: m.route ? 'pointer' : 'default' }} aria-disabled={!m.route}>
-                <span style={{ width: 56, height: 56, borderRadius: '50%', display: 'grid', placeItems: 'center', position: 'relative', zIndex: 1, background: state === 'done' ? 'var(--goldgrad)' : state === 'locked' ? 'var(--paper2)' : 'var(--navy)', color: state === 'done' ? '#1b1408' : state === 'locked' ? 'var(--muted)' : 'var(--gold-hi)', boxShadow: state === 'going' ? '0 0 0 4px rgba(200,150,62,.35)' : state === 'open' ? '0 0 0 1px var(--gold)' : 'none', fontFamily: 'var(--serif)', fontSize: 22 }}>
+                <span style={{ width: 56, height: 56, borderRadius: '50%', display: 'grid', placeItems: 'center', position: 'relative', zIndex: 1, background: state === 'done' ? 'var(--goldgrad)' : state === 'locked' ? 'var(--paper2)' : 'var(--navy)', color: state === 'done' ? '#15121f' : state === 'locked' ? 'var(--muted)' : 'var(--gold-hi)', boxShadow: state === 'going' ? '0 0 0 4px rgba(123,63,228,.35)' : state === 'open' ? '0 0 0 1px var(--gold)' : 'none', fontFamily: 'var(--serif)', fontSize: 22 }}>
                   {state === 'done' ? <Icon id="check" size={24} stroke={2.4} /> : state === 'locked' ? <Icon id="lock" size={20} /> : m.n}
                 </span>
                 <div style={{ marginTop: 12, fontWeight: 700, fontSize: 14.5, color: state === 'locked' ? 'var(--muted)' : 'var(--ink)' }}>{m.title}</div>

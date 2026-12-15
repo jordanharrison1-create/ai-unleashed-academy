@@ -1,10 +1,11 @@
+import { VIDEOS } from '../data/content'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PageHead, Reflect, Reveal } from '../components/ui'
 import { drawingFeatures, frameFeatures, predict, project2d, type Vec } from '../ai/knn'
 import { award, complete, saveReflection, useStore } from '../store'
 
 type Cls = { name: string; colour: string; ex: Vec[]; thumbs: string[] }
-const COLOURS = ['#c8963e', '#2b5b87', '#2f8f6b', '#b0533f']
+const COLOURS = ['#7b3fe4', '#2f7fd8', '#2f8f6b', '#b0533f']
 const DRAW_DEFAULT = ['Smiley', 'Star']
 const CAM_DEFAULT = ['Thumbs up', 'Peace sign', 'Nothing']
 
@@ -69,7 +70,7 @@ export default function BuildABrain() {
 
   return (
     <>
-      <PageHead num="02" kicker="Module 2 · How machines learn" title={<>Build a <em className="goldtext">Brain</em></>}>
+      <PageHead video={VIDEOS.brain} num="02" kicker="Module 2 · How machines learn" title={<>Build a <em className="goldtext">Brain</em></>}>
         <p style={{ maxWidth: 620 }}>
           Every AI learns from examples. Teach this one to tell things apart, test it, then try to break it. It runs entirely on
           this device, so nothing you draw or film leaves the classroom.
@@ -149,10 +150,10 @@ function Missions(p: { teach: boolean; test: boolean; trick: boolean; ready: boo
   return (
     <div className="grid g3">
       {items.map((m, i) => (
-        <div key={i} className="card flat" style={{ background: m.done ? 'var(--goldgrad)' : undefined, color: m.done ? '#1b1408' : undefined, border: m.done ? 0 : undefined }}>
+        <div key={i} className="card flat" style={{ background: m.done ? 'var(--goldgrad)' : undefined, color: m.done ? '#15121f' : undefined, border: m.done ? 0 : undefined }}>
           <div className="row spread">
             <h3 style={{ margin: 0 }}>{m.title}</h3>
-            <span className="pill" style={{ background: m.done ? '#0e1e2e' : undefined, color: m.done ? 'var(--cream)' : undefined }}>{m.done ? 'Done' : i === 2 ? '+75 XP' : '+50 XP'}</span>
+            <span className="pill" style={{ background: m.done ? '#1d0e3c' : undefined, color: m.done ? 'var(--cream)' : undefined }}>{m.done ? 'Done' : i === 2 ? '+75 XP' : '+50 XP'}</span>
           </div>
           <p className="small" style={{ margin: '6px 0 0' }}>{m.text}</p>
           {i === 2 && (
@@ -200,7 +201,7 @@ function DrawPad({ classes, onAdd, onChange }: { classes: Cls[]; onAdd: (i: numb
   }
   const line = (p: [number, number]) => {
     const ctx = cv.current!.getContext('2d')!
-    ctx.strokeStyle = getComputedStyle(document.body).color || '#0e1e2e'
+    ctx.strokeStyle = getComputedStyle(document.body).color || '#1d0e3c'
     ctx.lineWidth = 26
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -244,7 +245,7 @@ function DrawPad({ classes, onAdd, onChange }: { classes: Cls[]; onAdd: (i: numb
           onPointerMove={(e) => drawing.current && line(pos(e))}
           onPointerUp={up}
           onPointerCancel={up}
-          style={{ width: '100%', aspectRatio: '1', borderRadius: 16, background: 'var(--paper2)', border: '1.5px dashed var(--gold)', backgroundImage: 'radial-gradient(circle, rgba(200,150,62,.18) 1px, transparent 1.2px)', backgroundSize: '22px 22px', touchAction: 'none', cursor: 'crosshair', display: 'block' }}
+          style={{ width: '100%', aspectRatio: '1', borderRadius: 16, background: 'var(--paper2)', border: '1.5px dashed var(--gold)', backgroundImage: 'radial-gradient(circle, rgba(123,63,228,.18) 1px, transparent 1.2px)', backgroundSize: '22px 22px', touchAction: 'none', cursor: 'crosshair', display: 'block' }}
           aria-label="Drawing canvas"
         />
         {empty && (
@@ -328,7 +329,7 @@ function CamPad({ classes, onAdd, onFrame, onTest }: { classes: Cls[]; onAdd: (i
         {!on && (
           <div style={{ textAlign: 'center', color: '#fff', padding: 20 }}>
             {err ? <p>{err}</p> : <button className="btn-gold" onClick={start}>Turn on camera</button>}
-            <p className="small" style={{ color: '#aab7c4', marginTop: 10 }}>Video is processed on this device only and never uploaded.</p>
+            <p className="small" style={{ color: 'var(--soft)', marginTop: 10 }}>Video is processed on this device only and never uploaded.</p>
           </div>
         )}
       </div>

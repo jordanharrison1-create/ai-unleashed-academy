@@ -1,3 +1,4 @@
+import { VIDEOS } from '../data/content'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PageHead } from '../components/ui'
@@ -6,7 +7,7 @@ import { award, complete, setState, useStore, type BusinessState } from '../stor
 const PRODUCTS = ['hand-poured candles', 'custom phone cases', 'revision flashcards', 'upcycled tote bags', 'dog treats', 'hot chocolate kits', 'GAA club keyrings', 'plant cuttings', 'friendship bracelets', 'study playlists and planners']
 const CUSTOMERS = ['first years', 'parents at the Christmas market', 'local sports clubs', 'teachers', 'dog owners in town', 'Leaving Cert students', 'grandparents', 'tourists in summer']
 const PALETTES = [
-  ['#c8963e', '#d8f65a', '#ffffff'],
+  ['#7b3fe4', '#d8f65a', '#ffffff'],
   ['#0f5257', '#f2b134', '#fff8e7'],
   ['#c23b3b', '#ffd6c9', '#2b1a1a'],
   ['#1d3557', '#a8dadc', '#f1faee'],
@@ -30,7 +31,7 @@ export default function Business() {
 
   return (
     <>
-      <PageHead kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <em className="goldtext">€200</em> business</>}>
+      <PageHead video={VIDEOS.biz} kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <em className="goldtext">€200</em> business</>}>
         <p style={{ maxWidth: 640 }}>
           Picks up right where the workshop left off. Use AI as your co-founder to go from idea to pitch. Everything saves as you
           go and becomes a TY portfolio piece.
@@ -122,7 +123,7 @@ function Budget({ b, next }: { b: BusinessState; next: () => void }) {
       {b.budget.map((x) => (
         <div key={x.id} className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) 56px', gap: 10, alignItems: 'center' }}>
           <input aria-label="Budget item" value={x.label} onChange={(e) => setItem(x.id, { label: e.target.value })} />
-          <input aria-label={`Amount for ${x.label}`} type="range" min={0} max={150} step={5} value={x.amount} onChange={(e) => setItem(x.id, { amount: +e.target.value })} style={{ padding: 0, border: 0, accentColor: '#c8963e' }} />
+          <input aria-label={`Amount for ${x.label}`} type="range" min={0} max={150} step={5} value={x.amount} onChange={(e) => setItem(x.id, { amount: +e.target.value })} style={{ padding: 0, border: 0, accentColor: '#7b3fe4' }} />
           <b>€{x.amount}</b>
         </div>
       ))}
@@ -337,7 +338,7 @@ function PitchCard({ b }: { b: BusinessState }) {
         </div>
       </div>
       <div style={{ padding: 20 }} className="stack">
-        <p className="pill" style={{ background: c2, color: '#0e1e2e' }}>Live pitch card</p>
+        <p className="pill" style={{ background: c2, color: '#1d0e3c' }}>Live pitch card</p>
         <p>
           <b>What:</b> {b.idea || '…'}
           <br />

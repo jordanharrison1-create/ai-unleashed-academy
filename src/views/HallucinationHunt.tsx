@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon, LessonFlow, Mark, PageHead, Reflect, Reveal } from '../components/ui'
-import { FACT_STEPS, HUNT } from '../data/content'
+import { FACT_STEPS, HUNT, VIDEOS } from '../data/content'
 import { award, complete, saveReflection, useStore } from '../store'
 
 export default function HallucinationHunt() {
@@ -17,7 +17,7 @@ export default function HallucinationHunt() {
   }, [done])
   return (
     <>
-      <PageHead num="05" kicker="Module 5 · Research, truth and referencing" title={<>Hallucination <em className="goldtext">Hunt</em></>}>
+      <PageHead video={VIDEOS.hunt} num="05" kicker="Module 5 · Research, truth and referencing" title={<>Hallucination <em className="goldtext">Hunt</em></>}>
         <p style={{ maxWidth: 640, fontSize: 18 }}>
           AI can write something that sounds perfect and is completely wrong. Your job: find the lies hiding in a confident answer, fix them, and prove it with a source.
         </p>
@@ -103,7 +103,7 @@ function Hunt({ next }: { next: () => void }) {
           <div style={{ background: 'var(--paper2)', borderRadius: '4px 18px 18px 18px', padding: '14px 16px', lineHeight: 1.7 }}>
             {HUNT.sentences.slice(0, shown).map((s, i) => {
               const f = flags.includes(i)
-              const bg = checked ? (s.wrong ? (f ? 'rgba(47,143,107,.18)' : 'rgba(192,80,63,.16)') : f ? 'rgba(192,80,63,.1)' : 'transparent') : f ? 'rgba(200,150,62,.28)' : 'transparent'
+              const bg = checked ? (s.wrong ? (f ? 'rgba(47,143,107,.18)' : 'rgba(192,80,63,.16)') : f ? 'rgba(192,80,63,.1)' : 'transparent') : f ? 'rgba(123,63,228,.28)' : 'transparent'
               return (
                 <span
                   key={i}
@@ -132,7 +132,7 @@ function Hunt({ next }: { next: () => void }) {
         {!checked ? (
           <div className="card navy on-navy">
             <div className="label">Hunter's tips</div>
-            <ul style={{ margin: '12px 0 0', paddingLeft: 18, display: 'grid', gap: 8, color: '#dfe6ec' }}>
+            <ul style={{ margin: '12px 0 0', paddingLeft: 18, display: 'grid', gap: 8, color: 'var(--cream)' }}>
               <li>Dates, numbers and names are where hallucinations hide.</li>
               <li>Watch for details that are <em>almost</em> right. That's the most dangerous kind.</li>
               <li>A confident tone tells you nothing about accuracy.</li>

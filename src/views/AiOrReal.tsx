@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { PageHead } from '../components/ui'
-import { DEMO_CLASS, ROUNDS } from '../data/content'
+import { ImageSlot, PageHead } from '../components/ui'
+import { DEMO_CLASS, ROUNDS, VIDEOS } from '../data/content'
 import { award, complete, getState, setState, today, useStore } from '../store'
 
 function rng(seed: number) {
@@ -30,13 +30,19 @@ export default function AiOrReal() {
   const round = rounds[i]
   const answered = round && round.id in answers
   const score = Object.values(answers).filter(Boolean).length
+  // Combo: consecutive correct answers in today's order. Each one multiplies the XP for the next.
+  let combo = 0
+  for (const r of rounds) {
+    if (!(r.id in answers)) break
+    combo = answers[r.id] ? combo + 1 : 0
+  }
   const finished = Object.keys(answers).length >= rounds.length
 
   const choose = (pickedHuman: boolean) => {
     if (answered) return
     const next = { ...answers, [round.id]: pickedHuman }
     setState(() => ({ aiOrReal: { day, answers: next } }))
-    if (pickedHuman) complete(`aor:${day}:${round.id}`, 15)
+    if (pickedHuman) complete(`aor:${day}:${round.id}`, 15 * Math.min(3, combo + 1), combo >= 1 ? `Combo x${Math.min(3, combo + 1)}` : undefined)
     if (Object.keys(next).length === rounds.length) {
       const sc = Object.values(next).filter(Boolean).length
       complete(`aor:${day}`, 40, `AI or Real?: ${sc} out of 5 today`)
@@ -54,7 +60,7 @@ export default function AiOrReal() {
 
   return (
     <>
-      <PageHead kicker="Daily challenge · Module 6" title={<>AI or <em className="goldtext">Real?</em></>}>
+      <PageHead video={VIDEOS.aor} kicker="Daily challenge · Module 6" title={<>AI or <em className="goldtext">Real?</em></>}>
         <p style={{ maxWidth: 620 }}>
           Each pair has one line written by a human and one written by AI. Tap the one you think a <b>human</b> wrote. New rounds every day.
         </p>
@@ -65,6 +71,11 @@ export default function AiOrReal() {
             </span>
           ))}
           <span className="serif" style={{ fontSize: 22, marginLeft: 8 }}>{score} pts</span>
+          {combo >= 2 && (
+            <span key={combo} className="combo">
+              Combo x{Math.min(3, combo)}!
+            </span>
+          )}
         </div>
       </PageHead>
 
@@ -80,14 +91,14 @@ export default function AiOrReal() {
                 return (
                   <button key={k} className={`choice ${cls}`} onClick={() => choose(c.human)} disabled={answered} style={{ minHeight: 150, display: 'block', fontSize: 19, lineHeight: 1.5 }}>
                     <span className="pill" style={{ marginBottom: 10 }}>{k === 0 ? 'A' : 'B'}{answered ? (c.human ? ' · Human' : ' · AI') : ''}</span>
-                    <span style={{ display: 'block', whiteSpace: 'pre-line', fontFamily: 'var(--serif)', marginTop: 8 }}>"{c.text}"</span>
+                    <span style={{ display: 'block', whiteSpace: 'pre-line', fontWeight: 600, marginTop: 8 }}>"{c.text}"</span>
                   </button>
                 )
               })}
             </div>
             {answered && (
               <div className={`feedback ${answers[round.id] ? 'good' : 'bad'}`} style={{ marginTop: 16 }}>
-                <p style={{ fontWeight: 700, fontSize: 18 }}>{answers[round.id] ? 'Spotted it! +15 XP' : 'Fooled you! That one was AI.'}</p>
+                <p style={{ fontWeight: 700, fontSize: 18 }}>{answers[round.id] ? `Spotted it! +${15 * Math.min(3, combo)} XP${combo >= 2 ? ` (combo x${Math.min(3, combo)})` : ''}` : 'Fooled you! That one was AI. Combo reset.'}</p>
                 <p className="small"><b>Human source:</b> {round.human.source}</p>
                 <p className="small" style={{ fontWeight: 600, marginBottom: 4 }}>The tells:</p>
                 <ul className="small" style={{ margin: 0, paddingLeft: 20 }}>
@@ -136,6 +147,22 @@ export default function AiOrReal() {
               <p className="tiny muted" style={{ marginTop: 8 }}>Sample classmates for the demo. {finished ? '' : 'Finish all 5 rounds to join the board.'}</p>
             </div>
           )}
+        </div>
+        <div className="card" style={{ marginTop: 24 }}>
+          <div className="row spread">
+            <div>
+              <div className="label">Coming in the pilot</div>
+              <h2 style={{ marginTop: 8, marginBottom: 4 }}>Image and voice rounds</h2>
+            </div>
+            <span className="pill navy">Boss round · x3 XP</span>
+          </div>
+          <p className="muted small">Photo pairs (one real, one AI-made) and voice clips, like the workshop slide. These frames show where they'll go.</p>
+          <div className="grid g4" style={{ marginTop: 12 }}>
+            <ImageSlot title="Real photo" brief="An everyday Irish scene, taken on a phone" />
+            <ImageSlot title="AI twin" brief="The same scene, made with an image generator" />
+            <ImageSlot title="Real voice clip" brief="A 10-second recording (with consent)" ratio="16 / 9" />
+            <ImageSlot title="Cloned voice clip" brief="The same lines from a voice-cloning tool" ratio="16 / 9" />
+          </div>
         </div>
         <p className="tiny muted" style={{ marginTop: 12 }}>
           Human passages are public-domain Irish writing. AI passages were written by an AI model for this game. Image and voice rounds arrive with the pilot.

@@ -30,6 +30,8 @@ export type State = {
   toggles: Record<string, boolean>
   log: { t: number; who: string; text: string }[]
   reflections: Record<string, string>
+  xpDay: { day: string; xp: number }
+  seenLvl: number
 }
 
 const KEY = 'aiu-academy-v2'
@@ -64,6 +66,8 @@ const initial: State = {
   toggles: { coach: true, camera: true, liveAI: false, leaderboard: true },
   log: [],
   reflections: {},
+  xpDay: { day: '', xp: 0 },
+  seenLvl: 0,
 }
 
 function load(): State {
@@ -144,6 +148,7 @@ export function complete(stepId: string, xp: number, note?: string) {
   setState((s) => ({
     done: { ...s.done, [stepId]: true },
     xp: s.xp + xp,
+    xpDay: stepId.startsWith('quest:') ? s.xpDay : { day, xp: (s.xpDay?.day === day ? s.xpDay.xp : 0) + xp },
     streakDays: s.streakDays.includes(day) ? s.streakDays : [...s.streakDays, day],
   }))
   pushToast({ kind: 'xp', text: `+${xp} XP${note ? ` · ${note}` : ''}` })
@@ -172,4 +177,22 @@ export function resetAll() {
 export function saveReflection(id: string, text: string, xp = 30) {
   setState((s) => ({ reflections: { ...s.reflections, [id]: text } }))
   complete(`reflect:${id}`, xp, 'Saved a reflection to the TY portfolio')
+}
+
+/** Consecutive active days ending today (or yesterday, so a streak survives until midnight). */
+export function streak(days: string[]) {
+  const set = new Set(days)
+  const d = new Date()
+  const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+  if (!set.has(key(d))) d.setDate(d.getDate() - 1)
+  let n = 0
+  while (set.has(key(d))) {
+    n++
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+export function xpToday(s: State) {
+  return s.xpDay?.day === today() ? s.xpDay.xp : 0
 }

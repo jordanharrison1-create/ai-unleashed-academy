@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icon, LessonFlow, PageHead, Reflect, Reveal, Typewriter } from '../components/ui'
-import { MINI_CORPUS, NEXT_WORD } from '../data/content'
+import { MINI_CORPUS, NEXT_WORD, VIDEOS } from '../data/content'
 import { candidates, generate, train } from '../ai/bigram'
 import { award, complete, saveReflection, useStore } from '../store'
 
@@ -19,7 +19,7 @@ export default function LanguageModel() {
 
   return (
     <>
-      <PageHead num="03" kicker="Module 3 · Inside a chatbot" title={<>Be the <em className="goldtext">Language Model</em></>}>
+      <PageHead video={VIDEOS.lm} num="03" kicker="Module 3 · Inside a chatbot" title={<>Be the <em className="goldtext">Language Model</em></>}>
         <p style={{ maxWidth: 640, fontSize: 18 }}>
           A chatbot doesn't look anything up. It writes one word at a time by predicting what usually comes next. Once you've played its game, you'll never trust it blindly again.
         </p>
@@ -192,7 +192,7 @@ function Build({ next }: { next: () => void }) {
         <div className="grid" style={{ gridTemplateColumns: 'minmax(0,1fr) auto', gap: 10, alignItems: 'end' }}>
           <div>
             <label htmlFor="seed">Start with</label>
-            <input id="seed" value={seed} onChange={(e) => setSeed(e.target.value)} style={{ background: 'rgba(255,255,255,.06)', color: 'var(--cream)', borderColor: 'rgba(255,255,255,.15)' }} />
+            <input id="seed" value={seed} onChange={(e) => setSeed(e.target.value)} style={{ background: 'rgba(123,63,228,.16)', color: 'var(--cream)', borderColor: 'rgba(123,63,228,.25)' }} />
           </div>
           <button className="btn-gold" onClick={run}>
             <Icon id="bolt" size={18} /> Generate
@@ -205,7 +205,7 @@ function Build({ next }: { next: () => void }) {
           </div>
           <input id="temp" type="range" min={0.2} max={2} step={0.1} value={temp} onChange={(e) => setTemp(+e.target.value)} />
         </div>
-        <div style={{ minHeight: 120, padding: 18, borderRadius: 16, background: 'rgba(255,255,255,.05)', boxShadow: 'inset 0 0 0 1px rgba(233,197,125,.2)' }}>
+        <div style={{ minHeight: 120, padding: 18, borderRadius: 16, background: 'rgba(123,63,228,.15)', boxShadow: 'inset 0 0 0 1px rgba(167,123,255,.2)' }}>
           {out.length ? <Typewriter key={sentence} text={sentence} className="serif" style={{ fontSize: 22, lineHeight: 1.45 }} /> : <span className="muted">Press Generate to see what your model writes.</span>}
         </div>
         {lastC.length > 0 && (

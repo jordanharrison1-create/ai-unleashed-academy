@@ -71,7 +71,7 @@ export function NeuralField({ density = 1, className = 'field' }: { density?: nu
           const a = pts[i], b = pts[j]
           const d = Math.hypot(a.x - b.x, a.y - b.y)
           if (d < 130) {
-            ctx.strokeStyle = `rgba(233,197,125,${(1 - d / 130) * 0.28})`
+            ctx.strokeStyle = `rgba(167,123,255,${(1 - d / 130) * 0.28})`
             ctx.lineWidth = 0.7
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
@@ -81,7 +81,7 @@ export function NeuralField({ density = 1, className = 'field' }: { density?: nu
         }
         const md = Math.hypot(mouse.x - pts[i].x, mouse.y - pts[i].y)
         if (md < 170) {
-          ctx.strokeStyle = `rgba(240,208,142,${(1 - md / 170) * 0.55})`
+          ctx.strokeStyle = `rgba(167,123,255,${(1 - md / 170) * 0.55})`
           ctx.beginPath()
           ctx.moveTo(pts[i].x, pts[i].y)
           ctx.lineTo(mouse.x, mouse.y)
@@ -90,7 +90,7 @@ export function NeuralField({ density = 1, className = 'field' }: { density?: nu
       }
       for (const p of pts) {
         const pulse = 0.55 + 0.45 * Math.sin(t / 900 + p.ph)
-        ctx.fillStyle = `rgba(240,208,142,${0.35 + pulse * 0.55})`
+        ctx.fillStyle = `rgba(167,123,255,${0.35 + pulse * 0.55})`
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.r * (0.8 + pulse * 0.5), 0, 6.283)
         ctx.fill()
@@ -101,7 +101,7 @@ export function NeuralField({ density = 1, className = 'field' }: { density?: nu
         const a = pts[k], b = pts[(k * 7 + 3) % pts.length]
         if (a && b && Math.hypot(a.x - b.x, a.y - b.y) < 130) {
           const f = (t % 600) / 600
-          ctx.fillStyle = 'rgba(255,236,190,.95)'
+          ctx.fillStyle = 'rgba(216,246,90,.95)'
           ctx.beginPath()
           ctx.arc(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, 2.2, 0, 6.283)
           ctx.fill()
@@ -177,7 +177,7 @@ export function Tilt({ children, className = '', style, href, max = 7 }: { child
     }
   }
   const st: CSSProperties = { transition: 'transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s', transformStyle: 'preserve-3d', position: 'relative', overflow: 'hidden', textDecoration: 'none', display: 'block', ...style }
-  const sheen = <span aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 'var(--so, 0)' as unknown as number, transition: 'opacity .3s', background: 'radial-gradient(400px circle at var(--sx, 50%) var(--sy, 0%), rgba(255,231,180,.16), transparent 45%)' }} />
+  const sheen = <span aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 'var(--so, 0)' as unknown as number, transition: 'opacity .3s', background: 'radial-gradient(400px circle at var(--sx, 50%) var(--sy, 0%), rgba(167,123,255,.18), transparent 45%)' }} />
   return href ? (
     <a ref={ref} href={href} className={className} style={st} onPointerMove={move} onPointerLeave={leave}>
       {children}
@@ -270,7 +270,7 @@ export function XPChip() {
       <span>
         <CountUp to={xp} /> XP
       </span>
-      <span className="bar" style={{ width: 56, height: 5, background: 'rgba(255,255,255,.12)' }}>
+      <span className="bar" style={{ width: 56, height: 5, background: 'rgba(123,63,228,.22)' }}>
         <i style={{ width: `${(into / need) * 100}%` }} />
       </span>
     </div>
@@ -306,9 +306,9 @@ export function Ring({ value, size = 120, stroke = 10, children, track = 'var(--
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         <defs>
           <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f0d08e" />
-            <stop offset=".5" stopColor="#c8963e" />
-            <stop offset="1" stopColor="#9a6a24" />
+            <stop offset="0" stopColor="#ecff9b" />
+            <stop offset=".5" stopColor="#7b3fe4" />
+            <stop offset="1" stopColor="#5a22c9" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
@@ -320,13 +320,14 @@ export function Ring({ value, size = 120, stroke = 10, children, track = 'var(--
 }
 
 /** Navy hero used at the top of every module. */
-export function PageHead({ num, kicker, title, children, aside }: { num?: string; kicker: string; title: ReactNode; children?: ReactNode; aside?: ReactNode }) {
+export function PageHead({ num, kicker, title, children, aside, video }: { num?: string; kicker: string; title: ReactNode; children?: ReactNode; aside?: ReactNode; video?: VideoInfo }) {
+  const [watch, setWatch] = useState(false)
   return (
-    <section className="hero on-navy grain">
+    <section className="hero grain">
       <NeuralField density={0.7} />
       <div className="wrap" style={{ paddingBlock: 'clamp(36px, 6vw, 76px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 32, alignItems: 'end' }}>
         <div className="reveal">
-          <a href="#home" className="small" style={{ textDecoration: 'none', color: '#aab7c4', display: 'flex', width: 'fit-content', gap: 6, alignItems: 'center' }}>
+          <a href="#home" className="small" style={{ textDecoration: 'none', color: 'var(--soft)', display: 'flex', width: 'fit-content', gap: 6, alignItems: 'center' }}>
             <Icon id="arrow" size={16} style={{ transform: 'scaleX(-1)' }} /> Dashboard
           </a>
           <div style={{ marginTop: 18 }}>
@@ -334,9 +335,17 @@ export function PageHead({ num, kicker, title, children, aside }: { num?: string
           </div>
           <h1 style={{ marginTop: 10, maxWidth: 820 }}>{title}</h1>
           {children}
+          {video && (
+            <div style={{ marginTop: 18 }}>
+              <button type="button" className="btn-ghost btn-sm" onClick={() => setWatch(!watch)} aria-expanded={watch}>
+                <Icon id="play" size={16} /> {watch ? 'Hide video' : `Watch: ${video.title} · ${video.mins}`}
+              </button>
+              {watch && <VideoSlot v={video} style={{ marginTop: 14, maxWidth: 560 }} />}
+            </div>
+          )}
         </div>
         <div className="hide-sm" style={{ textAlign: 'right' }}>
-          {aside ?? (num ? <div className="numeral goldtext">{num}</div> : <Mark size={170} className="glow float" />)}
+          {aside ?? (num ? <div className="numeral goldtext">{num}</div> : <Mark size={170} tone="dark" className="glow float" />)}
         </div>
       </div>
     </section>
@@ -348,8 +357,8 @@ export function LessonFlow({ stages, at, onPick }: { stages: { id: string; label
   return (
     <div className="row" style={{ gap: 8, marginTop: 22 }} role="tablist">
       {stages.map((s, i) => (
-        <button key={s.id} role="tab" aria-selected={i === at} onClick={() => onPick(i)} className="btn-sm" style={{ background: i === at ? 'var(--cream)' : 'rgba(255,255,255,.06)', color: i === at ? 'var(--navy)' : '#dfe6ec', boxShadow: s.done && i !== at ? 'inset 0 0 0 1px rgba(233,197,125,.6)' : undefined }}>
-          <span style={{ width: 20, height: 20, borderRadius: 99, display: 'grid', placeItems: 'center', fontSize: 11, background: s.done ? 'var(--goldgrad)' : 'rgba(255,255,255,.12)', color: s.done ? '#1b1408' : 'inherit' }}>{s.done ? <Icon id="check" size={13} stroke={2.6} /> : i + 1}</span>
+        <button key={s.id} role="tab" aria-selected={i === at} onClick={() => onPick(i)} className="btn-sm" style={{ background: i === at ? 'var(--cream)' : 'rgba(123,63,228,.16)', color: i === at ? 'var(--navy)' : 'var(--cream)', boxShadow: s.done && i !== at ? 'inset 0 0 0 1px rgba(167,123,255,.6)' : undefined }}>
+          <span style={{ width: 20, height: 20, borderRadius: 99, display: 'grid', placeItems: 'center', fontSize: 11, background: s.done ? 'var(--goldgrad)' : 'rgba(123,63,228,.22)', color: s.done ? '#15121f' : 'inherit' }}>{s.done ? <Icon id="check" size={13} stroke={2.6} /> : i + 1}</span>
           {s.label}
         </button>
       ))}
@@ -373,6 +382,42 @@ export function Reflect({ id, prompt, onSave }: { id: string; prompt: string; on
           {saved ? 'Update reflection' : 'Save to portfolio'}
         </button>
       </div>
+    </div>
+  )
+}
+
+export type VideoInfo = { title: string; mins: string; brief: string; src?: string }
+
+/** A video slot. With `src` it plays the video; without, it shows a branded placeholder describing what will be filmed. */
+export function VideoSlot({ v, style }: { v: VideoInfo; style?: CSSProperties }) {
+  const [open, setOpen] = useState(false)
+  if (v.src)
+    return (
+      <div className="vslot" style={style}>
+        <video src={v.src} controls preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+      </div>
+    )
+  return (
+    <button type="button" className="vslot" style={style} onClick={() => setOpen(!open)} aria-label={`Video: ${v.title}`}>
+      <span className="vplay">
+        <Icon id="play" size={30} />
+      </span>
+      <span className="vmeta">
+        <span className="pill gold">Video · {v.mins}</span>
+        <b>{v.title}</b>
+        <span className="tiny" style={{ opacity: 0.8 }}>{open ? v.brief : 'Being filmed for the pilot. Tap to see what it covers.'}</span>
+      </span>
+    </button>
+  )
+}
+
+/** An image slot: a sketchy placeholder frame that says what picture goes here. */
+export function ImageSlot({ title, brief, ratio = '4 / 3', style }: { title: string; brief: string; ratio?: string; style?: CSSProperties }) {
+  return (
+    <div className="islot" style={{ aspectRatio: ratio, ...style }}>
+      <Icon id="image" size={30} />
+      <b>{title}</b>
+      <span className="tiny muted">{brief}</span>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import './styles.css'
 import { Mark, Toasts, Wordmark, XPChip } from './components/ui'
 import { useStore } from './store'
+import { Flame, GameLayer } from './components/game'
 import Welcome from './views/Welcome'
 import StudentHome from './views/StudentHome'
 import Modules from './views/Modules'
@@ -49,7 +50,7 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
       <header className="top">
         <div className="wrap">
           <a className="brand" href={role === 'teacher' ? '#teacher' : '#home'} aria-label="AI Unleashed Academy home">
-            <Mark size={46} />
+            <Mark size={46} tone="dark" />
             <Wordmark sub={`Academy · ${role === 'teacher' ? 'Teacher' : 'Student'}`} />
           </a>
           <nav className="nav" aria-label="Main">
@@ -59,7 +60,12 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
               </a>
             ))}
           </nav>
-          {role === 'student' && <XPChip />}
+          {role === 'student' && (
+            <div className="row" style={{ gap: 8, flexWrap: 'nowrap', marginLeft: 'auto' }}>
+              <Flame />
+              <XPChip />
+            </div>
+          )}
         </div>
       </header>
       <main key={route} className="reveal" style={{ animationDuration: '.5s' }}>
@@ -80,6 +86,7 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
         </div>
       </footer>
       <Toasts />
+      <GameLayer />
     </>
   )
 }

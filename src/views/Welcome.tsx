@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CountUp, Icon, Mark, NeuralField, Reveal, Tilt, Wordmark } from '../components/ui'
+import { CountUp, Icon, Mark, NeuralField, Reveal, Tilt, VideoSlot, Wordmark } from '../components/ui'
+import { VIDEOS } from '../data/content'
 import { setState, useStore } from '../store'
 
 const SHOWCASE = [
@@ -28,12 +29,12 @@ export default function Welcome() {
 
   return (
     <div>
-      <section className="hero on-navy grain" style={{ minHeight: 'min(100vh, 860px)', display: 'grid' }}>
+      <section className="hero grain" style={{ minHeight: 'min(100vh, 860px)', display: 'grid' }}>
         <NeuralField density={1.3} />
         <div className="wrap" style={{ display: 'grid', alignContent: 'space-between', paddingBlock: 28, width: '100%' }}>
           <div className="row spread">
             <div className="row" style={{ gap: 12 }}>
-              <Mark size={52} />
+              <Mark size={52} tone="dark" />
               <Wordmark sub="Academy" />
             </div>
             <span className="pill line">Pilot · January 2027</span>
@@ -61,13 +62,13 @@ export default function Welcome() {
               </div>
             </div>
             <div style={{ display: 'grid', placeItems: 'center', position: 'relative' }} className="hide-sm">
-              <div aria-hidden="true" style={{ position: 'absolute', width: '88%', aspectRatio: '1', borderRadius: '50%', border: '1px solid rgba(233,197,125,.18)', animation: 'floaty 9s ease-in-out infinite' }} />
-              <div aria-hidden="true" style={{ position: 'absolute', width: '66%', aspectRatio: '1', borderRadius: '50%', border: '1px dashed rgba(233,197,125,.22)', animation: 'spin 60s linear infinite' }} />
-              <Mark size={420} className="glow float reveal" style={{ maxWidth: '100%', height: 'auto', animationDelay: '.2s' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', width: '88%', aspectRatio: '1', borderRadius: '50%', border: '1px solid rgba(167,123,255,.18)', animation: 'floaty 9s ease-in-out infinite' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', width: '66%', aspectRatio: '1', borderRadius: '50%', border: '1px dashed rgba(167,123,255,.22)', animation: 'spin 60s linear infinite' }} />
+              <Mark size={420} tone="dark" className="glow float reveal" style={{ maxWidth: '100%', height: 'auto', animationDelay: '.2s' }} />
             </div>
           </div>
 
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', borderTop: '1px solid rgba(233,197,125,.2)', paddingTop: 22 }}>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', borderTop: '1px solid rgba(167,123,255,.2)', paddingTop: 22 }}>
             {[
               [11, 'Fundamentals modules'],
               [5, 'workshop skills'],
@@ -82,6 +83,24 @@ export default function Welcome() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="wrap section" style={{ paddingBottom: 0 }}>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 36, alignItems: 'center' }}>
+          <Reveal>
+            <div className="label">See it in 60 seconds</div>
+            <h2 style={{ marginTop: 10 }}>
+              The workshop was <span className="goldtext">day one</span>.
+            </h2>
+            <p className="muted" style={{ fontSize: 18 }}>The Academy keeps it going all year: levels, quests and a weekly league for students, and ready-to-run lessons for teachers.</p>
+            <div className="note" style={{ maxWidth: 360, marginTop: 22 }}>
+              Learn AI ✓<br />Build a business ✓<br />Stay safe online ✓<br />Level up all year ✓
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <VideoSlot v={VIDEOS.welcome} />
+          </Reveal>
         </div>
       </section>
 
@@ -119,7 +138,7 @@ export default function Welcome() {
             </p>
             <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0, display: 'grid', gap: 10 }}>
               {['Live class dashboard with skill insights and nudges', 'Cover mode: a full lesson from one screen, script included', 'A 12-week TY scheme of work, mapped to the curriculum', 'Switch any AI feature on or off for your class'].map((t) => (
-                <li key={t} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', color: '#dfe6ec' }}>
+                <li key={t} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', color: 'var(--cream)' }}>
                   <Icon id="check" size={18} style={{ color: 'var(--gold-hi)', marginTop: 3 }} /> {t}
                 </li>
               ))}

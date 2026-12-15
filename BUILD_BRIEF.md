@@ -59,3 +59,9 @@ The single-file build (vite-plugin-singlefile) exists so the prototype can be pr
 4. AI or Real?: licensed image and voice rounds.
 5. Remaining Fundamentals modules (1, 3, 5, 7, 8, 9, 10), real AI Pulse workflow (Claude drafts, Jordan approves).
 6. PDF portfolio export + certificate, school pack, principal's guide, teacher onboarding.
+
+
+## v3 (15 Dec 2026): TY deck style and more gaming
+- The look now follows the TY workshop deck: lilac paper with purple, blue and lime corner blobs; heavy black italic caps headings (Montserrat 900 italic) with lime highlighter blocks; pastel colour-coded cards; neon-purple "screen" cards; handwritten notes (Caveat). The new brain logo stays.
+- Gaming: rank titles per level (src/components/game.tsx RANKS), level-up screen with confetti, daily streak flame in the top bar, four daily quests plus a loot chest, a weekly TY League with tiers, and combo multipliers in AI or Real?.
+- Media: VideoSlot and ImageSlot components (src/components/ui.tsx). VIDEOS in src/data/content.ts holds the title, length and filming brief for each slot. Add `src` to play a real file. Shot list: /mnt/project-files/academy-prototype/shot-list.md.
