@@ -51,7 +51,13 @@ const STAFF = [
 ]
 
 export default function Families() {
-  const [tab, setTab] = useState<'parents' | 'staff' | 'principal'>('parents')
+  const [tab, setTab] = useState<'parents' | 'staff' | 'principal'>(() => {
+    try {
+      const t = sessionStorage.getItem('aiu-fam-tab')
+      sessionStorage.removeItem('aiu-fam-tab')
+      return t === 'principal' || t === 'staff' ? t : 'parents'
+    } catch { return 'parents' }
+  })
   const [msg, setMsg] = useState('')
   const print = () => {
     try {

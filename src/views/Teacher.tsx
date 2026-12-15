@@ -87,6 +87,7 @@ export default function Teacher() {
         </div>
       </section>
 
+      <TeacherStart openLesson={() => setLesson(LESSONS[0])} />
       <section className="wrap section" style={{ paddingBottom: 0 }}>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' }}>
           <Reveal className="card">
@@ -704,5 +705,65 @@ function StudentPanel({ st, all, nudged, onNudge, close }: { st: Student; all: S
         </div>
       </aside>
     </div>
+  )
+}
+
+const START_STEPS: { id: string; t: string; d: string; href?: string; cta: string }[] = [
+  { id: 'setup', t: 'Set up your class', d: 'Get a class code, a dated term plan and a join poster.', href: '#class-setup', cta: 'Set up' },
+  { id: 'try', t: 'Play the Launch module as a student', d: 'Forty minutes. The best way to know what your class will feel.', href: '#launch', cta: 'Try it' },
+  { id: 'cover', t: 'Preview a cover lesson', d: 'See the slides, timings and script for lesson one.', cta: 'Preview' },
+  { id: 'parents', t: 'Send the parent letter', d: 'Print or share the one-page parent and guardian pack.', href: '#families', cta: 'Open' },
+  { id: 'principal', t: 'Share the brief with your principal', d: 'One page on safety, time and evidence of impact.', href: '#families', cta: 'Open' },
+]
+
+function TeacherStart({ openLesson }: { openLesson: () => void }) {
+  const [done, setDone] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('aiu-teacher-start') || '[]') } catch { return [] }
+  })
+  const [hidden, setHidden] = useState(false)
+  const mark = (id: string) => setDone((d) => {
+    const n = d.includes(id) ? d : [...d, id]
+    try { localStorage.setItem('aiu-teacher-start', JSON.stringify(n)) } catch { /* ignore */ }
+    return n
+  })
+  const n = done.length
+  if (hidden) return null
+  return (
+    <section className="wrap section" style={{ paddingBottom: 0 }}>
+      <Reveal className="card lime">
+        <div className="row spread" style={{ alignItems: 'center' }}>
+          <div className="row" style={{ gap: 16, flexWrap: 'nowrap' }}>
+            <Ring value={n / START_STEPS.length} size={68} stroke={7} track="rgba(21,18,31,.15)">
+              <b className="serif" style={{ fontSize: 17 }}>{n}/{START_STEPS.length}</b>
+            </Ring>
+            <div>
+              <div className="label">Before your first lesson</div>
+              <h2 style={{ margin: '6px 0 0' }}>{n === START_STEPS.length ? "You're ready. Enjoy it." : 'Ready in under an hour'}</h2>
+            </div>
+          </div>
+          <button className="btn-sm btn-ghost" onClick={() => setHidden(true)}>Hide</button>
+        </div>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 10, marginTop: 16 }}>
+          {START_STEPS.map((st, i) => {
+            const ok = done.includes(st.id)
+            const act = () => { mark(st.id); if (st.id === 'cover') openLesson(); if (st.id === 'principal' || st.id === 'parents') { try { sessionStorage.setItem('aiu-fam-tab', st.id === 'principal' ? 'principal' : 'parents') } catch { /* ignore */ } } }
+            return (
+              <div key={st.id} style={{ background: ok ? 'rgba(255,255,255,.55)' : '#fff', borderRadius: 16, padding: 14, display: 'grid', gap: 6, alignContent: 'start', boxShadow: ok ? 'none' : '0 2px 0 rgba(21,18,31,.12)' }}>
+                <div className="row" style={{ gap: 8, flexWrap: 'nowrap' }}>
+                  <span style={{ width: 24, height: 24, flex: 'none', borderRadius: 99, display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, background: ok ? '#15121f' : 'rgba(21,18,31,.1)', color: ok ? '#d8f65a' : '#15121f' }}>{ok ? '✓' : i + 1}</span>
+                  <b className="small" style={{ textDecoration: ok ? 'line-through' : undefined, opacity: ok ? 0.7 : 1 }}>{st.t}</b>
+                </div>
+                <span className="tiny muted">{st.d}</span>
+                {st.href ? (
+                  <a className="btn btn-sm" href={st.href} onClick={act} style={{ justifySelf: 'start' }}>{st.cta} <Icon id="arrow" size={14} /></a>
+                ) : (
+                  <button className="btn-sm" onClick={act} style={{ justifySelf: 'start' }}>{st.cta}</button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </Reveal>
+    </section>
   )
 }
