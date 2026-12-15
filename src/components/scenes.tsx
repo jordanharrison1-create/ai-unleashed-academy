@@ -232,7 +232,7 @@ function Screen({ kind }: { kind: SceneKind }) {
       return (
         <g>
           {[0, 1, 2, 3].map((i) => (
-            <rect key={i} x={70 + i * 46} y={150 - (i + 1) * 22} width="30" height={(i + 1) * 22} rx="5" fill={[SKY, PEACH, VIOLET, LIME][i]} className="sc-bar" style={{ animationDelay: `${i * 0.25}s`, transformOrigin: `0 150px` } as CSSProperties} />
+            <rect key={i} x={70 + i * 46} y={150 - (i + 1) * 22} width="30" height={(i + 1) * 22} rx="5" fill={[SKY, PEACH, VIOLET, LIME][i]} className="sc-bar" style={{ animationDelay: `${i * 0.25}s`} as CSSProperties} />
           ))}
           <path d="M72 120 Q140 60 250 46" stroke="#fff" strokeWidth="3" fill="none" strokeDasharray="100" className="sc-draw" />
           <g className="sc-pop" style={{ animationDelay: '1s' }}>
