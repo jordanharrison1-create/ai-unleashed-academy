@@ -295,6 +295,9 @@ export default function Teacher() {
             </ul>
           </Reveal>
         </div>
+        <div style={{ marginTop: 24 }}>
+          <Rubric s={s} />
+        </div>
       </section>
       {lesson && createPortal(<CoverMode lesson={lesson} close={() => setLesson(null)} />, document.body)}
     </>
@@ -391,7 +394,67 @@ Reflections: ${refl.length ? refl.map(([k, v]) => `[${k}] ${v}`).join(' | ') : '
       >
         {copied ? 'Copied' : 'Copy summary'}
       </button>
-      <p className="tiny muted" style={{ margin: '8px 0 0' }}>The pilot version exports a designed PDF with certificate.</p>
+      <p className="tiny muted" style={{ margin: '8px 0 0' }}>Students print their own portfolio and certificate from the <a href="#portfolio">Portfolio page</a>.</p>
+    </Reveal>
+  )
+}
+
+const LEVELS = ['Emerging', 'Developing', 'Secure', 'Excelling']
+const CRITERIA: { id: string; name: string; what: string; evidence: (s: State) => number }[] = [
+  { id: 'understand', name: 'Understands AI', what: 'Explains how AI learns from data and predicts, and where it fails.', evidence: (s) => ['what:myths', 'what:rules', 'brain:teach', 'lm:play', 'lm:temp'].filter((k) => s.done[k]).length / 5 },
+  { id: 'use', name: 'Uses AI well', what: 'Writes clear prompts, builds with AI and checks the output.', evidence: (s) => (Object.keys(s.done).filter((k) => k.startsWith('gym:')).length / 3 + (s.done['build:fix'] ? 1 : 0) + (s.done['biz:site'] ? 1 : 0)) / 3 },
+  { id: 'critical', name: 'Thinks critically and ethically', what: 'Spots errors, fakes and bias, and uses AI honestly.', evidence: (s) => ['hunt:found', 'hunt:cite', 'bias:fair', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length / 5 },
+  { id: 'reflect', name: 'Reflects and creates', what: 'Reflects in depth and carries a project from idea to pitch.', evidence: (s) => (Object.keys(s.reflections ?? {}).length / 6 + Object.keys(s.done).filter((k) => k.startsWith('biz:')).length / 6) / 2 },
+]
+
+/** TY assessment rubric: the portal suggests a level from evidence, the teacher decides. */
+function Rubric({ s }: { s: State }) {
+  const [pick, setPick] = useState<Record<string, number>>({})
+  const [note, setNote] = useState('')
+  const suggest = (v: number) => (v >= 0.85 ? 3 : v >= 0.5 ? 2 : v > 0.1 ? 1 : 0)
+  return (
+    <Reveal className="card">
+      <div className="row spread">
+        <div>
+          <div className="label">TY assessment rubric</div>
+          <h3 style={{ margin: '8px 0 0' }}>{s.name || 'Demo student'} (live)</h3>
+        </div>
+        <span className="small muted" style={{ maxWidth: 360 }}>The portal suggests a level from the evidence (outlined). You make the call.</span>
+      </div>
+      <div className="scroll" style={{ marginTop: 14 }}>
+        <table style={{ minWidth: 760 }}>
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              {LEVELS.map((l) => <th key={l}>{l}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {CRITERIA.map((c) => {
+              const sug = suggest(c.evidence(s))
+              const chosen = pick[c.id] ?? sug
+              return (
+                <tr key={c.id}>
+                  <td style={{ maxWidth: 260 }}>
+                    <b>{c.name}</b>
+                    <div className="tiny muted">{c.what}</div>
+                  </td>
+                  {LEVELS.map((l, i) => (
+                    <td key={l}>
+                      <button className="btn-sm" aria-pressed={chosen === i} aria-label={`${c.name}: ${l}${i === sug ? ' (suggested)' : ''}`} onClick={() => setPick({ ...pick, [c.id]: i })}
+                        style={{ width: '100%', background: chosen === i ? '#d8f65a' : 'transparent', color: '#15121f', boxShadow: i === sug ? 'inset 0 0 0 2px #7b3fe4' : 'inset 0 0 0 1px var(--line)' }}>
+                        {chosen === i ? '✓' : '·'}
+                      </button>
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      <label htmlFor="rub-note" style={{ marginTop: 12, display: 'block' }}>Comment for the student's TY report</label>
+      <textarea id="rub-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Excellent work spotting bias; next step is to reference sources more carefully." />
     </Reveal>
   )
 }
