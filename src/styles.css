@@ -462,3 +462,4 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outlin
 @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(216,246,90,.7) } 100% { box-shadow: 0 0 0 22px rgba(216,246,90,0) } }
 @media (prefers-reduced-motion: reduce) { .pulse-ring { animation: none; } }
 @keyframes barin { from { transform: scaleX(0) } }
+@keyframes storybar { from { width: 0 } to { width: 100% } }

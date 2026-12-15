@@ -4,6 +4,7 @@ import { Robot } from '../components/scenes'
 import { rank, SparkStudio } from '../components/game'
 import { Certificate } from '../components/certificate'
 import { ConfidenceCheck } from '../components/confidence'
+import { WrappedButton } from '../components/wrapped'
 import { ALL_BADGES } from '../data/content'
 import { level, streak, useStore } from '../store'
 import { LogoMark } from './Business'
@@ -75,6 +76,12 @@ export default function Portfolio() {
             <ConfidenceCheck phase="end" />
           </div>
         )}
+
+        <Reveal className="card navy on-navy grain no-print" style={{ textAlign: 'center', padding: 'clamp(22px, 4vw, 36px)' }}>
+          <div className="label" style={{ justifyContent: 'center' }}>Your course, wrapped</div>
+          <h2 style={{ margin: '10px 0 14px' }}>Seven slides about <em className="goldtext">you</em></h2>
+          <WrappedButton />
+        </Reveal>
 
         <div className="cert-host">
           <Reveal className="card cert-card">
