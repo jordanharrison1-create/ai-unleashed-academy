@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Icon, Medals, PageHead, Reveal } from '../components/ui'
 import { Robot } from '../components/scenes'
 import { rank, SparkStudio } from '../components/game'
+import { Certificate } from '../components/certificate'
 import { ALL_BADGES } from '../data/content'
 import { level, streak, useStore } from '../store'
 import { LogoMark } from './Business'
@@ -65,6 +66,14 @@ export default function Portfolio() {
             <div className="label">Medals</div>
             <h2 style={{ marginTop: 8 }}>Earned so far</h2>
             <Medals />
+          </Reveal>
+        </div>
+
+        <div className="cert-host">
+          <Reveal className="card cert-card">
+            <div className="label no-print">Your certificate</div>
+            <h2 className="no-print" style={{ marginTop: 8 }}>AI Fundamentals</h2>
+            <Certificate />
           </Reveal>
         </div>
 
