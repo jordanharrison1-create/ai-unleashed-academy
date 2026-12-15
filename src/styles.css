@@ -422,3 +422,8 @@ html[data-motion='off'] canvas.field { display: none; }
   .card { box-shadow: none !important; break-inside: avoid; }
   main { zoom: 1; }
 }
+
+.event { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; text-decoration: none; color: #fff; padding: 16px 20px; border-radius: 20px; background: linear-gradient(110deg, #5a22c9, #7b3fe4 45%, #a77bff); box-shadow: 0 16px 40px -16px rgba(123,63,228,.8); position: relative; overflow: hidden; }
+.event::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.22) 50%, transparent 70%); transform: translateX(-100%); animation: shine 3.6s ease-in-out infinite; }
+@keyframes shine { 60%, 100% { transform: translateX(100%); } }
+.event-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--lime); color: var(--ink); }

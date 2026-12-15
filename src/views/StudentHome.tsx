@@ -1,7 +1,7 @@
 import { CountUp, Icon, Medals, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
 import { MODULES, PULSE, SKILLS, ALL_BADGES } from '../data/content'
 import { level, streak, today, useStore, xpToday, type State } from '../store'
-import { ClassQuest, DailyQuests, League, rank } from '../components/game'
+import { ClassQuest, DailyQuests, EventBanner, League, Tour, rank } from '../components/game'
 import { LabScene, Robot, type SceneKind } from '../components/scenes'
 
 export type Lab = { id: string; route: string; title: string; blurb: string; icon: string; progress: number; tag: string; mins: number }
@@ -147,7 +147,11 @@ export default function StudentHome() {
         </div>
       </section>
 
-      <section className="wrap section" style={{ paddingBottom: 0 }}>
+      <Tour />
+      <section className="wrap" style={{ paddingTop: 28 }}>
+        <EventBanner />
+      </section>
+      <section className="wrap section" style={{ paddingBottom: 0, paddingTop: 28 }}>
         <div className="grid g2" style={{ alignItems: 'start' }}>
           <Reveal>
             <DailyQuests />

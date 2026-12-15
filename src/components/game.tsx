@@ -265,3 +265,76 @@ export function ClassQuest() {
     </div>
   )
 }
+
+/** First-run tour with Spark: four quick cards, then straight into the first lab. */
+export function Tour() {
+  const done = useStore((s) => s.done['tour'])
+  const role = useStore((s) => s.role)
+  const [i, setI] = useState(0)
+  const [closed, setClosed] = useState(false)
+  if (done || closed || role !== 'student') return null
+  const steps = [
+    { t: "Hi, I'm Spark!", b: "I'm your guide in the AI Unleashed Academy. Let's get you set up in 20 seconds.", mood: 'happy' as const },
+    { t: 'Earn XP, level up', b: 'Every lab, quiz and reflection earns XP. Level up to unlock new ranks, from Curious Mind to AI Unleashed.', mood: 'wow' as const },
+    { t: 'Quests and your class', b: 'Four daily quests, a loot chest, and a class quest where everyone\'s XP counts. School-day streaks skip weekends.', mood: 'happy' as const },
+    { t: 'It all builds your portfolio', b: 'Your reflections, medals, business and AI Use Log collect on your Portfolio page, ready for your TY interview.', mood: 'think' as const },
+  ]
+  const s = steps[i]
+  const finish = () => {
+    complete('tour', 20, 'Finished the welcome tour')
+    setClosed(true)
+  }
+  return createPortal(
+    <div className="levelup" role="dialog" aria-label="Welcome tour">
+      <div className="box" style={{ maxWidth: 440 }}>
+        <Robot size={120} mood={s.mood} style={{ margin: '-96px auto 6px' }} />
+        <div className="row" style={{ justifyContent: 'center', gap: 6 }}>
+          {steps.map((_, k) => (
+            <span key={k} style={{ width: k === i ? 22 : 8, height: 8, borderRadius: 99, background: k <= i ? 'var(--lime)' : 'rgba(255,255,255,.25)', transition: 'all .3s' }} />
+          ))}
+        </div>
+        <h2 key={i} className="reveal" style={{ marginTop: 16, color: '#fff' }}>{s.t}</h2>
+        <p key={'b' + i} className="reveal" style={{ color: 'var(--soft)', fontSize: 17 }}>{s.b}</p>
+        <div className="row" style={{ justifyContent: 'center' }}>
+          <button className="btn-ghost" onClick={finish}>Skip</button>
+          {i < steps.length - 1 ? (
+            <button className="btn-gold" onClick={() => setI(i + 1)} autoFocus>
+              Next <Icon id="arrow" size={16} />
+            </button>
+          ) : (
+            <button className="btn-gold" onClick={finish} autoFocus>
+              Let's go · +20 XP
+            </button>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+/** Seasonal events tied to the school year. Shows the live one, or the next one coming. */
+export const EVENTS = [
+  { id: 'scam', from: '12-01', to: '01-06', title: 'Scam-Spotter Season', body: 'Voice clones and fake delivery texts peak at Christmas. Read this month\'s AI Pulse and ace the quiz.', route: 'pulse', icon: 'shield' },
+  { id: 'sid', from: '02-01', to: '02-14', title: 'Safer Internet Day challenge', body: 'Ireland marks Safer Internet Day in February. Play AI or Real? every day this fortnight.', route: 'ai-or-real', icon: 'spotter' },
+  { id: 'expo', from: '05-01', to: '05-31', title: 'Unleashed Expo month', body: 'Polish your €200 business pitch. The best go on show at the Expo.', route: 'business', icon: 'founder' },
+]
+export function EventBanner() {
+  const d = new Date()
+  const md = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const live = EVENTS.find((e) => (e.from <= e.to ? md >= e.from && md <= e.to : md >= e.from || md <= e.to))
+  if (!live) return null
+  return (
+    <a href={`#${live.route}`} className="event reveal">
+      <span className="event-ic">
+        <Icon id={live.icon} size={22} />
+      </span>
+      <span>
+        <span className="pill gold" style={{ marginBottom: 4 }}>Live event</span>
+        <b style={{ display: 'block', fontSize: 17 }}>{live.title}</b>
+        <span className="small" style={{ opacity: 0.85 }}>{live.body}</span>
+      </span>
+      <Icon id="arrow" size={20} />
+    </a>
+  )
+}
