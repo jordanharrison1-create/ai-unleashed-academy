@@ -255,16 +255,21 @@ export default function Teacher() {
             </div>
           </div>
           <div className="scroll" style={{ marginTop: 18 }}>
-            <div style={{ display: 'flex', gap: 8, minWidth: 900 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(84px, 1fr))', gap: 8, minWidth: 1060 }}>
               {SCHEME.map((w, i) => (
-                <div key={w.wk} style={{ flex: w.wk.includes('–') ? 3 : 1, animation: `rise .6s ${i * 60}ms both` }}>
+                <div key={w.wk} style={{ animation: `rise .6s ${i * 60}ms both`, minWidth: 0 }}>
                   <div className="tiny muted" style={{ fontWeight: 700 }}>Week {w.wk}</div>
-                  <div style={{ marginTop: 6, borderRadius: 14, padding: '12px 12px', minHeight: 92, background: w.kind === 'lab' ? 'var(--goldgrad)' : w.kind === 'project' ? '#2f7fd8' : 'var(--navy)', color: w.kind === 'lab' ? '#15121f' : 'var(--cream)' }}>
+                  <div style={{ marginTop: 6, borderRadius: 14, padding: '10px 10px', minHeight: 96, background: w.kind === 'lab' ? 'var(--goldgrad)' : w.kind === 'project' ? '#2f7fd8' : 'var(--navy)', color: w.kind === 'lab' ? '#15121f' : 'var(--cream)' }}>
                     <div className="serif" style={{ fontSize: 15, opacity: 0.8 }}>{w.mod}</div>
-                    <div style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{w.title}</div>
+                    <div style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.25, hyphens: 'manual' }}>{w.title}</div>
                   </div>
                 </div>
               ))}
+              <div style={{ gridColumn: '6 / 12', marginTop: 2, borderRadius: 14, padding: '10px 14px', background: '#2f7fd8', color: 'var(--cream)', animation: 'rise .6s .7s both' }}>
+                <span className="serif" style={{ fontSize: 15, opacity: 0.85 }}>P1 </span>
+                <b style={{ fontSize: 14 }}>€200 business project</b>
+                <span className="tiny" style={{ opacity: 0.85 }}> · the second lesson each week, weeks 6 to 11, pitched at the Expo</span>
+              </div>
             </div>
           </div>
           <div className="grid g4" style={{ marginTop: 22 }}>

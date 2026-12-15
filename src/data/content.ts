@@ -467,16 +467,18 @@ export const ENGAGEMENT = [6, 9, 14, 11, 4, 0, 0, 13, 17, 19, 15, 8, 0, 0, 16, 2
 
 // 12-week TY scheme of work (one double class a week)
 export const SCHEME = [
-  { wk: '1', title: 'Launch: AI Unleashed', mod: 'M0', kind: 'core' },
-  { wk: '2', title: 'What AI really is', mod: 'M1', kind: 'core' },
+  { wk: '1', title: 'Launch', mod: 'M0', kind: 'core' },
+  { wk: '2', title: 'AI Uncovered', mod: 'M1', kind: 'core' },
   { wk: '3', title: 'Build a Brain', mod: 'M2', kind: 'lab' },
   { wk: '4', title: 'Be the Language Model', mod: 'M3', kind: 'lab' },
   { wk: '5', title: 'Prompt Gym', mod: 'M4', kind: 'lab' },
-  { wk: '6', title: 'Hallucination Hunt', mod: 'M5', kind: 'lab' },
+  { wk: '6', title: 'Halluci\u00ADnation Hunt', mod: 'M5', kind: 'lab' },
   { wk: '7', title: "Seeing isn't believing", mod: 'M6', kind: 'core' },
   { wk: '8', title: 'Bias Detective', mod: 'M7', kind: 'core' },
-  { wk: '9–11', title: '€200 business project', mod: 'P1', kind: 'project' },
-  { wk: '12', title: 'Showcase and portfolio', mod: 'Expo', kind: 'project' },
+  { wk: '9', title: 'Future Me', mod: 'M8', kind: 'lab' },
+  { wk: '10', title: 'App Studio', mod: 'M9', kind: 'lab' },
+  { wk: '11', title: 'Using AI honestly', mod: 'M10', kind: 'core' },
+  { wk: '12', title: 'Show\u00ADcase and portfolio', mod: 'Expo', kind: 'project' },
 ]
 
 export const ALIGNMENT = [
