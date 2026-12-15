@@ -32,7 +32,13 @@ export type State = {
   reflections: Record<string, string>
   xpDay: { day: string; xp: number }
   seenLvl: number
+  aiLog: AiLogEntry[]
+  settings: Settings
+  freezeWeek: string
 }
+
+export type AiLogEntry = { id: number; date: string; tool: string; purpose: string; task: string; prompt: string; output: string; changes: string }
+export type Settings = { size: number; font: 'default' | 'lexend'; contrast: boolean; motion: boolean }
 
 const KEY = 'aiu-academy-v2'
 
@@ -68,6 +74,9 @@ const initial: State = {
   reflections: {},
   xpDay: { day: '', xp: 0 },
   seenLvl: 0,
+  aiLog: [],
+  settings: { size: 100, font: 'default', contrast: false, motion: true },
+  freezeWeek: '',
 }
 
 function load(): State {

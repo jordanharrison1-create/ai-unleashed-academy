@@ -18,6 +18,8 @@ export const EXTRA_BADGES: Skill[] = [
   { id: 'founder', name: 'Founder', short: '€200 business', colour: '#c23b3b' },
   { id: 'oracle', name: 'Word Oracle', short: 'Be the Language Model', colour: '#2f7fd8' },
   { id: 'hunter', name: 'Truth Hunter', short: 'Hallucination Hunt', colour: '#7b3fe4' },
+  { id: 'detective', name: 'Bias Detective', short: 'Fixed a biased model', colour: '#e0603f' },
+  { id: 'honest', name: 'Honest Broker', short: 'AI Use Log', colour: '#4f9a1c' },
 ]
 
 export const ALL_BADGES = [...SKILLS, ...EXTRA_BADGES]
@@ -40,10 +42,10 @@ export const MODULES: ModuleInfo[] = [
   { n: 4, title: 'Prompting like a pro', idea: 'Goal, Return Format, Warnings, Context Dump', activity: 'Prompt Gym', route: 'prompt-gym', minutes: 40 },
   { n: 5, title: 'Research, truth and referencing', idea: 'Find, Check, Judge, Cite, Reference', activity: 'Hallucination Hunt', route: 'hallucination-hunt', minutes: 80 },
   { n: 6, title: "Seeing isn't believing", idea: 'Anything can be generated, so check the source', activity: 'AI or Real?', route: 'ai-or-real', minutes: 40 },
-  { n: 7, title: 'Bias, fairness and privacy', idea: 'AI mirrors its data', activity: 'Bias Detective', minutes: 80 },
+  { n: 7, title: 'Bias, fairness and privacy', idea: 'AI mirrors its data', activity: 'Bias Detective', route: 'bias-detective', minutes: 80 },
   { n: 8, title: 'AI, the planet and your future', idea: 'Energy, jobs and new careers', activity: 'Career map', minutes: 40 },
   { n: 9, title: 'Build with AI', idea: 'Describe an idea clearly and AI can build it', activity: 'Mini-app build', minutes: 80 },
-  { n: 10, title: 'Using AI honestly in school', idea: 'A helper, not a shortcut', activity: 'AI-use declaration', minutes: 40 },
+  { n: 10, title: 'Using AI honestly in school', idea: 'A helper, not a shortcut', activity: 'AI Use Log', route: 'ai-log', minutes: 40 },
 ]
 
 // ---------- Launch module: "Is it AI?" ----------

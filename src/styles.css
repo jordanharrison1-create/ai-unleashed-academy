@@ -386,3 +386,7 @@ th { font-size: 13px; color: var(--muted); font-weight: 700; }
 .speech.r::after { left: auto; right: -10px; transform: rotate(-135deg); }
 .speech.up::after { left: 30px; bottom: -10px; transform: rotate(-45deg); }
 .speech.up.r::after { left: auto; right: 50px; bottom: -10px; transform: rotate(-45deg); }
+.sc-scale { transform-box: view-box !important; transform-origin: 160px 56px !important; animation: scale 4s ease-in-out infinite; }
+@keyframes scale { 0%, 100% { transform: rotate(-12deg); } 50%, 70% { transform: rotate(0deg); } }
+.sc-tick { animation: tick 3.6s ease-in-out infinite; }
+@keyframes tick { 0%, 10% { stroke-dashoffset: 100; } 30%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }

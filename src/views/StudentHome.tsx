@@ -1,5 +1,5 @@
 import { CountUp, Icon, Medals, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
-import { MODULES, PULSE, SKILLS } from '../data/content'
+import { MODULES, PULSE, SKILLS, ALL_BADGES } from '../data/content'
 import { level, streak, today, useStore, xpToday, type State } from '../store'
 import { DailyQuests, League, rank } from '../components/game'
 import { LabScene, Robot, type SceneKind } from '../components/scenes'
@@ -16,6 +16,8 @@ export function labsFor(s: State): Lab[] {
     { id: 'lm', route: 'language-model', title: 'Be the Language Model', blurb: 'Predict the next word like a chatbot. Then build one.', icon: 'oracle', progress: Math.min(1, count(s, 'lm:') / 4), tag: 'Module 3', mins: 40 },
     { id: 'gym', route: 'prompt-gym', title: 'Prompt Gym', blurb: 'Write a prompt, get coached on the four parts, level up.', icon: 'prompting', progress: Math.min(1, count(s, 'gym:') / 4), tag: 'Module 4', mins: 40 },
     { id: 'hunt', route: 'hallucination-hunt', title: 'Hallucination Hunt', blurb: 'Find the lies hiding in a confident AI answer.', icon: 'hunter', progress: Math.min(1, count(s, 'hunt:') / 3), tag: 'Module 5', mins: 40 },
+    { id: 'bias', route: 'bias-detective', title: 'Bias Detective', blurb: 'A hiring robot is being unfair. Find out why, then fix it.', icon: 'hunter', progress: Math.min(1, ['bias:spot', 'bias:proxy', 'bias:fair'].filter((k) => s.done[k]).length / 3), tag: 'Module 7', mins: 40 },
+    { id: 'log', route: 'ai-log', title: 'The AI Use Log', blurb: 'The coursework rules, the judgement calls, and a log that writes your references.', icon: 'factcheck', progress: Math.min(1, ['log:learn', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length / 3), tag: 'Module 10', mins: 40 },
     { id: 'aor', route: 'ai-or-real', title: 'AI or Real?', blurb: "Today's five rounds: can you tell a human from a machine?", icon: 'spotter', progress: Math.min(1, aor / 5), tag: 'Daily', mins: 5 },
     { id: 'biz', route: 'business', title: 'Launch a €200 business', blurb: 'Idea, budget, brand, website prompt and a 60-second pitch.', icon: 'founder', progress: Math.min(1, count(s, 'biz:') / 5), tag: 'Project', mins: 0 },
   ]
@@ -224,7 +226,7 @@ export default function StudentHome() {
               <div>
                 <div className="label">Medal cabinet</div>
                 <h2 style={{ marginTop: 8 }}>
-                  <CountUp to={s.badges.length} /> of 10 earned
+                  <CountUp to={s.badges.length} /> of {ALL_BADGES.length} earned
                 </h2>
               </div>
             </div>

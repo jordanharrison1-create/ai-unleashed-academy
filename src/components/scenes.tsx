@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
  * Pure SVG + CSS, so they're crisp at any size, cost almost nothing, and respect reduced motion.
  */
 
-export type SceneKind = 'launch' | 'brain' | 'lm' | 'gym' | 'hunt' | 'aor' | 'biz' | 'pulse' | 'teacher'
+export type SceneKind = 'launch' | 'brain' | 'lm' | 'gym' | 'hunt' | 'aor' | 'biz' | 'pulse' | 'teacher' | 'bias' | 'log'
 
 const LIME = '#d8f65a'
 const VIOLET = '#a77bff'
@@ -187,6 +187,45 @@ function Screen({ kind }: { kind: SceneKind }) {
           <rect x="150" y="74" width="90" height="8" rx="4" fill="#ffffff50" />
           <rect x="150" y="90" width="100" height="8" rx="4" fill="#ffffff50" />
           <rect x="150" y="106" width="60" height="8" rx="4" fill={VIOLET} />
+        </g>
+      )
+    case 'bias':
+      return (
+        <g>
+          <line x1="160" y1="44" x2="160" y2="150" stroke="#cbbfe8" strokeWidth="5" strokeLinecap="round" />
+          <path d="M136 156 H184" stroke="#cbbfe8" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="160" cy="44" r="6" fill={LIME} />
+          <g className="sc-scale">
+            <line x1="84" y1="56" x2="236" y2="56" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+            <path d="M84 56 L66 96 H102 Z" fill="none" stroke="#cbbfe8" strokeWidth="2" />
+            <path d="M236 56 L218 96 H254 Z" fill="none" stroke="#cbbfe8" strokeWidth="2" />
+            <ellipse cx="84" cy="98" rx="22" ry="6" fill={VIOLET} />
+            <ellipse cx="236" cy="98" rx="22" ry="6" fill={PEACH} />
+            {[0, 1, 2].map((k) => (
+              <circle key={k} cx={74 + k * 10} cy={88} r="6" fill={VIOLET} />
+            ))}
+            <circle cx="236" cy="88" r="6" fill={PEACH} />
+          </g>
+          <g className="sc-pop" style={{ animationDelay: '1.4s' }}>
+            <rect x="196" y="120" width="68" height="24" rx="8" fill={LIME} />
+            <text x="230" y="137" textAnchor="middle" fill="#15121f" fontSize="12" fontWeight="900" fontStyle="italic" fontFamily="Montserrat, sans-serif">FAIR?</text>
+          </g>
+        </g>
+      )
+    case 'log':
+      return (
+        <g>
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i}>
+              <rect x="62" y={40 + i * 30} width="22" height="22" rx="6" fill="#ffffff18" stroke={VIOLET} strokeWidth="2" />
+              <path d={`M67 ${51 + i * 30} l5 5 9 -10`} stroke={LIME} strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" pathLength={100} strokeDasharray="100" className="sc-tick" style={{ animationDelay: `${i * 0.5}s` }} />
+              <rect x="96" y={46 + i * 30} width={[130, 110, 150, 90][i]} height="9" rx="4.5" fill="#ffffff40" />
+            </g>
+          ))}
+          <g className="sc-pop" style={{ animationDelay: '2.2s' }}>
+            <rect x="196" y="132" width="70" height="26" rx="8" fill="#fff" />
+            <text x="231" y="150" textAnchor="middle" fill={PURPLE} fontSize="12" fontWeight="900" fontFamily="Manrope, sans-serif">(AI, 2026)</text>
+          </g>
         </g>
       )
     case 'teacher':

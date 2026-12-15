@@ -16,6 +16,8 @@ import AiOrReal from './views/AiOrReal'
 import Business from './views/Business'
 import Teacher from './views/Teacher'
 import Pulse from './views/Pulse'
+import AiLog from './views/AiLog'
+import BiasDetective from './views/BiasDetective'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -32,7 +34,7 @@ function useRoute() {
   return r
 }
 
-const MODULE_ROUTES = ['modules', 'launch', 'build-a-brain', 'language-model', 'prompt-gym', 'hallucination-hunt']
+const MODULE_ROUTES = ['modules', 'launch', 'build-a-brain', 'language-model', 'prompt-gym', 'hallucination-hunt', 'ai-log', 'bias-detective']
 const STUDENT_NAV: [string, string][] = [
   ['home', 'Dashboard'],
   ['modules', 'Modules'],
@@ -124,6 +126,8 @@ function App() {
     business: <Business />,
     teacher: <Teacher />,
     pulse: <Pulse />,
+    'ai-log': <AiLog />,
+    'bias-detective': <BiasDetective />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback
