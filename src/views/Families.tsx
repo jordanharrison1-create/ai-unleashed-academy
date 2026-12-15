@@ -24,6 +24,24 @@ const TALK = [
   "When is using AI for homework fine, and when is it cheating? Where's the line?",
   'Ask a chatbot something you already know a lot about. Did it get anything wrong?',
 ]
+const P_GET = [
+  ['Evidence of impact', 'Every student rates their confidence at the start and end. You get the before-and-after for your board and parents.'],
+  ['A portfolio per student', 'Reflections, projects and an AI Use Log, ready for TY assessment and parent-teacher meetings.'],
+  ['A certificate', 'Students who finish all 11 modules earn the Certificate in AI Fundamentals.'],
+  ['A showcase moment', 'Your best €200 business ideas can feature at the Unleashed Expo in May.'],
+]
+const P_NEED = [
+  ['One teacher lead', 'No AI expertise needed. Every lab has a cover lesson and script.'],
+  ['Devices you already have', 'Runs in a web browser on Chromebooks, laptops or tablets. Nothing to install.'],
+  ['One or two classes a week', 'About 40 minutes each, across a term. The class setup tool builds the dated plan around your school breaks.'],
+  ['No student sign-ups elsewhere', 'Students never create accounts on outside AI tools. A class code is all they need.'],
+]
+const P_RISK = [
+  ['Data protection', 'First names and progress only. Webcam lab runs on the device. Gateway set up so student data is not used to train AI.'],
+  ['Academic honesty', 'Students learn the SEC rules on AI in coursework and keep an AI Use Log, so AI use is visible, not hidden.'],
+  ['Staff cover', 'Cover-teacher mode means a lesson still runs when the lead teacher is out.'],
+  ['National guidance', 'Built around the Department of Education and Youth guidance on AI in schools: AI literacy, data protection, humans in charge.'],
+]
 const STAFF = [
   ['AI predicts, it does not know', 'Chatbots generate the most likely words. They can be fluent and wrong at the same time.'],
   ['Check before you trust', 'Treat AI output as a first draft from a confident stranger. Verify facts against a real source.'],
@@ -33,7 +51,7 @@ const STAFF = [
 ]
 
 export default function Families() {
-  const [tab, setTab] = useState<'parents' | 'staff'>('parents')
+  const [tab, setTab] = useState<'parents' | 'staff' | 'principal'>('parents')
   const [msg, setMsg] = useState('')
   const print = () => {
     try {
@@ -54,9 +72,9 @@ export default function Families() {
           What students learn in the Academy, how it keeps them safe, and easy ways to keep the conversation going at home and in the staffroom.
         </p>
         <div className="row no-print" style={{ gap: 8, marginTop: 20 }} role="tablist">
-          {(['parents', 'staff'] as const).map((t) => (
+          {(['parents', 'staff', 'principal'] as const).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className="btn-sm" onClick={() => setTab(t)} style={{ background: tab === t ? '#d8f65a' : undefined, color: tab === t ? '#15121f' : undefined, boxShadow: tab === t ? 'inset 0 0 0 2px #15121f' : undefined }}>
-              {t === 'parents' ? 'Parent & guardian pack' : 'Staff starter'}
+              {t === 'parents' ? 'Parent & guardian pack' : t === 'staff' ? 'Staff starter' : "Principal's brief"}
             </button>
           ))}
           <button className="btn-ghost btn-sm" onClick={print}>
@@ -104,6 +122,39 @@ export default function Families() {
             </p>
           </Reveal>
         </section>
+      ) : tab === 'principal' ? (
+        <section className="wrap section stack" style={{ gap: 28 }}>
+          <Reveal className="card navy on-navy grain" style={{ padding: 'clamp(22px, 4vw, 40px)' }}>
+            <div className="label">Principal's brief · one page</div>
+            <h2 style={{ margin: '10px 0 8px' }}>A term of AI literacy your students will <em className="goldtext">actually remember</em></h2>
+            <p style={{ margin: 0, maxWidth: 760, fontSize: 18 }}>
+              AI Unleashed Academy follows the AI Unleashed TY workshop with 11 hands-on modules. Students train their own AI, catch chatbots making things up, spot fakes and build a €200 business. Teachers get ready-made lessons and a live view of progress.
+            </p>
+          </Reveal>
+          <div className="grid g3" style={{ alignItems: 'start' }}>
+            {([['What the school gets', P_GET, 'lime'], ['What it asks of you', P_NEED, 'sky'], ['Risks, handled', P_RISK, 'peach']] as const).map(([h, list, tone], k) => (
+              <Reveal key={h} className={`card ${tone} stack`} delay={k * 100}>
+                <div className="label">{h}</div>
+                {list.map(([a, b]) => (
+                  <div key={a} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 10 }}>
+                    <Icon id="check" size={18} stroke={2.6} />
+                    <div className="small"><b>{a}.</b> {b}</div>
+                  </div>
+                ))}
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="card">
+            <div className="label">Pilot: January to May 2027</div>
+            <h2 style={{ marginTop: 8 }}>Three steps to start</h2>
+            <div className="grid g3" style={{ marginTop: 10 }}>
+              {['A 20-minute call to pick the class and the timetable slot.', 'Your teacher lead creates the class in two minutes and prints the join poster.', 'Students join with the class code and start the Launch module in their first lesson.'].map((t, i) => (
+                <div key={i} className="note" style={{ fontSize: 21, transform: `rotate(${i % 2 ? 0.6 : -0.6}deg)` }}><b>{i + 1}.</b> {t}</div>
+              ))}
+            </div>
+            <p className="small muted" style={{ marginTop: 14 }}>Pilot terms are agreed with each school. Get in touch at aiunleashedireland.com.</p>
+          </Reveal>
+        </section>
       ) : (
         <section className="wrap section stack" style={{ gap: 28 }}>
           <div className="grid g2" style={{ alignItems: 'start' }}>
@@ -121,7 +172,7 @@ export default function Families() {
               <Reveal className="card lime">
                 <div className="label">Fits the national guidance</div>
                 <p style={{ margin: '10px 0 0' }}>
-                  The Department of Education's Guidance on AI in Schools (October 2025) asks schools to build AI literacy, protect student data and keep humans in charge. The Academy is built around all three, and maps to the UNESCO AI competency framework and the EU-OECD AI Literacy Framework.
+                  The Department of Education and Youth's guidance on AI in schools (2025) asks schools to build AI literacy, protect student data and keep humans in charge. The Academy is built around all three, and maps to the UNESCO AI competency framework and the EU-OECD AI Literacy Framework.
                 </p>
               </Reveal>
               <Reveal className="card peach" delay={100}>
