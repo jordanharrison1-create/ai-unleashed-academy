@@ -34,6 +34,8 @@ function useRoute() {
     const on = () => {
       setR(get())
       window.scrollTo({ top: 0 })
+      // Move focus to the new page so screen readers announce it
+      setTimeout(() => document.getElementById('main-content')?.focus({ preventScroll: true }), 60)
     }
     addEventListener('hashchange', on)
     return () => removeEventListener('hashchange', on)
@@ -60,6 +62,9 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
   const active = MODULE_ROUTES.includes(route) ? 'modules' : route
   return (
     <>
+      <a className="skip" href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus() }}>
+        Skip to content
+      </a>
       <header className="top">
         <div className="wrap">
           <a className="brand" href={role === 'teacher' ? '#teacher' : '#home'} aria-label="AI Unleashed Academy home">
@@ -68,7 +73,7 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
           </a>
           <nav className="nav" aria-label="Main">
             {nav.map(([k, v]) => (
-              <a key={k} href={`#${k}`} className={active === k ? 'on' : ''}>
+              <a key={k} href={`#${k}`} className={active === k ? 'on' : ''} aria-current={active === k ? 'page' : undefined}>
                 {v}
               </a>
             ))}
@@ -89,13 +94,13 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
       </header>
       <nav className="tabbar" aria-label="Main">
         {nav.map(([k, v]) => (
-          <a key={k} href={`#${k}`} className={active === k ? 'on' : ''}>
+          <a key={k} href={`#${k}`} className={active === k ? 'on' : ''} aria-current={active === k ? 'page' : undefined}>
             <Icon id={TAB_ICON[k] ?? 'spark'} size={21} stroke={2} />
             {TAB_SHORT[k] ?? v}
           </a>
         ))}
       </nav>
-      <main key={route} className="reveal" style={{ animationDuration: '.5s' }}>
+      <main key={route} id="main-content" tabIndex={-1} className="reveal" style={{ animationDuration: '.5s', outline: 'none' }}>
         {children}
       </main>
       <footer className="on-navy grain" style={{ background: 'var(--navy)', color: 'var(--cream)', marginTop: 64 }}>
@@ -120,6 +125,12 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
       <GameLayer />
     </>
   )
+}
+
+const TITLES: Record<string, string> = {
+  home: 'Dashboard', modules: 'Modules', launch: 'Launch', 'prompt-gym': 'Prompt Gym', 'build-a-brain': 'Build a Brain', 'language-model': 'Be the Language Model',
+  'hallucination-hunt': 'Hallucination Hunt', 'ai-or-real': 'AI or Real?', business: '€200 business', teacher: 'Teacher dashboard', pulse: 'AI Pulse', 'ai-log': 'AI Use Log',
+  'bias-detective': 'Bias Detective', glossary: 'Glossary', portfolio: 'Portfolio', 'what-is-ai': 'AI Uncovered', 'future-me': 'Future Me', families: 'Parents and staff', 'build-with-ai': 'App Studio',
 }
 
 function App() {
@@ -156,6 +167,7 @@ function App() {
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback
+  document.title = `${TITLES[key] ?? 'Dashboard'} · AI Unleashed Academy`
   return <Shell route={key}>{views[key]}</Shell>
 }
 

@@ -427,3 +427,8 @@ html[data-motion='off'] canvas.field { display: none; }
 .event::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.22) 50%, transparent 70%); transform: translateX(-100%); animation: shine 3.6s ease-in-out infinite; }
 @keyframes shine { 60%, 100% { transform: translateX(100%); } }
 .event-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--lime); color: var(--ink); }
+
+/* Keyboard users: a skip link that appears on focus */
+.skip { position: fixed; left: 12px; top: -60px; z-index: 200; background: #15121f; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 800; text-decoration: none; transition: top .2s; }
+.skip:focus { top: 12px; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
