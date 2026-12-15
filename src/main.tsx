@@ -23,6 +23,7 @@ import Glossary from './views/Glossary'
 import Portfolio from './views/Portfolio'
 import WhatIsAi from './views/WhatIsAi'
 import FutureMe from './views/FutureMe'
+import Families from './views/Families'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -106,6 +107,10 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
               <a href="#welcome" style={{ color: 'var(--gold-hi)' }}>
                 Switch between student and teacher view
               </a>
+              {' · '}
+              <a href="#families" style={{ color: 'var(--gold-hi)' }}>
+                For parents and staff
+              </a>
             </p>
           </div>
         </div>
@@ -145,6 +150,7 @@ function App() {
     portfolio: <Portfolio />,
     'what-is-ai': <WhatIsAi />,
     'future-me': <FutureMe />,
+    families: <Families />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback

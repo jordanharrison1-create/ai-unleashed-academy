@@ -59,6 +59,7 @@ export default function Teacher() {
                 <Icon id="play" size={18} /> Run a lesson now
               </button>
               <a className="btn btn-ghost" href="#welcome" style={{ minHeight: 52 }}>Student view</a>
+              <a className="btn btn-ghost" href="#families" style={{ minHeight: 52 }}>Parent &amp; staff packs</a>
             </div>
           </div>
           <div className="grid g4" style={{ marginTop: 34 }}>
