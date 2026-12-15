@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import { CountUp, Icon, Mark, NeuralField, Reveal, Tilt, VideoSlot, Wordmark } from '../components/ui'
 import { VIDEOS } from '../data/content'
-import { Robot, Speech } from '../components/scenes'
+import { LabScene, Robot, Speech, type SceneKind } from '../components/scenes'
 import { setState, useStore } from '../store'
 
-const SHOWCASE = [
-  { icon: 'brain', title: 'Build a Brain', text: 'Train a real image recogniser in under a minute, on the device, then break it with bad data.' },
-  { icon: 'oracle', title: 'Be the Language Model', text: 'Play against a chatbot at its own game: predicting the next word. Then train your own.' },
-  { icon: 'prompting', title: 'Prompt Gym', text: 'Live coaching on Goal, Return Format, Warnings and Context Dump, the method from the workshop.' },
-  { icon: 'hunter', title: 'Hallucination Hunt', text: 'A confident AI answer with planted errors. Find them, fix them, cite the source.' },
+const SHOWCASE: { kind: SceneKind; title: string; text: string }[] = [
+  { kind: 'brain', title: 'Build a Brain', text: 'Train a real image recogniser in under a minute, on the device, then break it with bad data.' },
+  { kind: 'lm', title: 'Be the Language Model', text: 'Beat a chatbot at its own game, then train your own and watch the data shape it.' },
+  { kind: 'gym', title: 'Prompt Gym', text: 'Live coaching on Goal, Return Format, Warnings and Context Dump, the method from the workshop.' },
+  { kind: 'hunt', title: 'Hallucination Hunt', text: 'Confident AI answers with planted errors. Find them, fix them, cite the source.' },
+  { kind: 'bias', title: 'Bias Detective', text: 'A hiring robot is being unfair. Find out why, discover the proxy, then fix it.' },
+  { kind: 'aor', title: 'AI or Real?', text: 'Five new rounds every day. Can you tell Joyce from a chatbot?' },
+  { kind: 'build', title: 'App Studio', text: 'Describe an app, watch it get built, then fix the bugs with better prompts.' },
+  { kind: 'log', title: 'AI Use Log', text: 'The exam rules on AI in plain English, and a log that writes your references.' },
 ]
 
 const FIT = [
@@ -97,7 +101,7 @@ export default function Welcome() {
             {[
               [11, 'Fundamentals modules'],
               [5, 'workshop skills'],
-              [7, 'hands-on AI labs'],
+              [13, 'hands-on AI labs'],
               [0, 'student AI accounts needed'],
             ].map(([n, l]) => (
               <div key={l}>
@@ -162,7 +166,7 @@ export default function Welcome() {
               No AI expertise needed. <em className="goldtext">No prep.</em>
             </p>
             <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0, display: 'grid', gap: 10 }}>
-              {['Live class dashboard with skill insights and nudges', 'Cover mode: a full lesson from one screen, script included', 'A 12-week TY scheme of work, mapped to the curriculum', 'Switch any AI feature on or off for your class'].map((t) => (
+              {['Set up a class in two minutes: code, dated term plan, join poster', 'Live class dashboard with skill insights and nudges', 'Cover mode: every lab is a ready lesson, script included', 'TY assessment rubric, portfolios and certificates', 'Switch any AI feature on or off for your class'].map((t) => (
                 <li key={t} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', color: 'var(--cream)' }}>
                   <Icon id="check" size={18} style={{ color: 'var(--gold-hi)', marginTop: 3 }} /> {t}
                 </li>
@@ -182,15 +186,17 @@ export default function Welcome() {
             Free resources give teachers slides. <em>AI Unleashed gives students an experience.</em>
           </h2>
         </Reveal>
-        <div className="grid g4" style={{ marginTop: 22 }}>
+        <div className="grid" style={{ marginTop: 22, gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 250px), 1fr))" }}>
           {SHOWCASE.map((s, i) => (
             <Reveal key={s.title} delay={i * 90}>
-              <Tilt className="card" style={{ height: '100%' }}>
-                <div style={{ width: 52, height: 52, borderRadius: 16, background: 'var(--navy)', color: 'var(--gold-hi)', display: 'grid', placeItems: 'center' }}>
-                  <Icon id={s.icon} size={26} />
+              <Tilt className="card" style={{ height: '100%', padding: 0, overflow: 'hidden' }}>
+                <div style={{ background: 'linear-gradient(160deg, #2c1460, #140829)', padding: '12px 12px 4px' }}>
+                  <LabScene kind={s.kind} width="100%" />
                 </div>
-                <h3 style={{ marginTop: 18 }}>{s.title}</h3>
+                <div style={{ padding: '0 18px 18px' }}>
+                <h3 style={{ marginTop: 14 }}>{s.title}</h3>
                 <p className="muted small" style={{ margin: 0 }}>{s.text}</p>
+                </div>
               </Tilt>
             </Reveal>
           ))}
