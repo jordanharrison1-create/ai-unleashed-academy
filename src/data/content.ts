@@ -170,9 +170,11 @@ export const ROUNDS: Round[] = [
 ]
 
 // ---------- AI Pulse (sample drop) ----------
+export type PulseDrop = typeof PULSE
 export const PULSE = {
+  id: 'sample',
   title: 'Voice clones and Christmas scams',
-  month: 'Sample drop',
+  month: 'December',
   fundamental: "Module 6: Seeing (and hearing) isn't believing",
   explainer: [
     'AI tools can now copy a person\'s voice from a short recording, like a voice note or a video posted online.',
@@ -189,6 +191,68 @@ export const PULSE = {
     { q: 'Which fundamental is this drop about?', a: ['Seeing isn\'t believing', 'Prompting', 'Building apps'], c: 0 },
   ],
 }
+
+// Further sample drops, so teachers can see how the archive builds up over the pilot.
+export const PULSE_ARCHIVE: PulseDrop[] = [
+  PULSE,
+  {
+    id: 'companions',
+    title: 'AI "friends": company or product?',
+    month: 'January',
+    fundamental: 'Module 3: Inside a chatbot',
+    explainer: [
+      'Some apps now offer an AI "friend" or "companion" that will chat with you any time, remember what you said and always agree with you.',
+      'Underneath, it is the same kind of model you met in Be the Language Model: it predicts the next word. It does not care about you, even when it says it does.',
+      'These apps are businesses. Many are designed to keep you chatting as long as possible, and what you tell them may be stored.',
+    ],
+    soWhat: 'Chatting to an AI can be fun, or useful practice for a hard conversation. It is not a replacement for people who actually know you.',
+    starter: 'Would you tell a secret to a chatbot? What might happen to it?',
+    tip: 'Never share private details with a chatbot. If an app starts to feel like something you need, take a break and talk to someone real. Childline is free on 1800 66 66 66.',
+    quiz: [
+      { q: 'What is an AI companion actually doing when it replies?', a: ['Feeling what you feel', 'Predicting likely next words', 'Reading your mind'], c: 1 },
+      { q: 'Why might a companion app want you to keep chatting?', a: ['It is lonely', 'More time chatting can mean more money for the company', 'It has to by law'], c: 1 },
+      { q: 'Safest thing to share with any chatbot?', a: ['Your address', 'Your password', 'Nothing private at all'], c: 2 },
+    ],
+  },
+  {
+    id: 'power',
+    title: 'Ireland, data centres and the power bill',
+    month: 'February',
+    fundamental: 'Module 8: AI, the planet and your future',
+    explainer: [
+      'Every AI answer is worked out on computers in a data centre, and Ireland hosts a lot of them.',
+      'In 2025, data centres used about 23% of all the electricity in Ireland, nearly as much as every home in the country combined (CSO).',
+      'A text question uses very little energy. AI images use more, and AI video uses far more. Billions of uses add up.',
+    ],
+    soWhat: 'Using AI is not wrong, but choosing the right tool matters. You would not boil a kettle to warm one spoon of water.',
+    starter: 'Should Ireland build more data centres? Who wins and who pays?',
+    tip: 'Use a search engine for simple facts, a chatbot when you need explaining, and save AI video for when it really counts.',
+    quiz: [
+      { q: 'Roughly what share of Ireland\'s electricity did data centres use in 2025?', a: ['About 2%', 'About 23%', 'About 60%'], c: 1 },
+      { q: 'Which uses the most energy?', a: ['A text question', 'An AI image', 'A short AI video'], c: 2 },
+      { q: 'Which fundamental is this drop about?', a: ['AI, the planet and your future', 'Prompting', 'Bias'], c: 0 },
+    ],
+  },
+  {
+    id: 'exams',
+    title: 'Exam season: study buddy, not ghost writer',
+    month: 'March',
+    fundamental: 'Module 10: Using AI honestly in school',
+    explainer: [
+      'Coursework deadlines are coming, and AI tools are everywhere. The State Examinations Commission treats undeclared AI text like any other copied source.',
+      'Used well, AI can quiz you, explain a tricky topic again, or give feedback you then act on yourself.',
+      'Used badly, it writes the part you are being marked on, and that can cost you every mark for the component.',
+    ],
+    soWhat: 'The question is not "can I use AI?" but "is AI helping me learn, or doing the part I am marked on?"',
+    starter: 'Name one way AI could help you revise tonight without writing anything for you.',
+    tip: 'Ask a chatbot to quiz you on a topic, one question at a time, and not to give the answer until you try. Log anything you use for coursework in your AI Use Log.',
+    quiz: [
+      { q: 'What happens to AI-written text in coursework that is not referenced?', a: ['Nothing', 'It is treated as plagiarism', 'It gets bonus marks'], c: 1 },
+      { q: 'Which is a good study use of AI?', a: ['Writing your conclusion', 'Quizzing you on a topic', 'Making up survey results'], c: 1 },
+      { q: 'Before using AI for coursework you should…', a: ['Agree it with your teacher', 'Tell no one', 'Use two tools'], c: 0 },
+    ],
+  },
+]
 
 // ---------- Teacher: demo class ----------
 export const ACTIVITIES = [

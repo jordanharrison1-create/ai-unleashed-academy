@@ -1,6 +1,6 @@
 import { VIDEOS } from '../data/content'
 import { useMemo, useState } from 'react'
-import { PageHead, Typewriter } from '../components/ui'
+import { Icon, PageHead, Typewriter } from '../components/ui'
 import { CHALLENGES, PILLARS, coachOffline, coachPrompt, type CoachResult } from '../ai/gateway'
 import { award, complete, logActivity, useStore } from '../store'
 
@@ -110,6 +110,13 @@ export default function PromptGym() {
           </div>
         </div>
         <p className="tiny muted" style={{ marginTop: 8 }}>Example answers written in advance for this prototype. In the pilot, students see live answers through the gateway.</p>
+        <a href="#ai-log" className="card lime" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 14, alignItems: 'center', marginTop: 20, textDecoration: 'none', color: 'inherit' }}>
+          <Icon id="factcheck" size={26} />
+          <span>
+            <b>Great prompts, honest use.</b> Before you use a prompt like this for schoolwork, check the rules and log it. <span className="muted">Module 10 · AI Use Log</span>
+          </span>
+          <Icon id="arrow" size={20} />
+        </a>
       </section>
     </>
   )
