@@ -17,7 +17,7 @@ function liveStudent(s: State): Student {
   return {
     name: `${s.name || 'Demo student'} (live)`,
     xp: s.xp,
-    status: [st(has('launch:'), 8), st(has('brain:'), 4), st(has('lm:'), 4), st(has('gym:'), 2), st(has('hunt:'), 3), st(aorN, 5), st(['what:day', 'what:rules', 'what:myths'].filter((k) => s.done[k]).length, 3), st(['bias:spot', 'bias:proxy', 'bias:fair'].filter((k) => s.done[k]).length, 3), st(['log:learn', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length, 3), st(has('biz:'), 6)],
+    status: [st(has('launch:'), 8), st(has('brain:'), 4), st(has('lm:'), 4), st(has('gym:'), 2), st(has('hunt:'), 3), st(aorN, 5), st(['what:day', 'what:rules', 'what:myths'].filter((k) => s.done[k]).length, 3), st(['bias:spot', 'bias:proxy', 'bias:fair'].filter((k) => s.done[k]).length, 3), st(['log:learn', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length, 3), st(['future:energy', 'future:jobs', 'reflect:career'].filter((k) => s.done[k]).length, 3), st(['build:spec', 'build:app', 'build:fix'].filter((k) => s.done[k]).length, 3), st(has('biz:'), 6)],
     aor: s.aiOrReal.day === today() ? Object.values(s.aiOrReal.answers).filter(Boolean).length * 20 : 0,
     lastSeen: 'Now',
   }
@@ -28,6 +28,7 @@ export default function Teacher() {
   const [lesson, setLesson] = useState<Lesson | null>(null)
   const [nudged, setNudged] = useState<string[]>([])
   const [filter, setFilter] = useState<number | null>(null)
+  const [open, setOpen] = useState<Student | null>(null)
   const students = useMemo(() => [liveStudent(s), ...DEMO_CLASS], [s])
   const stuck = students.filter((x) => x.status.includes(3) || x.lastSeen === 'Last week')
   const doneCells = students.reduce((a, x) => a + x.status.filter((v) => v === 2).length, 0)
@@ -134,10 +135,10 @@ export default function Teacher() {
             </div>
           </div>
           <div className="scroll" style={{ marginTop: 16 }}>
-            <table style={{ minWidth: 1080 }}>
+            <table className="progress-table" style={{ minWidth: 1180 }}>
               <thead>
                 <tr>
-                  <th>Student</th>
+                  <th className="sticky-col">Student</th>
                   {ACTIVITIES.map((a) => (
                     <th key={a.id}>{a.label}</th>
                   ))}
@@ -148,14 +149,16 @@ export default function Teacher() {
               <tbody>
                 {shown.map((st, i) => (
                   <tr key={st.name} style={{ background: st.lastSeen === 'Now' ? 'color-mix(in srgb, var(--gold) 12%, transparent)' : undefined, animation: `rise .5s ${Math.min(i, 12) * 30}ms both` }}>
-                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{st.name}</td>
+                    <td className="sticky-col" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      <button className="linkish" onClick={() => setOpen(st)} aria-label={`Open ${st.name}'s progress`}>{st.name}</button>
+                    </td>
                     {st.status.map((v, j) => (
                       <td key={j}>
                         <span className={`heat h${v}`} title={STATUS[v]}>{v === 2 ? 'Done' : v === 3 ? 'Stuck' : v === 1 ? 'Going' : ''}</span>
                       </td>
                     ))}
                     <td className="serif" style={{ fontSize: 17 }}>{st.xp}</td>
-                    <td className="small muted">{st.lastSeen}</td>
+                    <td className="small muted" style={{ whiteSpace: 'nowrap' }}>{st.lastSeen}</td>
                   </tr>
                 ))}
               </tbody>
@@ -301,6 +304,7 @@ export default function Teacher() {
           <Impact s={s} />
         </div>
       </section>
+      {open && createPortal(<StudentPanel st={open} all={students} nudged={nudged.includes(open.name)} onNudge={() => setNudged((n) => [...n, open.name])} close={() => setOpen(null)} />, document.body)}
       {lesson && createPortal(<CoverMode lesson={lesson} close={() => setLesson(null)} />, document.body)}
     </>
   )
@@ -634,6 +638,66 @@ function Coverage() {
         </table>
       </div>
       <p className="tiny muted" style={{ marginTop: 8 }}>Mapped against the UNESCO AI competency framework for students, the EU-OECD AI Literacy Framework (2026) and the draft PISA 2029 Media and AI Literacy domain. It also supports the Department of Education's Guidance on AI in Schools (2025).</p>
+    </div>
+  )
+}
+
+function StudentPanel({ st, all, nudged, onNudge, close }: { st: Student; all: Student[]; nudged: boolean; onNudge: () => void; close: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [close])
+  const done = st.status.filter((v) => v === 2).length
+  const stuckAt = st.status.indexOf(3)
+  const nextAt = st.status.findIndex((v) => v !== 2)
+  const buddy = stuckAt >= 0 ? all.find((x) => x !== st && x.status[stuckAt] === 2 && !x.name.includes('(live)')) : undefined
+  const first = st.name.split(' ')[0]
+  const end = (t: string) => (/[?.!]$/.test(t) ? t : `${t}.`)
+  const advice =
+    stuckAt >= 0
+      ? `${first} is stuck on ${end(ACTIVITIES[stuckAt].label)}${buddy ? ` Pair them with ${buddy.name}, who has finished it.` : ''} Or run its cover lesson with a small group.`
+      : st.lastSeen === 'Last week'
+        ? `${first} hasn't logged in this week. A quick nudge, or five minutes at the start of class, usually gets them going again.`
+        : nextAt === -1
+          ? `${first} has finished every lab. Ask them to help a classmate, or stretch them with the €200 project pitch.`
+          : `${first} is on track. Next up: ${end(ACTIVITIES[nextAt].label)}`
+  const colour = ['var(--line)', '#cdb9f7', '#d8f65a', '#ff6b6b']
+  return (
+    <div className="panel-back" onClick={close} role="presentation">
+      <aside className="card student-panel" role="dialog" aria-modal="true" aria-label={`${st.name}'s progress`} onClick={(e) => e.stopPropagation()}>
+        <div className="row spread" style={{ alignItems: 'flex-start' }}>
+          <div>
+            <div className="label">Student</div>
+            <h2 style={{ margin: '8px 0 2px' }}>{st.name}</h2>
+            <p className="small muted" style={{ margin: 0 }}>Last seen {st.lastSeen.toLowerCase()} · {st.xp} XP · AI or Real? {st.aor}%</p>
+          </div>
+          <button className="btn-sm btn-ghost" onClick={close} autoFocus aria-label="Close">✕</button>
+        </div>
+        <div className="row" style={{ gap: 18, margin: '18px 0', flexWrap: 'nowrap' }}>
+          <Ring value={done / ACTIVITIES.length} size={92} stroke={9}>
+            <b className="serif" style={{ fontSize: 22 }}>{done}/{ACTIVITIES.length}</b>
+          </Ring>
+          <div className={`feedback ${stuckAt >= 0 || st.lastSeen === 'Last week' ? 'bad' : 'good'}`} style={{ margin: 0 }}>
+            <b>Suggested next step. </b>{advice}
+          </div>
+        </div>
+        <div style={{ display: 'grid', gap: 6 }}>
+          {ACTIVITIES.map((a, j) => (
+            <div key={a.id} className="row spread" style={{ flexWrap: 'nowrap', padding: '6px 0', borderBottom: '1px solid var(--line)' }}>
+              <span className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+                <i style={{ width: 12, height: 12, borderRadius: 4, background: colour[st.status[j]], boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.15)' }} />
+                {a.label}
+              </span>
+              <span className="small muted">{STATUS[st.status[j]]}</span>
+            </div>
+          ))}
+        </div>
+        <div className="row" style={{ marginTop: 18 }}>
+          <button className="btn-gold btn-sm" onClick={onNudge} disabled={nudged}>{nudged ? 'Nudge sent ✓' : `Nudge ${first}`}</button>
+          <span className="tiny muted">Nudges appear on the student's dashboard. Nothing is emailed.</span>
+        </div>
+      </aside>
     </div>
   )
 }

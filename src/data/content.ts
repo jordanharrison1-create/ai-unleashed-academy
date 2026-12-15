@@ -342,6 +342,8 @@ export const ACTIVITIES = [
   { id: 'what', label: 'AI Uncovered' },
   { id: 'bias', label: 'Bias Detective' },
   { id: 'log', label: 'AI Use Log' },
+  { id: 'future', label: 'Future Me' },
+  { id: 'build', label: 'App Studio' },
   { id: 'biz', label: '€200 project' },
 ]
 

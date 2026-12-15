@@ -449,3 +449,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outlin
   .lab-rail > * { scroll-snap-align: start; }
   .lab-rail::-webkit-scrollbar { display: none; }
 }
+
+/* teacher: student panel + sticky table column */
+.progress-table .sticky-col { position: sticky; left: 0; background: var(--card, #fff); z-index: 1; }
+.linkish { all: unset; cursor: pointer; font-weight: 700; border-bottom: 2px dotted #7b3fe4; }
+.linkish:focus-visible { outline: 3px solid #7b3fe4; outline-offset: 2px; border-radius: 4px; }
+.panel-back { position: fixed; inset: 0; background: rgba(21, 18, 31, .45); backdrop-filter: blur(3px); z-index: 80; display: flex; justify-content: flex-end; animation: fadein .2s ease both; }
+.student-panel { width: min(460px, 100%); height: 100%; overflow-y: auto; border-radius: 24px 0 0 24px; animation: slidein .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes slidein { from { transform: translateX(40px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (max-width: 720px) { .student-panel { border-radius: 0; } }
