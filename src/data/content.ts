@@ -44,7 +44,7 @@ export const MODULES: ModuleInfo[] = [
   { n: 6, title: "Seeing isn't believing", idea: 'Anything can be generated, so check the source', activity: 'AI or Real?', route: 'ai-or-real', minutes: 40 },
   { n: 7, title: 'Bias, fairness and privacy', idea: 'AI mirrors its data', activity: 'Bias Detective', route: 'bias-detective', minutes: 80 },
   { n: 8, title: 'AI, the planet and your future', idea: 'Energy, jobs and new careers', activity: 'Future Me', route: 'future-me', minutes: 40 },
-  { n: 9, title: 'Build with AI', idea: 'Describe an idea clearly and AI can build it', activity: 'Mini-app build', minutes: 80 },
+  { n: 9, title: 'Build with AI', idea: 'Describe an idea clearly and AI can build it', activity: 'App Studio', route: 'build-with-ai', minutes: 80 },
   { n: 10, title: 'Using AI honestly in school', idea: 'A helper, not a shortcut', activity: 'AI Use Log', route: 'ai-log', minutes: 40 },
 ]
 

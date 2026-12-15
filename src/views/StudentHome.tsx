@@ -19,6 +19,7 @@ export function labsFor(s: State): Lab[] {
     { id: 'hunt', route: 'hallucination-hunt', title: 'Hallucination Hunt', blurb: 'Find the lies hiding in a confident AI answer.', icon: 'hunter', progress: Math.min(1, count(s, 'hunt:') / 3), tag: 'Module 5', mins: 40 },
     { id: 'bias', route: 'bias-detective', title: 'Bias Detective', blurb: 'A hiring robot is being unfair. Find out why, then fix it.', icon: 'hunter', progress: Math.min(1, ['bias:spot', 'bias:proxy', 'bias:fair'].filter((k) => s.done[k]).length / 3), tag: 'Module 7', mins: 40 },
     { id: 'future', route: 'future-me', title: 'Future Me', blurb: 'The energy cost of your AI habit, which tasks stay human, and a job for 2035.', icon: 'bolt', progress: Math.min(1, ['future:energy', 'future:jobs', 'reflect:career'].filter((k) => s.done[k]).length / 3), tag: 'Module 8', mins: 40 },
+    { id: 'build', route: 'build-with-ai', title: 'App Studio', blurb: 'Plan a mini-app, write the prompt that builds it, then fix the bugs.', icon: 'build', progress: Math.min(1, ['build:spec', 'build:app', 'build:fix'].filter((k) => s.done[k]).length / 3), tag: 'Module 9', mins: 80 },
     { id: 'log', route: 'ai-log', title: 'The AI Use Log', blurb: 'The coursework rules, the judgement calls, and a log that writes your references.', icon: 'factcheck', progress: Math.min(1, ['log:learn', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length / 3), tag: 'Module 10', mins: 40 },
     { id: 'aor', route: 'ai-or-real', title: 'AI or Real?', blurb: "Today's five rounds: can you tell a human from a machine?", icon: 'spotter', progress: Math.min(1, aor / 5), tag: 'Daily', mins: 5 },
     { id: 'biz', route: 'business', title: 'Launch a €200 business', blurb: 'Idea, budget, brand, website prompt and a 60-second pitch.', icon: 'founder', progress: Math.min(1, count(s, 'biz:') / 5), tag: 'Project', mins: 0 },
@@ -30,7 +31,7 @@ export function skillScores(s: State) {
   return {
     prompting: Math.min(1, (d('launch:prompt') * 2 + count(s, 'gym:') * 2 + d('biz:site')) / 8),
     research: Math.min(1, (d('launch:research') * 2 + count(s, 'hunt:') * 2 + d('lm:mars')) / 7),
-    build: Math.min(1, (d('launch:build') * 2 + d('biz:site') * 2 + count(s, 'brain:') + count(s, 'lm:')) / 10),
+    build: Math.min(1, (d('launch:build') * 2 + d('biz:site') * 2 + count(s, 'brain:') + count(s, 'lm:') + count(s, 'build:') * 2) / 10),
     image: Math.min(1, (d('launch:image') * 2 + d('biz:brand') * 2 + count(s, 'aor:') * 0.5) / 6),
     factcheck: Math.min(1, (d('launch:factcheck') * 2 + count(s, 'hunt:') * 2 + count(s, 'aor:') * 0.5) / 8),
   } as Record<string, number>

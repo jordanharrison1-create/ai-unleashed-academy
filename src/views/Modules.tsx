@@ -3,10 +3,6 @@ import { MODULES } from '../data/content'
 import { useStore } from '../store'
 import { labsFor } from './StudentHome'
 
-const PREVIEW: Record<number, string> = {
-  9: 'Describe a mini-app in plain English, build it with an AI app builder through the school-safe gateway, then test it on a classmate and improve it.',
-}
-
 export default function Modules() {
   const s = useStore((x) => x)
   const labs = labsFor(s)
@@ -33,7 +29,6 @@ export default function Modules() {
                   <p className="muted" style={{ margin: '6px 0 0' }}>
                     <em>{m.idea}.</em> Lab: {m.activity} · {m.minutes} min
                   </p>
-                  {!open && PREVIEW[m.n] && <p className="small" style={{ margin: '8px 0 0', borderLeft: '3px solid var(--lime-deep)', paddingLeft: 10 }}>{PREVIEW[m.n]}</p>}
                 </div>
                 {open ? (
                   <Ring value={p} size={54} stroke={5}>
@@ -58,7 +53,7 @@ export default function Modules() {
           })}
         </div>
         <div className="row spread" style={{ marginTop: 16 }}>
-          <p className="small muted" style={{ margin: 0 }}>{labs.length} labs are playable in this prototype. The remaining modules are written for the pilot.</p>
+          <p className="small muted" style={{ margin: 0 }}>All 11 modules have a playable lab, plus {labs.length - 11} daily and project activities.</p>
           <a href="#glossary" className="btn btn-ghost btn-sm">
             Glossary · Gluais <Icon id="arrow" size={14} />
           </a>

@@ -24,6 +24,7 @@ import Portfolio from './views/Portfolio'
 import WhatIsAi from './views/WhatIsAi'
 import FutureMe from './views/FutureMe'
 import Families from './views/Families'
+import BuildWithAi from './views/BuildWithAi'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -40,7 +41,7 @@ function useRoute() {
   return r
 }
 
-const MODULE_ROUTES = ['modules', 'launch', 'build-a-brain', 'language-model', 'prompt-gym', 'hallucination-hunt', 'ai-log', 'bias-detective', 'what-is-ai', 'future-me']
+const MODULE_ROUTES = ['modules', 'launch', 'build-a-brain', 'language-model', 'prompt-gym', 'hallucination-hunt', 'ai-log', 'bias-detective', 'what-is-ai', 'future-me', 'build-with-ai']
 const STUDENT_NAV: [string, string][] = [
   ['home', 'Dashboard'],
   ['modules', 'Modules'],
@@ -151,6 +152,7 @@ function App() {
     'what-is-ai': <WhatIsAi />,
     'future-me': <FutureMe />,
     families: <Families />,
+    'build-with-ai': <BuildWithAi />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback

@@ -73,7 +73,7 @@ The single-file build (vite-plugin-singlefile) exists so the prototype can be pr
 
 ## v5 to v8 (15 Dec 2026, overnight research and build)
 Research and the prioritised roadmap: Claude Doc "AI Unleashed Academy: improvement research and roadmap" (https://claude.ai/artifact/WHXTYj74WMX6WB4EXvKfMZ).
-- New labs: Module 1 AI Uncovered (`views/WhatIsAi.tsx`), Module 7 Bias Detective (`views/BiasDetective.tsx`), Module 8 Future Me (`views/FutureMe.tsx`, energy estimates are 2025 studies, labelled rough), Module 10 AI Use Log (`views/AiLog.tsx`, SEC rules, Harvard-style references and a declaration). Only Module 9 has no lab yet.
+- New labs: Module 1 AI Uncovered (`views/WhatIsAi.tsx`), Module 7 Bias Detective (`views/BiasDetective.tsx`), Module 8 Future Me (`views/FutureMe.tsx`, energy estimates are 2025 studies, labelled rough), Module 10 AI Use Log (`views/AiLog.tsx`, SEC rules, Harvard-style references and a declaration). Module 9 App Studio (`views/BuildWithAi.tsx`) means all 11 modules now have a lab.
 - Accessibility (`components/settings.tsx`): read-aloud (en-IE voice when present), text size, Lexend font, high contrast, animations off. Stored in state.settings.
 - Game: school-day streaks with one free freeze a week (`streak()` in store.ts), XP today, co-op Class Quest, seasonal EventBanner, Spark first-run Tour (all in `components/game.tsx`).
 - Pages: Portfolio (printable), Glossary with Irish terms flagged as drafts to check on téarma.ie, Families (parent pack and staff starter, printable, linked from the footer and teacher dashboard).

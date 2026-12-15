@@ -143,4 +143,19 @@ export const LESSONS: Lesson[] = [
       { title: 'Exit ticket', body: 'Explain AI to a First Year\nwithout the word "smart".', script: 'Students save their answer as a reflection. Read two or three good ones aloud next lesson.', mins: 5 },
     ],
   },
+  {
+    id: 'build',
+    title: 'App Studio',
+    module: 'Module 9 · Build with AI',
+    mins: 80,
+    summary: 'Students plan a mini-app for a real school problem, turn the plan into a builder prompt, test the result and fix bugs with clear prompts.',
+    slides: [
+      { title: 'Describing is the new coding', body: 'AI app builders turn a clear description\ninto a working app.\nThe skill is the description.', script: 'Show a quick example from the workshop (Lovable). Stress that students will not sign up to any tool: the Academy builds through the school-safe gateway.', mins: 5 },
+      { title: 'Pick a problem', body: 'Who is it for?\nWhat annoys them?\nOne app, one problem.', script: 'Pairs choose one of the four starter problems or invent their own. Push them to name a real person who has the problem.', mins: 10, open: 'build-with-ai' },
+      { title: 'Write the builder prompt', body: 'Goal · Return format · Warnings · Context dump', script: 'The lab writes the prompt from their choices. Ask them to read it aloud and improve one line. Fewer features is better for version one.', mins: 15 },
+      { title: 'Test it', body: 'Works on a phone?\nCan a classmate use it without help?\nAny personal data it does not need?', script: 'Swap devices with another pair. Testers must not get help from the builders. Note every place they hesitate.', mins: 20 },
+      { title: 'Fix it with better prompts', body: 'Say what you see.\nSay what you expected.\nSay what not to change.', script: 'Students pick the best fix prompt for three bugs. Discuss why "fix it" never works and why the privacy bug matters most.', mins: 20 },
+      { title: 'Version two', body: 'What would you add next?\nWho would you test it on?', script: 'Reflections go into the portfolio. Strong apps can go forward to the Unleashed Expo in May.', mins: 10 },
+    ],
+  },
 ]

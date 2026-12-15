@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
  * Pure SVG + CSS, so they're crisp at any size, cost almost nothing, and respect reduced motion.
  */
 
-export type SceneKind = 'launch' | 'brain' | 'lm' | 'gym' | 'hunt' | 'aor' | 'biz' | 'pulse' | 'teacher' | 'bias' | 'log' | 'whatis' | 'future'
+export type SceneKind = 'launch' | 'brain' | 'lm' | 'gym' | 'hunt' | 'aor' | 'biz' | 'pulse' | 'teacher' | 'bias' | 'log' | 'whatis' | 'future' | 'build'
 
 const LIME = '#d8f65a'
 const VIOLET = '#a77bff'
@@ -238,6 +238,21 @@ function Screen({ kind }: { kind: SceneKind }) {
             <circle cx="250" cy="46" r="12" fill={LIME} />
             <path d="M244 46 l4 4 8 -8" stroke="#15121f" strokeWidth="3" fill="none" strokeLinecap="round" />
           </g>
+        </g>
+      )
+    case 'build':
+      return (
+        <g>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <rect key={i} x="58" y={48 + i * 18} width={[90, 60, 76, 50, 84][i]} height="7" rx="3.5" fill={i === 2 ? LIME : VIOLET} opacity={i === 2 ? 1 : 0.6} className="sc-grow" style={{ animationDelay: `${i * 0.25}s` } as CSSProperties} />
+          ))}
+          <path d="M160 96 h18 m-6 -6 l6 6 -6 6" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" className="sc-blink" />
+          <rect x="196" y="40" width="62" height="118" rx="12" fill="#fff" />
+          <rect x="204" y="52" width="40" height="7" rx="3.5" fill={PURPLE} />
+          {[0, 1, 2].map((i) => (
+            <rect key={i} x="204" y={68 + i * 22} width="46" height="16" rx="6" fill={[LIME, '#efe6ff', '#efe6ff'][i]} className="sc-pop" style={{ animationDelay: `${0.8 + i * 0.3}s` } as CSSProperties} />
+          ))}
+          <rect x="204" y="136" width="46" height="12" rx="6" fill={PURPLE} className="sc-pulse" />
         </g>
       )
     case 'log':

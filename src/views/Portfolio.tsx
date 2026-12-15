@@ -9,7 +9,7 @@ import { Radar, labsFor, skillScores } from './StudentHome'
 import { declaration, reference } from './AiLog'
 
 const REFLECT_TITLES: Record<string, string> = {
-  brain: 'Build a Brain', lm: 'Be the Language Model', gym: 'Prompt Gym', hunt: 'Hallucination Hunt', bias: 'Bias Detective', log: 'Using AI honestly', launch: 'Launch', biz: '€200 business', aor: 'AI or Real?', what: 'What AI really is', future: 'My future with AI', career: 'My 2035 career card',
+  brain: 'Build a Brain', lm: 'Be the Language Model', gym: 'Prompt Gym', hunt: 'Hallucination Hunt', bias: 'Bias Detective', log: 'Using AI honestly', launch: 'Launch', biz: '€200 business', aor: 'AI or Real?', what: 'What AI really is', future: 'My future with AI', career: 'My 2035 career card', build: 'App Studio',
 }
 
 export default function Portfolio() {
