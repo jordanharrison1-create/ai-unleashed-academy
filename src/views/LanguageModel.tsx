@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Icon, LessonFlow, PageHead, Reflect, Reveal, Typewriter } from '../components/ui'
-import { MINI_CORPUS, NEXT_WORD, VIDEOS } from '../data/content'
+import { MINI_CORPUS, NEXT_WORD, VIDEOS, CORPORA } from '../data/content'
 import { candidates, generate, train } from '../ai/bigram'
 import { award, complete, saveReflection, useStore } from '../store'
 
@@ -179,7 +179,24 @@ function Build({ next }: { next: () => void }) {
         <div className="label">Step 1 · Training data</div>
         <h3 style={{ margin: 0 }}>Train a mini language model</h3>
         <p className="small muted" style={{ margin: 0 }}>This is the text it learns from. Change it, or paste something of your own, and it retrains instantly.</p>
+        <div className="row" style={{ gap: 6 }}>
+          <span className="small" style={{ fontWeight: 800 }}>Swap the data:</span>
+          {CORPORA.map((c) => {
+            const t = c.text || MINI_CORPUS
+            const on = text === t
+            return (
+              <button key={c.id} className="btn-sm" aria-pressed={on} onClick={() => { setText(t); setSeed(c.id === 'myth' ? 'the warrior' : c.id === 'sport' ? 'the team' : c.id === 'biased' ? 'the nurse said' : 'the students'); setOut([]) }} style={{ background: on ? '#d8f65a' : undefined, color: on ? '#15121f' : undefined, boxShadow: on ? 'inset 0 0 0 2px #15121f' : undefined }}>
+                {c.label}
+              </button>
+            )
+          })}
+        </div>
         <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} aria-label="Training text" style={{ fontSize: 14 }} />
+        {text === CORPORA.find((c) => c.id === 'biased')!.text && (
+          <div className="feedback bad" style={{ margin: 0 }}>
+            Generate a few times from "the nurse said". In this data, "said" is followed by "he" six times out of nine, so your model mostly writes "he", whoever is talking. It just copies what's common in its data. Big models pick up bias the same way, which is why the data matters so much (Module 7).
+          </div>
+        )}
         <div className="row small" style={{ gap: 18 }}>
           <span><b className="serif" style={{ fontSize: 22 }}>{model.words}</b> words read</span>
           <span><b className="serif" style={{ fontSize: 22 }}>{model.vocab}</b> different words</span>

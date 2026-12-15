@@ -394,6 +394,14 @@ export const NEXT_WORD: { stem: string; options: { w: string; p: number }[]; les
 // A tiny corpus for the live "mini language model". Written for the portal.
 export const MINI_CORPUS = `the students in transition year built an app for the school. the app helps first years find their classes. the teacher said the app was brilliant. the students wanted to sell the app to other schools. the first years love the app because it is simple. our school has a garden and a library. the library has books about ireland and about space. students read books in the library after school. the teacher reads a story to the class every friday. the class went on a trip to galway in the rain. the rain in galway never stops. the students ate chips in the rain and laughed. ai can help students learn but students must check the facts. ai predicts the next word and sometimes it is wrong. the students checked the facts in the library. the best ideas come from students who ask good questions.`
 
+// Swap-in training sets: same model, different data, different "personality".
+export const CORPORA: { id: string; label: string; text: string }[] = [
+  { id: 'school', label: 'TY class', text: '' },
+  { id: 'myth', label: 'Irish myths', text: 'the warrior ran across the hill to the sea. the giant built a road of stone across the sea. the children of lir were turned into swans by a jealous queen. the swans sang on the lake for nine hundred years. the warrior fought the giant on the hill. the giant ran home and hid in a cradle. the queen was turned into a demon of the air. the salmon of knowledge swam in the river. the boy burned his thumb on the salmon and knew everything. the warrior was the boy who knew everything.' },
+  { id: 'sport', label: 'Match report', text: 'the team won the match in the last minute. the crowd went wild when the ball hit the net. the keeper made a great save in the first half. the team was tired in the second half. the manager said the team showed great heart. the crowd sang all through the match. the referee gave a free in the last minute. the ball went over the bar and the team won the cup.' },
+  { id: 'biased', label: 'Biased data', text: 'the doctor said he was busy. the nurse said she was tired. the engineer said he would fix it. the doctor said he was late. the nurse said she would help. the pilot said he was ready. the engineer said he was proud. the nurse said she was kind. the boss said he was in charge.' },
+]
+
 // ---------- Module 5: Hallucination Hunt ----------
 export const HUNT = {
   id: 'newgrange',
