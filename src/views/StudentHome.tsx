@@ -197,7 +197,7 @@ export default function StudentHome() {
 
       <section className="wrap section">
         <div className="label">Your labs</div>
-        <div className="grid g3" style={{ marginTop: 14 }}>
+        <div className="grid g3 lab-rail" style={{ marginTop: 14 }}>
           {labs.map((a, i) => (
             <Reveal key={a.id} delay={(i % 3) * 90}>
               <Tilt href={`#${a.route}`} className={`card ${i % 3 === 1 ? 'navy on-navy' : ''}`} style={{ height: '100%', minHeight: 230, display: 'flex', flexDirection: 'column' }}>

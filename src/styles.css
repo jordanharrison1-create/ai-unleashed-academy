@@ -442,3 +442,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outlin
   body.print-cert .cert-host > *:not(.cert-card) { display: none !important; }
   body.print-cert .cert-card { box-shadow: none; border: 0; }
 }
+
+/* Phones: labs become a swipeable rail instead of a very long list */
+@media (max-width: 720px) {
+  .lab-rail { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: none; }
+  .lab-rail > * { scroll-snap-align: start; }
+  .lab-rail::-webkit-scrollbar { display: none; }
+}
