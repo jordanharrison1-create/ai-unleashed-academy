@@ -34,10 +34,11 @@ export default function Boss() {
   const [pick, setPick] = useState<number | null>(null)
   const [t, setT] = useState(SECS)
   const [hit, setHit] = useState<'boss' | 'spark' | null>(null)
+  const [relaxed, setRelaxed] = useState(false)
   const q = order[i]
 
   useEffect(() => {
-    if (stage !== 'fight' || pick !== null) return
+    if (stage !== 'fight' || pick !== null || relaxed) return
     if (t <= 0) { answer(-1); return }
     const id = setTimeout(() => setT((x) => x - 1), 1000)
     return () => clearTimeout(id)
@@ -102,15 +103,19 @@ export default function Boss() {
           {stage === 'intro' && (
             <div style={{ textAlign: 'center', marginTop: 24 }}>
               <p style={{ fontSize: 18 }}>The Deepfake twists facts, clones voices and hides bias. Only someone who finished the course can beat it.</p>
+              <label className="row" style={{ gap: 10, justifyContent: 'center', margin: '0 0 14px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={relaxed} onChange={(e) => setRelaxed(e.target.checked)} style={{ width: 22, height: 22, minHeight: 0, accentColor: '#d8f65a' }} />
+                Relaxed mode: no timer
+              </label>
               <button className="btn-gold" onClick={start}>Start the fight</button>
             </div>
           )}
 
           {stage === 'fight' && (
             <div key={i} style={{ marginTop: 22, animation: 'rise .4s ease both' }}>
-              <div className="row spread small"><span>Question {i + 1} of {order.length} · {q.m}</span><span aria-live="polite">{pick === null ? `${t}s` : ''}</span></div>
+              <div className="row spread small"><span>Question {i + 1} of {order.length} · {q.m}</span><span aria-live="polite">{relaxed ? 'Relaxed mode' : pick === null ? `${t}s` : ''}</span></div>
               <div style={{ height: 6, borderRadius: 99, background: 'rgba(255,255,255,.15)', overflow: 'hidden', margin: '6px 0 14px' }}>
-                <div style={{ height: '100%', width: `${(t / SECS) * 100}%`, background: t <= 5 ? '#ff6b6b' : '#d8f65a', transition: 'width 1s linear' }} />
+                <div style={{ height: '100%', width: `${relaxed ? 100 : (t / SECS) * 100}%`, background: t <= 5 ? '#ff6b6b' : '#d8f65a', transition: 'width 1s linear' }} />
               </div>
               <p style={{ fontSize: 'clamp(18px, 2.4vw, 22px)', fontWeight: 700 }}>{q.q}</p>
               <div style={{ display: 'grid', gap: 8 }}>
