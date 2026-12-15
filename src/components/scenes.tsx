@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { useStore } from '../store'
 
 /**
  * Animated illustrations in the style of the TY workshop deck: a glowing neon laptop whose
@@ -301,13 +302,87 @@ export function LabScene({ kind, width = 320, style, className = '' }: { kind: S
 }
 
 /** Spark: the Academy's robot guide. Blinks, bobs, waves; mood changes the eyes. */
-export function Robot({ size = 140, mood = 'happy', wave = true, style, className = '' }: { size?: number; mood?: 'happy' | 'think' | 'wow'; wave?: boolean; style?: CSSProperties; className?: string }) {
+/** Spark's unlockable looks. Students earn them by levelling up and pick them on their portfolio page. */
+export const SPARK_COLOURS: { id: string; name: string; hi: string; lo: string; edge: string; lvl: number }[] = [
+  { id: 'lilac', name: 'Lilac', hi: '#ffffff', lo: '#dccdf7', edge: '#cbb7f3', lvl: 1 },
+  { id: 'mint', name: 'Mint', hi: '#ffffff', lo: '#c9f2dc', edge: '#9fdcbc', lvl: 2 },
+  { id: 'sky', name: 'Sky', hi: '#ffffff', lo: '#c8e6ff', edge: '#9ccbf2', lvl: 3 },
+  { id: 'peach', name: 'Peach', hi: '#fffaf6', lo: '#ffd6c8', edge: '#f2b39f', lvl: 4 },
+  { id: 'gold', name: 'Gold', hi: '#fffbe6', lo: '#f5dc7a', edge: '#d9b640', lvl: 6 },
+  { id: 'neon', name: 'Neon', hi: '#f3ffc2', lo: '#c4ee3a', edge: '#97c214', lvl: 9 },
+]
+export const SPARK_GEAR: { id: string; name: string; lvl: number }[] = [
+  { id: 'none', name: 'Nothing', lvl: 1 },
+  { id: 'scarf', name: 'GAA scarf', lvl: 2 },
+  { id: 'cap', name: 'TY cap', lvl: 3 },
+  { id: 'headphones', name: 'Headphones', lvl: 4 },
+  { id: 'glasses', name: 'Smart glasses', lvl: 5 },
+  { id: 'crown', name: 'Crown', lvl: 8 },
+]
+
+function Gear({ id }: { id: string }) {
+  switch (id) {
+    case 'scarf':
+      return (
+        <g>
+          <rect x="40" y="108" width="80" height="14" rx="7" fill="#7b3fe4" />
+          <rect x="52" y="108" width="10" height="14" fill={LIME} />
+          <rect x="74" y="108" width="10" height="14" fill={LIME} />
+          <rect x="96" y="108" width="10" height="14" fill={LIME} />
+          <rect x="98" y="116" width="14" height="30" rx="5" fill="#7b3fe4" transform="rotate(-12 105 116)" />
+        </g>
+      )
+    case 'cap':
+      return (
+        <g>
+          <path d="M34 40 Q80 2 126 40 Z" fill="#7b3fe4" />
+          <path d="M100 36 Q130 30 150 40 Q128 46 100 42 Z" fill="#5a26b8" />
+          <circle cx="80" cy="16" r="4" fill={LIME} />
+          <text x="72" y="34" fill={LIME} fontSize="13" fontWeight="900" fontStyle="italic" fontFamily="Montserrat, sans-serif">TY</text>
+        </g>
+      )
+    case 'headphones':
+      return (
+        <g>
+          <path d="M22 70 Q22 8 80 8 Q138 8 138 70" stroke="#15121f" strokeWidth="7" fill="none" strokeLinecap="round" />
+          <rect x="10" y="56" width="20" height="36" rx="9" fill="#7b3fe4" stroke="#15121f" strokeWidth="2" />
+          <rect x="130" y="56" width="20" height="36" rx="9" fill="#7b3fe4" stroke="#15121f" strokeWidth="2" />
+        </g>
+      )
+    case 'glasses':
+      return (
+        <g fill="none" stroke={LIME} strokeWidth="4">
+          <rect x="44" y="56" width="34" height="28" rx="10" />
+          <rect x="82" y="56" width="34" height="28" rx="10" />
+          <path d="M78 66 h4" />
+          <path d="M50 62 l8 -4" stroke="#fff" strokeWidth="2.5" opacity=".7" />
+        </g>
+      )
+    case 'crown':
+      return (
+        <g>
+          <path d="M50 30 L54 6 L68 20 L80 0 L92 20 L106 6 L110 30 Z" fill="#f5c518" stroke="#b8860b" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="80" cy="22" r="4" fill="#e0603f" />
+          <circle cx="64" cy="25" r="3" fill={SKY} />
+          <circle cx="96" cy="25" r="3" fill={SKY} />
+        </g>
+      )
+    default:
+      return null
+  }
+}
+
+export function Robot({ size = 140, mood = 'happy', wave = true, style, className = '', colour, gear }: { size?: number; mood?: 'happy' | 'think' | 'wow'; wave?: boolean; style?: CSSProperties; className?: string; colour?: string; gear?: string }) {
+  const mine = useStore((s) => s.spark)
+  const c = SPARK_COLOURS.find((x) => x.id === (colour ?? mine?.colour)) ?? SPARK_COLOURS[0]
+  const g = gear ?? mine?.gear ?? 'none'
+  const body = `url(#rb-body-${c.id})`
   return (
     <svg viewBox="0 0 160 180" width={size} height={(size * 180) / 160} aria-hidden="true" className={`robot ${className}`} style={{ display: 'block', overflow: 'visible', ...style }}>
       <defs>
-        <radialGradient id="rb-body" cx=".35" cy=".3" r=".9">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="1" stopColor="#dccdf7" />
+        <radialGradient id={`rb-body-${c.id}`} cx=".35" cy=".3" r=".9">
+          <stop offset="0" stopColor={c.hi} />
+          <stop offset="1" stopColor={c.lo} />
         </radialGradient>
         <radialGradient id="rb-eye" cx=".5" cy=".5" r=".5">
           <stop offset="0" stopColor="#e6d6ff" />
@@ -317,16 +392,20 @@ export function Robot({ size = 140, mood = 'happy', wave = true, style, classNam
       </defs>
       <ellipse cx="80" cy="172" rx="40" ry="6" fill="#7b3fe4" opacity=".18" className="rb-shadow" />
       <g className="rb-bob">
-        <line x1="80" y1="26" x2="80" y2="10" stroke="#bfa6f2" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="80" cy="9" r="7" fill={LIME} className="rb-bulb" />
-        <rect x="46" y="112" width="68" height="46" rx="20" fill="url(#rb-body)" stroke="#cbb7f3" strokeWidth="2" />
+        {g !== 'crown' && g !== 'cap' && (
+          <>
+            <line x1="80" y1="26" x2="80" y2="10" stroke="#bfa6f2" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="80" cy="9" r="7" fill={LIME} className="rb-bulb" />
+          </>
+        )}
+        <rect x="46" y="112" width="68" height="46" rx="20" fill={body} stroke={c.edge} strokeWidth="2" />
         <circle cx="80" cy="134" r="8" fill="#7b3fe4" opacity=".85" />
         <path d="M77 128 l-3 7 h6 l-3 7" stroke={LIME} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <rect x="34" y="118" width="14" height="30" rx="7" fill="url(#rb-body)" stroke="#cbb7f3" strokeWidth="2" />
+        <rect x="34" y="118" width="14" height="30" rx="7" fill={body} stroke={c.edge} strokeWidth="2" />
         <g className={wave ? 'rb-wave' : undefined}>
-          <rect x="112" y="92" width="14" height="32" rx="7" fill="url(#rb-body)" stroke="#cbb7f3" strokeWidth="2" />
+          <rect x="112" y="92" width="14" height="32" rx="7" fill={body} stroke={c.edge} strokeWidth="2" />
         </g>
-        <rect x="22" y="24" width="116" height="94" rx="40" fill="url(#rb-body)" stroke="#cbb7f3" strokeWidth="2" />
+        <rect x="22" y="24" width="116" height="94" rx="40" fill={body} stroke={c.edge} strokeWidth="2" />
         <rect x="36" y="44" width="88" height="54" rx="27" fill="#1d0e3c" />
         <g className="rb-eyes">
           {mood === 'think' ? (
@@ -347,6 +426,7 @@ export function Robot({ size = 140, mood = 'happy', wave = true, style, classNam
         </g>
         <circle cx="44" cy="96" r="5" fill="#ffb5c8" opacity=".6" />
         <circle cx="116" cy="96" r="5" fill="#ffb5c8" opacity=".6" />
+        <Gear id={g} />
       </g>
     </svg>
   )

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { DEMO_CLASS } from '../data/content'
 import { complete, level, setState, streak, today, useStore, xpToday, type State } from '../store'
 import { CountUp, Icon, reduced } from './ui'
-import { Robot } from './scenes'
+import { Robot, SPARK_COLOURS, SPARK_GEAR } from './scenes'
 
 /** Rank titles, one per level. Shown on the dashboard, the XP chip and the level-up screen. */
 export const RANKS = ['Curious Mind', 'AI Explorer', 'Pattern Spotter', 'Prompt Apprentice', 'Data Detective', 'AI Builder', 'Truth Seeker', 'Neural Ninja', 'Model Master', 'AI Unleashed']
@@ -223,6 +223,9 @@ export function GameLayer() {
         <div className="big" style={{ marginTop: 14 }}>{show}</div>
         <h2 style={{ marginTop: 10, color: '#fff' }}>{rank(show)}</h2>
         <p style={{ color: 'var(--soft)' }}>New rank unlocked. {show < RANKS.length ? `Next up: ${rank(show + 1)}.` : "You've reached the top rank."}</p>
+        {[...SPARK_COLOURS, ...SPARK_GEAR].filter((x) => x.lvl === show).map((x) => (
+          <p key={x.id} style={{ color: '#d8f65a', fontWeight: 800, margin: '0 0 12px' }}>New for Spark: {x.name}! Dress Spark up on your portfolio page.</p>
+        ))}
         <button className="btn-gold" onClick={close} autoFocus>
           Keep going <Icon id="arrow" size={16} />
         </button>
@@ -336,5 +339,42 @@ export function EventBanner() {
       </span>
       <Icon id="arrow" size={20} />
     </a>
+  )
+}
+
+/** Spark Studio: dress up Spark with looks unlocked by levelling up. */
+export function SparkStudio() {
+  const xp = useStore((s) => s.xp)
+  const spark = useStore((s) => s.spark) ?? { colour: 'lilac', gear: 'none' }
+  const { lvl } = level(xp)
+  const set = (k: 'colour' | 'gear', v: string) => setState((s) => ({ spark: { ...(s.spark ?? { colour: 'lilac', gear: 'none' }), [k]: v } }))
+  const Opt = ({ id, name, need, on, pick }: { id: string; name: string; need: number; on: boolean; pick: () => void }) => {
+    const locked = lvl < need
+    return (
+      <button key={id} className="btn-sm" disabled={locked} aria-pressed={on} onClick={pick} title={locked ? `Unlocks at level ${need}` : name}
+        style={{ background: on ? '#d8f65a' : locked ? 'transparent' : undefined, color: on ? '#15121f' : locked ? 'var(--muted)' : undefined, boxShadow: on ? 'inset 0 0 0 2px #15121f' : locked ? 'inset 0 0 0 1px var(--line, #d9d0ef)' : undefined, opacity: locked ? 0.8 : 1 }}>
+        {locked ? <Icon id="lock" size={13} /> : null} {name}{locked ? ` · Lv ${need}` : ''}
+      </button>
+    )
+  }
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr)', gap: 'clamp(12px,3vw,28px)', alignItems: 'center' }} className="spark-studio">
+      <Robot size={130} mood="happy" />
+      <div className="stack" style={{ gap: 12 }}>
+        <div>
+          <b>Colour</b>
+          <div className="row" style={{ gap: 6, marginTop: 6 }}>
+            {SPARK_COLOURS.map((c) => <Opt key={c.id} id={c.id} name={c.name} need={c.lvl} on={spark.colour === c.id} pick={() => set('colour', c.id)} />)}
+          </div>
+        </div>
+        <div>
+          <b>Gear</b>
+          <div className="row" style={{ gap: 6, marginTop: 6 }}>
+            {SPARK_GEAR.map((g) => <Opt key={g.id} id={g.id} name={g.name} need={g.lvl} on={spark.gear === g.id} pick={() => set('gear', g.id)} />)}
+          </div>
+        </div>
+        <p className="tiny muted" style={{ margin: 0 }}>Earn XP in any lab to unlock more. Spark wears your look everywhere in the Academy.</p>
+      </div>
+    </div>
   )
 }

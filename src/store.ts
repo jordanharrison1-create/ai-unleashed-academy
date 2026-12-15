@@ -35,6 +35,7 @@ export type State = {
   aiLog: AiLogEntry[]
   settings: Settings
   freezeWeek: string
+  spark: { colour: string; gear: string }
 }
 
 export type AiLogEntry = { id: number; date: string; tool: string; purpose: string; task: string; prompt: string; output: string; changes: string }
@@ -76,6 +77,7 @@ const initial: State = {
   seenLvl: 0,
   aiLog: [],
   settings: { size: 100, font: 'default', contrast: false, motion: true },
+  spark: { colour: 'lilac', gear: 'none' },
   freezeWeek: '',
 }
 

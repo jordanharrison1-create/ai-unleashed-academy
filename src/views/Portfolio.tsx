@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icon, Medals, PageHead, Reveal } from '../components/ui'
 import { Robot } from '../components/scenes'
-import { rank } from '../components/game'
+import { rank, SparkStudio } from '../components/game'
 import { ALL_BADGES } from '../data/content'
 import { level, streak, useStore } from '../store'
 import { LogoMark } from './Business'
@@ -67,6 +67,12 @@ export default function Portfolio() {
             <Medals />
           </Reveal>
         </div>
+
+        <Reveal className="card no-print">
+          <div className="label">Spark Studio</div>
+          <h2 style={{ marginTop: 8 }}>Dress up your guide</h2>
+          <SparkStudio />
+        </Reveal>
 
         <Reveal className="card">
           <div className="label">Reflections</div>
