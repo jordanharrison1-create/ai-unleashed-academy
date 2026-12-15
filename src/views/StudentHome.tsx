@@ -4,6 +4,7 @@ import { level, streak, today, useStore, xpToday, type State } from '../store'
 import { ClassQuest, DailyQuests, EventBanner, League, Tour, rank } from '../components/game'
 import { LabScene, Robot, type SceneKind } from '../components/scenes'
 import { DailyRecall } from '../components/recall'
+import { ConfidenceCheck } from '../components/confidence'
 
 export type Lab = { id: string; route: string; title: string; blurb: string; icon: string; progress: number; tag: string; mins: number }
 
@@ -161,6 +162,11 @@ export default function StudentHome() {
             <Reveal>
               <DailyQuests />
             </Reveal>
+            {!s.confidence?.start && (
+              <Reveal delay={40}>
+                <ConfidenceCheck phase="start" />
+              </Reveal>
+            )}
             <Reveal delay={60}>
               <DailyRecall />
             </Reveal>

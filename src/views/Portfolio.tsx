@@ -3,6 +3,7 @@ import { Icon, Medals, PageHead, Reveal } from '../components/ui'
 import { Robot } from '../components/scenes'
 import { rank, SparkStudio } from '../components/game'
 import { Certificate } from '../components/certificate'
+import { ConfidenceCheck } from '../components/confidence'
 import { ALL_BADGES } from '../data/content'
 import { level, streak, useStore } from '../store'
 import { LogoMark } from './Business'
@@ -68,6 +69,12 @@ export default function Portfolio() {
             <Medals />
           </Reveal>
         </div>
+
+        {labs.filter((l) => l.progress >= 1).length >= 6 && (
+          <div className="no-print">
+            <ConfidenceCheck phase="end" />
+          </div>
+        )}
 
         <div className="cert-host">
           <Reveal className="card cert-card">

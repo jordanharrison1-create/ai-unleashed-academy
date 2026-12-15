@@ -537,4 +537,10 @@ export const GLOSSARY: { en: string; ga?: string; def: string; route?: string }[
   { en: 'AI acknowledgement', def: 'A statement and references showing exactly how you used AI in a piece of work. Required for Leaving Cert coursework.', route: 'ai-log' },
   { en: 'Classifier', def: 'A model that sorts things into groups, like "cat" or "dog", or "spam" or "not spam".', route: 'build-a-brain' },
   { en: 'Digital age of consent', def: 'In Ireland, 16. Under that age, online services need a parent\'s consent to process your data. One reason the Academy needs no student AI accounts.' },
+  { en: 'Weights', def: 'The numbers a model learns that say how much each clue matters. Training is mostly adjusting weights.', route: 'what-is-ai' },
+  { en: 'Recommender system', def: 'AI that predicts what you will want next: the next video, song or product. It learns from you and people like you.', route: 'what-is-ai' },
+  { en: 'Neural network', def: 'A model made of layers of simple connected units, loosely inspired by the brain. Most modern AI uses them.', route: 'build-a-brain' },
+  { en: 'Data centre', def: 'A building full of computers that run AI and online services. They use a lot of electricity and water for cooling.', route: 'future-me' },
+  { en: 'Voice clone', def: 'An AI copy of a real person\'s voice, made from recordings. Used for fun, and for scams.', route: 'pulse' },
+  { en: 'AI app builder', def: 'A tool that turns a plain-English description into a working app or website.', route: 'build-with-ai' },
 ]

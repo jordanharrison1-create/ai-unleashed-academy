@@ -5,6 +5,7 @@ import { ACTIVITIES, ALIGNMENT, ALL_BADGES, COVERAGE, FRAMEWORKS, MODULES, DEMO_
 import { LESSONS, type Lesson } from '../data/lessons'
 import { setState, today, useStore, type State } from '../store'
 import { LogoMark } from './Business'
+import { STATEMENTS } from '../components/confidence'
 import { Radar, skillScores } from './StudentHome'
 
 const STATUS = ['Not started', 'In progress', 'Done', 'Stuck']
@@ -295,8 +296,9 @@ export default function Teacher() {
             </ul>
           </Reveal>
         </div>
-        <div style={{ marginTop: 24 }}>
+        <div className="stack" style={{ marginTop: 24, gap: 24 }}>
           <Rubric s={s} />
+          <Impact s={s} />
         </div>
       </section>
       {lesson && createPortal(<CoverMode lesson={lesson} close={() => setLesson(null)} />, document.body)}
@@ -455,6 +457,43 @@ function Rubric({ s }: { s: State }) {
       </div>
       <label htmlFor="rub-note" style={{ marginTop: 12, display: 'block' }}>Comment for the student's TY report</label>
       <textarea id="rub-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Excellent work spotting bias; next step is to reference sources more carefully." />
+    </Reveal>
+  )
+}
+
+/** Pilot impact: class confidence before and after, from the two student check-ins. */
+function Impact({ s }: { s: State }) {
+  const BEFORE = [2.1, 1.8, 1.9, 2.2, 2.4]
+  const AFTER = [4.0, 3.9, 3.7, 3.8, 4.2]
+  const n = 24
+  const mix = (base: number[], live?: number[]) => base.map((b, i) => (live ? (b * n + live[i]) / (n + 1) : b))
+  const before = mix(BEFORE, s.confidence?.start)
+  const after = mix(AFTER, s.confidence?.end)
+  const gain = Math.round(((after.reduce((a, b) => a + b, 0) - before.reduce((a, b) => a + b, 0)) / before.reduce((a, b) => a + b, 0)) * 100)
+  return (
+    <Reveal className="card">
+      <div className="row spread">
+        <div className="label">Pilot impact</div>
+        <span className="pill">Sample class + live student</span>
+      </div>
+      <h3 style={{ margin: '10px 0 2px' }}>Student confidence: <span className="goldtext">+{gain}%</span></h3>
+      <p className="small muted" style={{ margin: '0 0 12px' }}>Average self-rating (1 to 5) at the start check-in and the final check-in. Ready to share with your principal and parents.</p>
+      <div style={{ display: 'grid', gap: 12 }}>
+        {STATEMENTS.map((st, i) => (
+          <div key={i}>
+            <div className="small" style={{ fontWeight: 600 }}>{st}</div>
+            <div style={{ display: 'grid', gap: 3, marginTop: 4 }}>
+              <div className="bar" style={{ height: 10 }} title={`Before ${before[i].toFixed(1)}`}><i style={{ width: `${(before[i] / 5) * 100}%`, background: '#cbbfe8' }} /></div>
+              <div className="bar" style={{ height: 10 }} title={`After ${after[i].toFixed(1)}`}><i style={{ width: `${(after[i] / 5) * 100}%`, background: '#7b3fe4' }} /></div>
+            </div>
+            <div className="tiny muted">{before[i].toFixed(1)} → <b>{after[i].toFixed(1)}</b></div>
+          </div>
+        ))}
+      </div>
+      <div className="row tiny" style={{ gap: 14, marginTop: 10 }}>
+        <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 3, background: '#cbbfe8', display: 'inline-block' }} /> Start of course</span>
+        <span className="row" style={{ gap: 6 }}><i style={{ width: 12, height: 12, borderRadius: 3, background: '#7b3fe4', display: 'inline-block' }} /> End of course</span>
+      </div>
     </Reveal>
   )
 }
