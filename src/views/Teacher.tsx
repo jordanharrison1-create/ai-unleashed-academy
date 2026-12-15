@@ -310,7 +310,7 @@ export default function Teacher() {
           <Impact s={s} />
         </div>
       </section>
-      {open && createPortal(<StudentPanel st={open} all={students} nudged={nudged.includes(open.name)} onNudge={() => setNudged((n) => [...n, open.name])} close={() => setOpen(null)} />, document.body)}
+      {open && createPortal(<StudentPanel st={open} all={students} nudged={nudged.includes(open.name)} onNudge={() => setNudged((n) => [...n, open.name])} close={() => setOpen(null)} openLesson={(l) => { setOpen(null); setLesson(l) }} />, document.body)}
       {lesson && createPortal(<CoverMode lesson={lesson} close={() => setLesson(null)} />, document.body)}
     </>
   )
@@ -648,7 +648,7 @@ function Coverage() {
   )
 }
 
-function StudentPanel({ st, all, nudged, onNudge, close }: { st: Student; all: Student[]; nudged: boolean; onNudge: () => void; close: () => void }) {
+function StudentPanel({ st, all, nudged, onNudge, close, openLesson }: { st: Student; all: Student[]; nudged: boolean; onNudge: () => void; close: () => void; openLesson: (l: Lesson) => void }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', k)
@@ -700,6 +700,11 @@ function StudentPanel({ st, all, nudged, onNudge, close }: { st: Student; all: S
           ))}
         </div>
         <div className="row" style={{ marginTop: 18 }}>
+          {(() => {
+            const at = stuckAt >= 0 ? stuckAt : nextAt
+            const l = at >= 0 ? LESSONS.find((x) => x.id === ACTIVITIES[at].id) : undefined
+            return l ? <button className="btn-sm" onClick={() => openLesson(l)}>▶ {l.title} cover lesson</button> : null
+          })()}
           <button className="btn-gold btn-sm" onClick={onNudge} disabled={nudged}>{nudged ? 'Nudge sent ✓' : `Nudge ${first}`}</button>
           <span className="tiny muted">Nudges appear on the student's dashboard. Nothing is emailed.</span>
         </div>
