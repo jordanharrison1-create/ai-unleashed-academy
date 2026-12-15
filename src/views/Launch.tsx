@@ -127,6 +127,44 @@ function IsItAI({ onDone }: { onDone: () => void }) {
 
 const PILLAR_NAMES = ['Goal', 'Return Format', 'Warnings', 'Context Dump'] as const
 
+const UPGRADE: { pillar: string; good: string; weak: string; why: string }[] = [
+  { pillar: 'Goal', good: 'Make me a 10-question quiz to revise the causes of World War One.', weak: 'Help with history.', why: 'Say exactly what you want made.' },
+  { pillar: 'Return Format', good: 'Multiple choice, four options each, answers at the very end.', weak: 'Make it look good.', why: 'Describe the shape of the answer.' },
+  { pillar: 'Warnings', good: "Only use facts from the Junior Cycle course. Don't give me the answers next to the questions.", weak: 'Be accurate.', why: 'Name the mistakes to avoid.' },
+  { pillar: 'Context Dump', good: "I'm in TY, my exam is Friday, and I keep mixing up the alliances.", weak: 'I am a student.', why: 'Give the details only you know.' },
+]
+
+function PromptUpgrade({ onDone }: { onDone: () => void }) {
+  const [pick, setPick] = useState<Record<number, 'good' | 'weak'>>({})
+  const flip = useMemo(() => UPGRADE.map((_, i) => i % 2 === 1), [])
+  const built = UPGRADE.map((u, i) => (pick[i] ? u[pick[i]] : '')).filter(Boolean).join(' ')
+  const all = Object.keys(pick).length === UPGRADE.length
+  const strong = UPGRADE.every((_, i) => pick[i] === 'good')
+  return (
+    <div className="stack" style={{ marginTop: 8 }}>
+      <div className="feedback good">Spot on. Now use it. Rebuild the weak prompt <b>"help with history"</b> by picking the stronger option for each part.</div>
+      {UPGRADE.map((u, i) => {
+        const opts = flip[i] ? (['weak', 'good'] as const) : (['good', 'weak'] as const)
+        return (
+          <div key={u.pillar}>
+            <div className="label">{u.pillar} <span className="tiny" style={{ textTransform: 'none', fontStyle: 'normal', letterSpacing: 0 }}>· {u.why}</span></div>
+            <div className="grid g2" style={{ gap: 8, marginTop: 6 }}>
+              {opts.map((k) => (
+                <button key={k} className={`choice ${pick[i] === k ? (k === 'good' ? 'right' : 'wrong') : ''}`} style={{ display: 'block', width: '100%', textAlign: 'left' }} aria-pressed={pick[i] === k} onClick={() => setPick((p) => ({ ...p, [i]: k }))}>
+                  {u[k]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+      <div className="card flat small" style={{ fontFamily: 'ui-monospace, monospace', minHeight: 60 }}>{built || 'Your prompt builds here…'}</div>
+      {all && !strong && <div className="feedback bad">One or more parts are still vague. Swap the red ones for something more specific.</div>}
+      {strong && <button className="btn-gold" onClick={onDone}>Earn Prompt Pro →</button>}
+    </div>
+  )
+}
+
 function PromptParts({ onDone }: { onDone: () => void }) {
   const order = useMemo(() => [2, 0, 3, 1], [])
   const [sel, setSel] = useState<Record<number, string>>({})
@@ -145,7 +183,7 @@ function PromptParts({ onDone }: { onDone: () => void }) {
               <p style={{ fontWeight: 500 }}>"{p.text}"</p>
               <div className="row" style={{ gap: 6 }}>
                 {PILLAR_NAMES.map((n) => (
-                  <button key={n} className={`btn-sm ${sel[i] === n ? '' : 'btn-ghost'}`} onClick={() => { setSel({ ...sel, [i]: n }); setChecked(false) }}>
+                  <button key={n} className="btn-sm" aria-pressed={sel[i] === n} style={sel[i] === n ? SEL : undefined} onClick={() => { setSel((x) => ({ ...x, [i]: n })); setChecked(false) }}>
                     {n}
                   </button>
                 ))}
@@ -156,8 +194,9 @@ function PromptParts({ onDone }: { onDone: () => void }) {
       </div>
       <div className="row">
         <button onClick={() => setChecked(true)} disabled={Object.keys(sel).length < 4}>Check</button>
-        {checked && (allRight ? <button className="btn-gold" onClick={onDone}>Earn Prompt Pro →</button> : <span className="small" style={{ color: 'var(--bad)', fontWeight: 600 }}>Some are in the wrong place. Try again.</span>)}
+        {checked && !allRight && <span className="small" style={{ color: 'var(--bad)', fontWeight: 600 }}>Some are in the wrong place. Try again.</span>}
       </div>
+      {checked && allRight && <PromptUpgrade onDone={onDone} />}
     </Step>
   )
 }
