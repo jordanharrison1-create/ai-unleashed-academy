@@ -25,6 +25,7 @@ import WhatIsAi from './views/WhatIsAi'
 import FutureMe from './views/FutureMe'
 import Families from './views/Families'
 import BuildWithAi from './views/BuildWithAi'
+import ClassSetup from './views/ClassSetup'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -130,7 +131,7 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
 const TITLES: Record<string, string> = {
   home: 'Dashboard', modules: 'Modules', launch: 'Launch', 'prompt-gym': 'Prompt Gym', 'build-a-brain': 'Build a Brain', 'language-model': 'Be the Language Model',
   'hallucination-hunt': 'Hallucination Hunt', 'ai-or-real': 'AI or Real?', business: '€200 business', teacher: 'Teacher dashboard', pulse: 'AI Pulse', 'ai-log': 'AI Use Log',
-  'bias-detective': 'Bias Detective', glossary: 'Glossary', portfolio: 'Portfolio', 'what-is-ai': 'AI Uncovered', 'future-me': 'Future Me', families: 'Parents and staff', 'build-with-ai': 'App Studio',
+  'bias-detective': 'Bias Detective', glossary: 'Glossary', portfolio: 'Portfolio', 'what-is-ai': 'AI Uncovered', 'future-me': 'Future Me', families: 'Parents and staff', 'build-with-ai': 'App Studio', 'class-setup': 'Class setup',
 }
 
 function App() {
@@ -164,6 +165,7 @@ function App() {
     'future-me': <FutureMe />,
     families: <Families />,
     'build-with-ai': <BuildWithAi />,
+    'class-setup': <ClassSetup />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback
