@@ -78,3 +78,12 @@ Research and the prioritised roadmap: Claude Doc "AI Unleashed Academy: improvem
 - Game: school-day streaks with one free freeze a week (`streak()` in store.ts), XP today, co-op Class Quest, seasonal EventBanner, Spark first-run Tour (all in `components/game.tsx`).
 - Pages: Portfolio (printable), Glossary with Irish terms flagged as drafts to check on téarma.ie, Families (parent pack and staff starter, printable, linked from the footer and teacher dashboard).
 - Teacher: framework coverage matrix (UNESCO, EU-OECD, PISA 2029), new labs in the heatmap, cover lessons for every new lab (`data/lessons.ts`).
+
+## v11 to v17 (15 Dec 2026, late evening: deepen what's there)
+- Spark Studio (`components/game.tsx` SparkStudio, `scenes.tsx` SPARK_COLOURS/SPARK_GEAR): colours and gear unlock by level, chosen on the Portfolio page; the level-up screen announces unlocks.
+- Accessibility: skip link, focus moves to the new page on navigation, per-page document titles, aria-current in nav.
+- AI Pulse archive (`PULSE_ARCHIVE`): December to March sample drops (voice clones, AI companions, data centres, exam season).
+- Certificate in AI Fundamentals (`components/certificate.tsx`), printable on its own, unlocked by finishing all 11 modules.
+- Class setup (`views/ClassSetup.tsx`): class code, dated term plan that skips the usual mid-term and Easter breaks, printable join poster.
+- Deeper labs: Hallucination Hunt has three case files; AI or Real? has 13 rounds; Prompt Gym adds CV and Irish oral challenges plus a keyword-stuffing guard; Be the Language Model can swap its training data (incl. a biased set); the €200 project gains a "Test it" customer-conversation step (now 6 steps).
+- Teacher: TY assessment rubric with evidence-suggested levels. Dashboard: daily recall question (`components/recall.tsx`).
