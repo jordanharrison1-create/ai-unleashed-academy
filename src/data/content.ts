@@ -167,6 +167,83 @@ export const ROUNDS: Round[] = [
       '"Authenticity", "embrace" and "fulfilment" are vague, feel-good words.',
     ],
   },
+  {
+    id: 'austen',
+    prompt: 'Two opening lines of a novel about marriage and money. Which one is human?',
+    human: { text: 'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.', source: 'Jane Austen, Pride and Prejudice (1813)' },
+    ai: 'In the charming English countryside, love and fortune intertwined in unexpected ways, as hearts navigated the delicate dance of society.',
+    tells: [
+      'Austen is being ironic: she says the opposite of what she means. AI rarely risks irony.',
+      '"Intertwined", "navigated" and "delicate dance" are AI favourites.',
+      'The AI line describes a mood. The human line makes a claim you want to argue with.',
+    ],
+  },
+  {
+    id: 'dickens',
+    prompt: 'Two openings about a time of revolution. Which one did a human write?',
+    human: { text: 'It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness,', source: 'Charles Dickens, A Tale of Two Cities (1859)' },
+    ai: 'The era was marked by great change and uncertainty, as people from all walks of life grappled with the challenges of a rapidly evolving world.',
+    tells: [
+      'Dickens builds a rhythm of opposites on purpose. AI tends to summarise instead.',
+      '"From all walks of life", "grappled with" and "rapidly evolving" are stock phrases.',
+      'The human line contradicts itself to make a point. The AI line plays it safe.',
+    ],
+  },
+  {
+    id: 'shelley',
+    prompt: 'Two sentences from a horror story. Which one is human?',
+    human: { text: 'It was on a dreary night of November that I beheld the accomplishment of my toils.', source: 'Mary Shelley, Frankenstein (1818)' },
+    ai: 'On a dark and stormy night, I finally completed my terrifying creation, and a chill ran down my spine.',
+    tells: [
+      '"A dark and stormy night" and "a chill ran down my spine" are clichés AI reaches for.',
+      'Shelley understates the horror ("the accomplishment of my toils"). The calm is what makes it creepy.',
+      'The AI line tells you to be scared. The human line lets you get there yourself.',
+    ],
+  },
+  {
+    id: 'yeats1916',
+    prompt: 'Two endings of a poem about the 1916 Rising. Which one is human?',
+    human: { text: 'All changed, changed utterly:\nA terrible beauty is born.', source: 'W. B. Yeats, "Easter, 1916" (written 1916)' },
+    ai: 'And so our nation rose with courage bright,\nA shining dawn of freedom and of light.',
+    tells: [
+      '"A terrible beauty" puts two opposite words together. That tension is a very human move.',
+      'The AI rhyme (bright, light) is neat and predictable.',
+      'Yeats is unsure how he feels about the Rising, and it shows. AI defaults to simple praise.',
+    ],
+  },
+  {
+    id: 'carroll',
+    prompt: 'Two lines where a character is amazed. Which one is human?',
+    human: { text: '"Curiouser and curiouser!" cried Alice (she was so much surprised, that for the moment she quite forgot how to speak good English).', source: "Lewis Carroll, Alice's Adventures in Wonderland (1865)" },
+    ai: '"This is truly amazing!" exclaimed Alice, her eyes wide with wonder and excitement as she took in the magical sight before her.',
+    tells: [
+      'Carroll invents a wrong word on purpose, then jokes about it. AI almost never breaks grammar for fun.',
+      '"Eyes wide with wonder" and "magical sight" are stock phrases.',
+      'The human line is playful and odd. Odd is a good sign of a person.',
+    ],
+  },
+  {
+    id: 'ulysses',
+    prompt: 'Two opening lines of a novel set in Dublin. Which one is human?',
+    human: { text: 'Stately, plump Buck Mulligan came from the stairhead, bearing a bowl of lather on which a mirror and a razor lay crossed.', source: 'James Joyce, Ulysses (1922)' },
+    ai: 'On a bright Dublin morning, the city stirred to life as the people went about their day, each with their own hopes and dreams.',
+    tells: [
+      'Joyce gives a strange, precise image: a mirror and razor crossed on a bowl of shaving foam.',
+      '"Each with their own hopes and dreams" could describe any city in any book.',
+      'Odd word order ("Stately, plump Buck Mulligan") is a human risk.',
+    ],
+  },
+  {
+    id: 'earnest',
+    prompt: 'Two lines about honesty. Which one is human?',
+    human: { text: 'The truth is rarely pure and never simple.', source: 'Oscar Wilde, The Importance of Being Earnest (1895)' },
+    ai: 'Honesty is always the best policy, as it builds trust and strengthens our relationships with others.',
+    tells: [
+      'The AI line is a moral lesson. The human line complicates the lesson.',
+      '"Builds trust" and "strengthens our relationships" are polite filler.',
+      'Short and sharp beats long and balanced.',
+    ],
+  },
 ]
 
 // ---------- AI Pulse (sample drop) ----------
