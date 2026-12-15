@@ -16,6 +16,7 @@ export type BusinessState = {
   palette: number
   shape: number
   pitch: { hook: string; problem: string; solution: string; ask: string }
+  survey?: { a: string[]; notes: string[] }
 }
 
 export type State = {

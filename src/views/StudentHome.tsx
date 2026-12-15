@@ -22,7 +22,7 @@ export function labsFor(s: State): Lab[] {
     { id: 'build', route: 'build-with-ai', title: 'App Studio', blurb: 'Plan a mini-app, write the prompt that builds it, then fix the bugs.', icon: 'build', progress: Math.min(1, ['build:spec', 'build:app', 'build:fix'].filter((k) => s.done[k]).length / 3), tag: 'Module 9', mins: 80 },
     { id: 'log', route: 'ai-log', title: 'The AI Use Log', blurb: 'The coursework rules, the judgement calls, and a log that writes your references.', icon: 'factcheck', progress: Math.min(1, ['log:learn', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length / 3), tag: 'Module 10', mins: 40 },
     { id: 'aor', route: 'ai-or-real', title: 'AI or Real?', blurb: "Today's five rounds: can you tell a human from a machine?", icon: 'spotter', progress: Math.min(1, aor / 5), tag: 'Daily', mins: 5 },
-    { id: 'biz', route: 'business', title: 'Launch a €200 business', blurb: 'Idea, budget, brand, website prompt and a 60-second pitch.', icon: 'founder', progress: Math.min(1, count(s, 'biz:') / 5), tag: 'Project', mins: 0 },
+    { id: 'biz', route: 'business', title: 'Launch a €200 business', blurb: 'Idea, real customer tests, budget, brand, website prompt and a 60-second pitch.', icon: 'founder', progress: Math.min(1, count(s, 'biz:') / 6), tag: 'Project', mins: 0 },
   ]
 }
 

@@ -15,6 +15,7 @@ const PALETTES = [
 ]
 const STEPS = [
   { id: 'idea', label: 'Idea' },
+  { id: 'test', label: 'Test it' },
   { id: 'budget', label: '€200 budget' },
   { id: 'brand', label: 'Brand' },
   { id: 'site', label: 'Website prompt' },
@@ -43,17 +44,18 @@ export default function Business() {
               {s.label}
             </button>
           ))}
-          <span className="pill">{nDone} of 5 done</span>
+          <span className="pill">{nDone} of {STEPS.length} done</span>
         </div>
       </PageHead>
 
       <section className="wrap grid section" style={{ paddingBottom: 0, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }}>
         <div className="card stack" key={at} style={{ animation: 'rise .45s ease both' }}>
           {at === 0 && <Idea b={b} next={() => setAt(1)} />}
-          {at === 1 && <Budget b={b} next={() => setAt(2)} />}
-          {at === 2 && <Brand b={b} next={() => setAt(3)} />}
-          {at === 3 && <Site b={b} next={() => setAt(4)} />}
-          {at === 4 && <Pitch b={b} />}
+          {at === 1 && <TestIt b={b} next={() => setAt(2)} />}
+          {at === 2 && <Budget b={b} next={() => setAt(3)} />}
+          {at === 3 && <Brand b={b} next={() => setAt(4)} />}
+          {at === 4 && <Site b={b} next={() => setAt(5)} />}
+          {at === 5 && <Pitch b={b} />}
         </div>
         <div style={{ position: 'sticky', top: 90 }}>
           <PitchCard b={b} />
@@ -103,6 +105,69 @@ function Idea({ b, next }: { b: BusinessState; next: () => void }) {
   )
 }
 
+const QUESTIONS: { q: string; good: boolean; why: string }[] = [
+  { q: 'Would you buy this?', good: false, why: 'People say yes to be nice. A polite yes is not a sale.' },
+  { q: 'When did you last buy something like this, and what did you pay?', good: true, why: 'Real past behaviour beats guesses about the future.' },
+  { q: "Don't you think this is a great idea?", good: false, why: 'A leading question. You will only hear what you want to hear.' },
+  { q: "What's the most annoying thing about getting this now?", good: true, why: 'You learn the real problem, which shapes your product.' },
+]
+
+function TestIt({ b, next }: { b: BusinessState; next: () => void }) {
+  const sv = b.survey ?? { a: ['', '', '', '', ''], notes: ['', '', '', '', ''] }
+  const [qa, setQa] = useState<Record<number, boolean>>({})
+  const set = (i: number, k: 'a' | 'notes', v: string) => upd({ survey: { ...sv, [k]: sv[k].map((x, j) => (j === i ? v : x)) } })
+  const yes = sv.a.filter((x) => x === 'yes').length
+  const maybe = sv.a.filter((x) => x === 'maybe').length
+  const asked = sv.a.filter(Boolean).length
+  const verdict = asked < 5 ? null : yes >= 3 ? 'go' : yes + maybe >= 3 ? 'tweak' : 'rethink'
+  return (
+    <>
+      <h2>2. Test it on real people</h2>
+      <p>Before you spend a cent, talk to five people who could be your customers ({b.customer || 'your customers'}). Most new businesses fail because nobody wanted the thing. Find out now, for free.</p>
+      <div className="label">Good question or bad question?</div>
+      <div style={{ display: 'grid', gap: 6 }}>
+        {QUESTIONS.map((x, i) => (
+          <div key={i} className="row spread" style={{ gap: 8, flexWrap: 'nowrap', padding: '8px 10px', borderRadius: 10, background: i in qa ? (qa[i] === x.good ? 'rgba(79,154,28,.12)' : 'rgba(224,96,63,.12)') : 'var(--paper2)' }}>
+            <span className="small" style={{ fontWeight: 600 }}>
+              "{x.q}"{i in qa && <span className="muted" style={{ display: 'block', fontWeight: 400 }}>{x.why}</span>}
+            </span>
+            {!(i in qa) && (
+              <span className="row" style={{ gap: 4, flexWrap: 'nowrap' }}>
+                <button className="btn-sm" onClick={() => setQa((c) => ({ ...c, [i]: true }))}>Good</button>
+                <button className="btn-sm" onClick={() => setQa((c) => ({ ...c, [i]: false }))}>Bad</button>
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="label" style={{ marginTop: 6 }}>Your five conversations</div>
+      <div style={{ display: 'grid', gap: 8 }}>
+        {sv.a.map((v, i) => (
+          <div key={i} style={{ display: 'grid', gridTemplateColumns: 'auto auto minmax(0,1fr)', gap: 8, alignItems: 'center' }}>
+            <b className="small">#{i + 1}</b>
+            <select aria-label={`Person ${i + 1}: would they buy at €${b.price}?`} value={v} onChange={(e) => set(i, 'a', e.target.value)} style={{ minHeight: 40 }}>
+              <option value="">Would buy at €{b.price}?</option>
+              <option value="yes">Yes, for real</option>
+              <option value="maybe">Maybe</option>
+              <option value="no">No</option>
+            </select>
+            <input aria-label={`What person ${i + 1} said`} value={sv.notes[i]} onChange={(e) => set(i, 'notes', e.target.value)} placeholder="What did they say? (no names)" />
+          </div>
+        ))}
+      </div>
+      {verdict && (
+        <div className={`feedback ${verdict === 'go' ? 'good' : 'bad'}`}>
+          <b>{yes} yes, {maybe} maybe, {5 - yes - maybe} no.</b>{' '}
+          {verdict === 'go' ? 'Real demand. Go and plan your budget.' : verdict === 'tweak' ? 'Interest, but not sold. Read their notes: change the price, the product or who you sell to, then ask again.' : 'Not yet. That is a great result: you just saved €200. Go back to your idea and try a new angle.'}
+        </div>
+      )}
+      <button disabled={asked < 5} onClick={() => { complete('biz:test', 40, `€200 project: tested the idea on 5 people (${yes} yes)`); next() }}>
+        {asked < 5 ? `Record all 5 (${asked} so far)` : 'Save results →'}
+      </button>
+    </>
+  )
+}
+
 function Budget({ b, next }: { b: BusinessState; next: () => void }) {
   const total = totalOf(b)
   const over = total > 200
@@ -110,7 +175,7 @@ function Budget({ b, next }: { b: BusinessState; next: () => void }) {
   const setItem = (id: string, patch: Partial<{ label: string; amount: number }>) => upd({ budget: b.budget.map((x) => (x.id === id ? { ...x, ...patch } : x)) })
   return (
     <>
-      <h2>2. Spend your €200</h2>
+      <h2>3. Spend your €200</h2>
       <div className="card flat" style={{ background: over ? 'color-mix(in srgb, var(--bad) 12%, var(--paper))' : undefined }}>
         <div className="row spread">
           <b className="serif" style={{ fontSize: 34, color: over ? 'var(--bad)' : 'var(--ink)' }}>€{total}</b>
@@ -179,7 +244,7 @@ function Brand({ b, next }: { b: BusinessState; next: () => void }) {
   const ok = b.name.trim().length > 1
   return (
     <>
-      <h2>3. Build your brand</h2>
+      <h2>4. Build your brand</h2>
       <p>In the workshop, a pencil sketch became a brand. Here you set the rules an image AI will follow: name, line, colours and shape.</p>
       <div className="grid g2">
         <div>
@@ -238,7 +303,7 @@ CONTEXT DUMP: We are Transition Year students in Ireland with a €200 budget. O
   }
   return (
     <>
-      <h2>4. Your website prompt</h2>
+      <h2>5. Your website prompt</h2>
       <p>We wrote it with the four parts from Prompt Gym, using everything you've saved. Your teacher can paste it into a website builder like Lovable to generate your site.</p>
       <pre className="card flat" style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, monospace', margin: 0 }}>{prompt}</pre>
       <div className="row">
@@ -265,7 +330,7 @@ function Pitch({ b }: { b: BusinessState }) {
   ]
   return (
     <>
-      <h2>5. Your 60-second pitch</h2>
+      <h2>6. Your 60-second pitch</h2>
       {fields.map(([k, l, ph]) => (
         <div key={k}>
           <label htmlFor={`p-${k}`}>{l}</label>
