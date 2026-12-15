@@ -1,0 +1,364 @@
+import { useEffect, useRef, useState } from 'react'
+import { PageHead } from '../components/ui'
+import { award, complete, setState, useStore, type BusinessState } from '../store'
+
+const PRODUCTS = ['hand-poured candles', 'custom phone cases', 'revision flashcards', 'upcycled tote bags', 'dog treats', 'hot chocolate kits', 'GAA club keyrings', 'plant cuttings', 'friendship bracelets', 'study playlists and planners']
+const CUSTOMERS = ['first years', 'parents at the Christmas market', 'local sports clubs', 'teachers', 'dog owners in town', 'Leaving Cert students', 'grandparents', 'tourists in summer']
+const PALETTES = [
+  ['#6b3fd1', '#d8f65a', '#ffffff'],
+  ['#0f5257', '#f2b134', '#fff8e7'],
+  ['#c23b3b', '#ffd6c9', '#2b1a1a'],
+  ['#1d3557', '#a8dadc', '#f1faee'],
+  ['#2b2b2b', '#ff6fb5', '#ffffff'],
+]
+const STEPS = [
+  { id: 'idea', label: 'Idea' },
+  { id: 'budget', label: '€200 budget' },
+  { id: 'brand', label: 'Brand' },
+  { id: 'site', label: 'Website prompt' },
+  { id: 'pitch', label: '60-second pitch' },
+]
+
+const upd = (patch: Partial<BusinessState>) => setState((s) => ({ business: { ...s.business, ...patch } }))
+
+export default function Business() {
+  const b = useStore((s) => s.business)
+  const done = useStore((s) => s.done)
+  const [at, setAt] = useState(() => Math.max(0, STEPS.findIndex((s) => !done[`biz:${s.id}`])))
+  const nDone = STEPS.filter((s) => done[`biz:${s.id}`]).length
+
+  return (
+    <>
+      <PageHead kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <span className="hl">€200</span> business</>}>
+        <p style={{ maxWidth: 640 }}>
+          Picks up right where the workshop left off. Use AI as your co-founder to go from idea to pitch. Everything saves as you
+          go and becomes a TY portfolio piece.
+        </p>
+        <div className="row" style={{ gap: 6 }}>
+          {STEPS.map((s, i) => (
+            <button key={s.id} className={`btn-sm ${i === at ? '' : 'btn-ghost'}`} onClick={() => setAt(i)}>
+              {done[`biz:${s.id}`] ? '✓ ' : `${i + 1}. `}
+              {s.label}
+            </button>
+          ))}
+          <span className="pill">{nDone} of 5 done</span>
+        </div>
+      </PageHead>
+
+      <section className="wrap grid" style={{ marginTop: 24, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', alignItems: 'start' }}>
+        <div className="card stack" key={at} style={{ animation: 'pop .3s ease' }}>
+          {at === 0 && <Idea b={b} next={() => setAt(1)} />}
+          {at === 1 && <Budget b={b} next={() => setAt(2)} />}
+          {at === 2 && <Brand b={b} next={() => setAt(3)} />}
+          {at === 3 && <Site b={b} next={() => setAt(4)} />}
+          {at === 4 && <Pitch b={b} />}
+        </div>
+        <div style={{ position: 'sticky', top: 90 }}>
+          <PitchCard b={b} />
+        </div>
+      </section>
+    </>
+  )
+}
+
+const totalOf = (b: BusinessState) => b.budget.reduce((a, x) => a + x.amount, 0)
+const breakEven = (b: BusinessState) => (b.price > b.unitCost ? Math.ceil(totalOf(b) / (b.price - b.unitCost)) : Infinity)
+
+function Idea({ b, next }: { b: BusinessState; next: () => void }) {
+  const [spinning, setSpinning] = useState(false)
+  const spin = () => {
+    setSpinning(true)
+    let n = 0
+    const t = setInterval(() => {
+      upd({ idea: PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)], customer: CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)] })
+      if (++n > 12) {
+        clearInterval(t)
+        setSpinning(false)
+      }
+    }, 70)
+  }
+  const ok = b.idea.trim().length > 2 && b.customer.trim().length > 2
+  return (
+    <>
+      <h2>1. What will you sell, and to whom?</h2>
+      <p>Stuck? Spin the idea machine, then make the idea your own. The best businesses solve a real problem for a specific group.</p>
+      <button className="btn-lime" onClick={spin} disabled={spinning} style={{ alignSelf: 'start' }}>
+        {spinning ? 'Spinning…' : 'Spin the idea machine'}
+      </button>
+      <div>
+        <label htmlFor="idea">We will sell…</label>
+        <input id="idea" value={b.idea} onChange={(e) => upd({ idea: e.target.value })} placeholder="e.g. hand-poured candles" />
+      </div>
+      <div>
+        <label htmlFor="cust">…to</label>
+        <input id="cust" value={b.customer} onChange={(e) => upd({ customer: e.target.value })} placeholder="e.g. parents at the Christmas market" />
+      </div>
+      <div className="feedback good small">
+        <b>Your next prompt (your teacher can run it through the school-safe AI):</b> "We're TY students with €200. We want to sell {b.idea || '[your idea]'} to {b.customer || '[your customers]'}. List 5 problems these customers have that our product could solve. Keep each to one line. Don't suggest anything that needs a licence."
+      </div>
+      <button disabled={!ok} onClick={() => { complete('biz:idea', 40, '€200 project: chose an idea'); next() }}>Save idea →</button>
+    </>
+  )
+}
+
+function Budget({ b, next }: { b: BusinessState; next: () => void }) {
+  const total = totalOf(b)
+  const over = total > 200
+  const be = breakEven(b)
+  const setItem = (id: string, patch: Partial<{ label: string; amount: number }>) => upd({ budget: b.budget.map((x) => (x.id === id ? { ...x, ...patch } : x)) })
+  return (
+    <>
+      <h2>2. Spend your €200</h2>
+      <div className="card flat" style={{ background: over ? 'color-mix(in srgb, var(--bad) 12%, var(--panel))' : undefined }}>
+        <div className="row spread">
+          <b className="marker" style={{ fontSize: 34, color: over ? 'var(--bad)' : 'var(--purple-deep)' }}>€{total}</b>
+          <span className="small" style={{ fontWeight: 600 }}>{over ? `€${total - 200} over budget!` : `€${200 - total} left`}</span>
+        </div>
+        <div className="bar" style={{ height: 16 }}>
+          <i style={{ width: `${Math.min(100, (total / 200) * 100)}%`, background: over ? 'var(--bad)' : 'var(--lime)' }} />
+        </div>
+      </div>
+      {b.budget.map((x) => (
+        <div key={x.id} className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) 56px', gap: 10, alignItems: 'center' }}>
+          <input aria-label="Budget item" value={x.label} onChange={(e) => setItem(x.id, { label: e.target.value })} />
+          <input aria-label={`Amount for ${x.label}`} type="range" min={0} max={150} step={5} value={x.amount} onChange={(e) => setItem(x.id, { amount: +e.target.value })} style={{ padding: 0, border: 0, accentColor: '#6b3fd1' }} />
+          <b>€{x.amount}</b>
+        </div>
+      ))}
+      <button className="btn-ghost btn-sm" style={{ alignSelf: 'start' }} onClick={() => upd({ budget: [...b.budget, { id: String(Date.now()), label: 'New item', amount: 0 }] })}>
+        + Add item
+      </button>
+      <h3 style={{ marginTop: 8 }}>Will you make money?</h3>
+      <div className="grid g2">
+        <div>
+          <label htmlFor="price">Selling price per item (€)</label>
+          <input id="price" type="number" min={0} step={0.5} value={b.price} onChange={(e) => upd({ price: +e.target.value })} />
+        </div>
+        <div>
+          <label htmlFor="uc">Cost to make each one (€)</label>
+          <input id="uc" type="number" min={0} step={0.5} value={b.unitCost} onChange={(e) => upd({ unitCost: +e.target.value })} />
+        </div>
+      </div>
+      <div className="feedback good">
+        {Number.isFinite(be) ? (
+          <>You make <b>€{(b.price - b.unitCost).toFixed(2)}</b> on each sale. Sell <b>{be}</b> to get your €{total} back. Everything after that is profit.</>
+        ) : (
+          <>Your price is lower than your cost, so every sale loses money. Raise the price or find cheaper materials.</>
+        )}
+      </div>
+      <button disabled={over || total === 0 || !Number.isFinite(be)} onClick={() => { complete('biz:budget', 40, `€200 project: budget plan saved (€${total} of €200)`); next() }}>
+        Lock in budget →
+      </button>
+    </>
+  )
+}
+
+export function LogoMark({ b, size = 96 }: { b: BusinessState; size?: number }) {
+  const [c1, c2, c3] = PALETTES[b.palette]
+  const initials = (b.name || 'My Biz').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
+  const shapes = [
+    <circle key="c" cx="50" cy="50" r="46" fill={c1} />,
+    <rect key="r" x="4" y="4" width="92" height="92" rx="22" fill={c1} />,
+    <path key="h" d="M50 4 L92 28 L92 72 L50 96 L8 72 L8 28 Z" fill={c1} />,
+    <path key="b" d="M50 6 C80 6 94 22 94 50 C94 80 76 94 50 94 C22 94 6 78 6 50 C6 20 24 6 50 6 Z" fill={c1} transform="rotate(12 50 50)" />,
+  ]
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-label={`${b.name || 'Business'} logo`}>
+      {shapes[b.shape]}
+      <circle cx="74" cy="26" r="9" fill={c2} />
+      <text x="50" y="62" textAnchor="middle" fontSize="34" fontFamily="Permanent Marker, cursive" fill={c3}>
+        {initials}
+      </text>
+    </svg>
+  )
+}
+
+function Brand({ b, next }: { b: BusinessState; next: () => void }) {
+  const ok = b.name.trim().length > 1
+  return (
+    <>
+      <h2>3. Build your brand</h2>
+      <p>In the workshop, a pencil sketch became a brand. Here you set the rules an image AI will follow: name, line, colours and shape.</p>
+      <div className="grid g2">
+        <div>
+          <label htmlFor="bn">Business name</label>
+          <input id="bn" value={b.name} maxLength={24} onChange={(e) => upd({ name: e.target.value })} placeholder="Try the Prompt Gym challenge for ideas" />
+        </div>
+        <div>
+          <label htmlFor="tl">Tagline</label>
+          <input id="tl" value={b.tagline} maxLength={48} onChange={(e) => upd({ tagline: e.target.value })} placeholder="Short and memorable" />
+        </div>
+      </div>
+      <div>
+        <label>Colour palette</label>
+        <div className="row">
+          {PALETTES.map((p, i) => (
+            <button key={i} aria-label={`Palette ${i + 1}`} onClick={() => upd({ palette: i })} style={{ padding: 4, background: 'transparent', boxShadow: b.palette === i ? 'inset 0 0 0 3px var(--purple)' : 'inset 0 0 0 2px var(--line)', borderRadius: 14 }}>
+              {p.map((c) => (
+                <i key={c} style={{ width: 24, height: 32, background: c, display: 'inline-block', borderRadius: 6, border: '1px solid rgba(0,0,0,.1)' }} />
+              ))}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <label>Logo shape</label>
+        <div className="row">
+          {[0, 1, 2, 3].map((i) => (
+            <button key={i} aria-label={`Shape ${i + 1}`} onClick={() => upd({ shape: i })} style={{ padding: 4, background: 'transparent', boxShadow: b.shape === i ? 'inset 0 0 0 3px var(--purple)' : 'inset 0 0 0 2px var(--line)', borderRadius: 14 }}>
+              <LogoMark b={{ ...b, shape: i }} size={52} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <button disabled={!ok} onClick={() => { complete('biz:brand', 40, '€200 project: brand created'); next() }}>Save brand →</button>
+    </>
+  )
+}
+
+function Site({ b, next }: { b: BusinessState; next: () => void }) {
+  const [copied, setCopied] = useState(false)
+  const [c1, c2] = PALETTES[b.palette]
+  const prompt = `GOAL: Build a one-page website for "${b.name || 'our business'}", a student business selling ${b.idea || 'our product'}.
+
+RETURN FORMAT: A single page with a hero section showing the tagline "${b.tagline || '…'}", 3 product cards with prices (€${b.price.toFixed(2)} each), a short "Our story" section and an order form. Use ${c1} and ${c2} as the main colours.
+
+WARNINGS: No login, no online payments (we take cash at school), no stock photos of people. Keep all text under 150 words. Make it work well on phones.
+
+CONTEXT DUMP: We are Transition Year students in Ireland with a €200 budget. Our customers are ${b.customer || 'local people'}. We want it to feel friendly, local and trustworthy.`
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+  return (
+    <>
+      <h2>4. Your website prompt</h2>
+      <p>We wrote it with the four parts from Prompt Gym, using everything you've saved. Your teacher can paste it into a website builder like Lovable to generate your site.</p>
+      <pre className="card flat" style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, monospace', margin: 0 }}>{prompt}</pre>
+      <div className="row">
+        <button className="btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy prompt'}</button>
+        <button onClick={() => { complete('biz:site', 40, '€200 project: website prompt ready'); next() }}>Done →</button>
+      </div>
+      <p className="tiny muted" style={{ margin: 0 }}>Students under 16 don't sign up to outside AI tools. The teacher runs the builder, or it runs through the school-safe gateway.</p>
+    </>
+  )
+}
+
+function Pitch({ b }: { b: BusinessState }) {
+  const p = b.pitch
+  const set = (k: keyof typeof p, v: string) => upd({ pitch: { ...p, [k]: v } })
+  const text = [p.hook, p.problem, p.solution, p.ask].filter(Boolean).join(' ')
+  const words = text.split(/\s+/).filter(Boolean).length
+  const secs = Math.round((words / 150) * 60)
+  const [prompter, setPrompter] = useState(false)
+  const fields: [keyof typeof p, string, string][] = [
+    ['hook', 'Hook (grab them in 5 seconds)', 'Ever smelled the Wild Atlantic Way… in your bedroom?'],
+    ['problem', 'The problem', 'Christmas presents for parents are always the same boring stuff.'],
+    ['solution', 'Your solution', 'We hand-pour candles that smell like Irish places, for €6.'],
+    ['ask', 'The ask', 'Find us at the Christmas market on the 14th. First 20 get a free mini candle.'],
+  ]
+  return (
+    <>
+      <h2>5. Your 60-second pitch</h2>
+      {fields.map(([k, l, ph]) => (
+        <div key={k}>
+          <label htmlFor={`p-${k}`}>{l}</label>
+          <textarea id={`p-${k}`} rows={2} style={{ minHeight: 64 }} value={p[k]} placeholder={ph} onChange={(e) => set(k, e.target.value)} />
+        </div>
+      ))}
+      <div className="card flat">
+        <div className="row spread small" style={{ fontWeight: 600 }}>
+          <span>{words} words · about {secs} seconds out loud</span>
+          <span style={{ color: secs > 60 ? 'var(--bad)' : secs >= 40 ? 'var(--good)' : 'var(--muted)' }}>{secs > 60 ? 'Too long, cut it down' : secs >= 40 ? 'Perfect length' : 'Aim for 40 to 60 seconds'}</span>
+        </div>
+        <div className="bar" style={{ marginTop: 6 }}>
+          <i style={{ width: `${Math.min(100, (secs / 60) * 100)}%`, background: secs > 60 ? 'var(--bad)' : 'var(--lime)' }} />
+        </div>
+      </div>
+      <div className="row">
+        <button className="btn-ghost" disabled={words < 10} onClick={() => setPrompter(true)}>Practise with teleprompter</button>
+        <button disabled={secs < 20 || secs > 75} onClick={() => { complete('biz:pitch', 80, '€200 project: pitch finished'); award('founder', 'Founder') }}>
+          Finish my pitch
+        </button>
+      </div>
+      {prompter && <Teleprompter text={text} close={() => setPrompter(false)} />}
+    </>
+  )
+}
+
+function Teleprompter({ text, close }: { text: string; close: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [t, setT] = useState(0)
+  useEffect(() => {
+    const start = performance.now()
+    let raf = 0
+    const loop = (now: number) => {
+      const el = box.current
+      const s = (now - start) / 1000
+      setT(s)
+      if (el) el.scrollTop = (s / 60) * (el.scrollHeight - el.clientHeight) * 1.05
+      if (s < 63) raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return (
+    <div className="cover" role="dialog" aria-label="Teleprompter">
+      <div className="row spread" style={{ padding: 16 }}>
+        <span className="marker" style={{ fontSize: 28, color: t > 60 ? '#ff8a80' : 'var(--lime)' }}>{Math.max(0, 60 - Math.floor(t))}s</span>
+        <button className="btn-lime" onClick={close}>Close</button>
+      </div>
+      <div ref={box} style={{ overflow: 'hidden', padding: '30vh clamp(20px, 8vw, 120px)', fontSize: 'clamp(28px, 4.5vw, 52px)', lineHeight: 1.4, fontWeight: 600 }}>
+        {text}
+        <div style={{ height: '40vh' }} />
+      </div>
+      <div />
+    </div>
+  )
+}
+
+function PitchCard({ b }: { b: BusinessState }) {
+  const [c1, c2, c3] = PALETTES[b.palette]
+  const be = breakEven(b)
+  return (
+    <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      <div style={{ background: c1, color: c3, padding: 24, display: 'flex', gap: 16, alignItems: 'center' }}>
+        <div style={{ background: '#fff', borderRadius: 20, padding: 6, flex: 'none' }}>
+          <LogoMark b={b} size={84} />
+        </div>
+        <div>
+          <h2 style={{ margin: 0, color: c3 }}>{b.name || 'Your business'}</h2>
+          <p style={{ margin: 0, opacity: 0.9 }}>{b.tagline || 'Your tagline goes here'}</p>
+        </div>
+      </div>
+      <div style={{ padding: 20 }} className="stack">
+        <p className="pill" style={{ background: c2, color: '#22113f' }}>Live pitch card</p>
+        <p>
+          <b>What:</b> {b.idea || '…'}
+          <br />
+          <b>For:</b> {b.customer || '…'}
+        </p>
+        <div className="grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, textAlign: 'center' }}>
+          <Fig n={`€${totalOf(b)}`} l="startup spend" />
+          <Fig n={`€${b.price.toFixed(2)}`} l="price" />
+          <Fig n={Number.isFinite(be) ? String(be) : '—'} l="sales to break even" />
+        </div>
+        {b.pitch.hook && <blockquote style={{ margin: 0, padding: '10px 14px', borderLeft: `4px solid ${c1}`, background: 'var(--panel2)', borderRadius: 8, fontStyle: 'italic' }}>"{b.pitch.hook}"</blockquote>}
+        <p className="tiny muted" style={{ margin: 0 }}>This card goes into the student's TY portfolio export.</p>
+      </div>
+    </div>
+  )
+}
+
+function Fig({ n, l }: { n: string; l: string }) {
+  return (
+    <div style={{ background: 'var(--panel2)', borderRadius: 12, padding: '10px 4px' }}>
+      <div className="marker" style={{ fontSize: 24 }}>{n}</div>
+      <div className="tiny muted">{l}</div>
+    </div>
+  )
+}

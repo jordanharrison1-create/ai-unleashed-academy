@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import { PageHead } from '../components/ui'
+import { PULSE } from '../data/content'
+import { complete } from '../store'
+
+export default function Pulse() {
+  const [ans, setAns] = useState<Record<number, number>>({})
+  const score = PULSE.quiz.filter((q, i) => ans[i] === q.c).length
+  const all = Object.keys(ans).length === PULSE.quiz.length
+
+  const pick = (qi: number, ai: number) => {
+    if (qi in ans) return
+    const next = { ...ans, [qi]: ai }
+    setAns(next)
+    if (Object.keys(next).length === PULSE.quiz.length) complete('pulse:sample', 45, 'AI Pulse: finished the quiz')
+  }
+
+  return (
+    <>
+      <PageHead kicker={`AI Pulse · ${PULSE.month}`} title={PULSE.title} mood="wow">
+        <p className="pill lime">Links to {PULSE.fundamental}</p>
+      </PageHead>
+      <section className="wrap grid g2" style={{ marginTop: 24, alignItems: 'start' }}>
+        <div className="stack">
+          <div className="card">
+            <h2>3-minute explainer</h2>
+            {PULSE.explainer.map((p) => (
+              <p key={p} style={{ fontSize: 17 }}>{p}</p>
+            ))}
+          </div>
+          <div className="card lime">
+            <h2>So what for me?</h2>
+            <p style={{ fontSize: 17 }}>{PULSE.soWhat}</p>
+            <p style={{ fontSize: 17, margin: 0 }}><b>Do this:</b> {PULSE.tip}</p>
+          </div>
+          <div className="card deep">
+            <p className="pill" style={{ background: 'rgba(255,255,255,.15)', color: '#fff' }}>5-minute class starter</p>
+            <p className="marker" style={{ fontSize: 26, marginTop: 10, lineHeight: 1.25 }}>{PULSE.starter}</p>
+            <p className="small" style={{ color: '#c9b4ff', margin: 0 }}>Any subject teacher can open a class with this.</p>
+          </div>
+        </div>
+        <div className="card stack">
+          <h2>Quick quiz</h2>
+          {PULSE.quiz.map((q, qi) => (
+            <div key={qi} className="stack" style={{ marginTop: 8 }}>
+              <b>{qi + 1}. {q.q}</b>
+              {q.a.map((a, ai) => (
+                <button key={ai} className={`choice ${qi in ans ? (ai === q.c ? 'right' : ans[qi] === ai ? 'wrong' : '') : ''}`} disabled={qi in ans} onClick={() => pick(qi, ai)}>
+                  {a}
+                </button>
+              ))}
+            </div>
+          ))}
+          {all && <div className={`feedback ${score === 3 ? 'good' : 'bad'}`}><b>{score} out of 3.</b> Your score goes on the class leaderboard.</div>}
+          <p className="tiny muted" style={{ margin: 0 }}>
+            Sample drop for the prototype. In the pilot a new drop goes live on the first Monday of each school month, drafted from a news brief and approved by AI Unleashed before it publishes.
+          </p>
+        </div>
+      </section>
+    </>
+  )
+}

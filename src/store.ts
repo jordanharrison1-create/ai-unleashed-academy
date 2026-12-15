@@ -1,0 +1,168 @@
+import { useSyncExternalStore } from 'react'
+
+// Prototype state lives in the browser (localStorage). In the hosted pilot this
+// moves to an EU-hosted backend keyed by school sign-in (see BUILD_BRIEF.md).
+
+export type Role = 'student' | 'teacher'
+
+export type BusinessState = {
+  idea: string
+  customer: string
+  budget: { id: string; label: string; amount: number }[]
+  price: number
+  unitCost: number
+  name: string
+  tagline: string
+  palette: number
+  shape: number
+  pitch: { hook: string; problem: string; solution: string; ask: string }
+}
+
+export type State = {
+  role: Role | null
+  name: string
+  xp: number
+  badges: string[]
+  done: Record<string, boolean>
+  streakDays: string[]
+  aiOrReal: { day: string; answers: Record<string, boolean> }
+  business: BusinessState
+  toggles: Record<string, boolean>
+  log: { t: number; who: string; text: string }[]
+}
+
+const KEY = 'aiu-academy-v1'
+
+export const defaultBusiness: BusinessState = {
+  idea: '',
+  customer: '',
+  budget: [
+    { id: 'stock', label: 'Materials and stock', amount: 90 },
+    { id: 'brand', label: 'Printing, stickers and packaging', amount: 40 },
+    { id: 'promo', label: 'Promotion (posters, a stall)', amount: 30 },
+    { id: 'spare', label: 'Emergency fund', amount: 20 },
+  ],
+  price: 6,
+  unitCost: 2.5,
+  name: '',
+  tagline: '',
+  palette: 0,
+  shape: 0,
+  pitch: { hook: '', problem: '', solution: '', ask: '' },
+}
+
+const initial: State = {
+  role: null,
+  name: '',
+  xp: 0,
+  badges: [],
+  done: {},
+  streakDays: [],
+  aiOrReal: { day: '', answers: {} },
+  business: defaultBusiness,
+  toggles: { coach: true, camera: true, liveAI: false, leaderboard: true },
+  log: [],
+}
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) return { ...initial, ...JSON.parse(raw) }
+  } catch {
+    /* storage can be unavailable in sandboxed previews */
+  }
+  return initial
+}
+
+let state: State = load()
+const subs = new Set<() => void>()
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    /* ignore */
+  }
+}
+
+export function setState(fn: (s: State) => Partial<State>) {
+  state = { ...state, ...fn(state) }
+  save()
+  subs.forEach((f) => f())
+}
+
+export function useStore<T>(sel: (s: State) => T): T {
+  return useSyncExternalStore(
+    (cb) => {
+      subs.add(cb)
+      return () => subs.delete(cb)
+    },
+    () => sel(state),
+  )
+}
+
+export const getState = () => state
+
+export function today() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+// ---- toasts (XP pops, badge unlocks) ----
+export type Toast = { id: number; kind: 'xp' | 'badge'; text: string }
+let toasts: Toast[] = []
+const toastSubs = new Set<() => void>()
+export function useToasts() {
+  return useSyncExternalStore(
+    (cb) => {
+      toastSubs.add(cb)
+      return () => toastSubs.delete(cb)
+    },
+    () => toasts,
+  )
+}
+function pushToast(t: Omit<Toast, 'id'>) {
+  const id = Date.now() + Math.random()
+  toasts = [...toasts, { ...t, id }]
+  toastSubs.forEach((f) => f())
+  setTimeout(() => {
+    toasts = toasts.filter((x) => x.id !== id)
+    toastSubs.forEach((f) => f())
+  }, 3200)
+}
+
+export function logActivity(text: string) {
+  setState((s) => ({ log: [{ t: Date.now(), who: s.name || 'You', text }, ...s.log].slice(0, 60) }))
+}
+
+/** Mark a step complete once and award XP for it. Returns true the first time. */
+export function complete(stepId: string, xp: number, note?: string) {
+  if (state.done[stepId]) return false
+  const day = today()
+  setState((s) => ({
+    done: { ...s.done, [stepId]: true },
+    xp: s.xp + xp,
+    streakDays: s.streakDays.includes(day) ? s.streakDays : [...s.streakDays, day],
+  }))
+  pushToast({ kind: 'xp', text: `+${xp} XP${note ? ` · ${note}` : ''}` })
+  if (note) logActivity(note)
+  return true
+}
+
+export function award(badgeId: string, label: string) {
+  if (state.badges.includes(badgeId)) return
+  setState((s) => ({ badges: [...s.badges, badgeId] }))
+  pushToast({ kind: 'badge', text: `Badge unlocked: ${label}` })
+  logActivity(`Earned the ${label} badge`)
+}
+
+export function level(xp: number) {
+  const lvl = Math.floor(xp / 250) + 1
+  return { lvl, into: xp % 250, need: 250 }
+}
+
+export function resetAll() {
+  state = initial
+  save()
+  subs.forEach((f) => f())
+}
