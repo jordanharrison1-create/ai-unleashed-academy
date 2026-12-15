@@ -148,6 +148,7 @@ export default function AiOrReal() {
             </div>
           )}
         </div>
+        <ScamCall />
         <div className="card" style={{ marginTop: 24 }}>
           <div className="row spread">
             <div>
@@ -169,5 +170,86 @@ export default function AiOrReal() {
         </p>
       </section>
     </>
+  )
+}
+
+type ScamNode = { say: string; who?: string; opts: { t: string; to?: string; end?: 'good' | 'bad'; why: string }[] }
+const SCAM: Record<string, ScamNode> = {
+  start: {
+    who: 'Unknown number · 19:04',
+    say: "Hi love, it's Mam. I've lost my phone and my card, I'm stuck in town. Can you send me €150 on Revolut? I'll explain later. Please hurry.",
+    opts: [
+      { t: "Send it. It's definitely her voice.", end: 'bad', why: 'Voice-cloning tools can copy a voice from a few seconds of audio, like a video posted online. A familiar voice is no longer proof.' },
+      { t: 'Ask something only Mam would know', to: 'test', why: 'Good instinct. A question a stranger could not answer from social media is a strong test.' },
+      { t: "Hang up and ring Mam's usual number", end: 'good', why: 'The best move. Scammers can fake a voice, but they cannot answer when you ring the real person on the number you already have.' },
+    ],
+  },
+  test: {
+    who: 'Unknown number · 19:05',
+    say: "Love, I'm too stressed for games! Please, I just need it now, don't tell your dad.",
+    opts: [
+      { t: 'Send half, just to be safe', end: 'bad', why: 'Any money sent is lost. Dodging the question, pressure and secrecy are three red flags in one message.' },
+      { t: "Hang up and ring Mam's usual number", end: 'good', why: 'Exactly. They dodged the question and added pressure and secrecy. Ringing the real number settles it.' },
+    ],
+  },
+}
+const FLAGS = ['A new or unknown number', 'Urgency: "please hurry"', 'Money, by an unusual method', 'Secrecy: "don\'t tell anyone"', 'Dodging a simple question']
+
+function ScamCall() {
+  const done = useStore((s) => !!s.done['aor:scam'])
+  const [at, setAt] = useState('start')
+  const [end, setEnd] = useState<{ kind: 'good' | 'bad'; why: string } | null>(null)
+  const [note, setNote] = useState('')
+  const node = SCAM[at]
+  const reset = () => { setAt('start'); setEnd(null); setNote('') }
+  return (
+    <div className="card" style={{ marginTop: 24 }}>
+      <div className="row spread">
+        <div>
+          <div className="label">Scam call simulator</div>
+          <h2 style={{ marginTop: 8, marginBottom: 4 }}>Is it really Mam?</h2>
+        </div>
+        <span className="pill">{done ? 'Done ✓' : '+30 XP'}</span>
+      </div>
+      <p className="muted small">AI can now clone a voice. Play the call and decide what to do.</p>
+      <div className="grid g2" style={{ alignItems: 'start', marginTop: 12 }}>
+        <div style={{ justifySelf: 'center', width: 'min(300px, 100%)', borderRadius: 34, border: '8px solid #15121f', background: 'linear-gradient(180deg, #2a1d52, #15121f)', color: '#f4efff', padding: 18, minHeight: 330 }}>
+          <div className="tiny" style={{ opacity: 0.7, textAlign: 'center' }}>{node.who}</div>
+          <div style={{ display: 'grid', placeItems: 'center', margin: '14px 0' }}>
+            <div className={end ? '' : 'pulse-ring'} style={{ width: 64, height: 64, borderRadius: 99, background: '#7b3fe4', display: 'grid', placeItems: 'center', fontSize: 26 }} aria-hidden="true">📞</div>
+          </div>
+          <div key={at} style={{ background: 'rgba(255,255,255,.1)', borderRadius: 16, padding: 14, fontSize: 15, animation: 'rise .4s ease both' }}>
+            "{node.say}"
+          </div>
+          {note && <p className="tiny" style={{ marginTop: 10, color: '#d8f65a' }}>{note}</p>}
+        </div>
+        <div className="stack">
+          {!end &&
+            node.opts.map((o) => (
+              <button key={o.t} className="choice" style={{ display: 'block', width: '100%', textAlign: 'left' }} onClick={() => {
+                if (o.end) {
+                  setEnd({ kind: o.end, why: o.why })
+                  if (o.end === 'good' && !done) complete('aor:scam', 30, 'Scam spotted')
+                } else if (o.to) { setNote(o.why); setAt(o.to) }
+              }}>
+                {o.t}
+              </button>
+            ))}
+          {end && (
+            <>
+              <div className={`feedback ${end.kind}`}><b>{end.kind === 'good' ? 'Scam avoided. ' : 'You got scammed. '}</b>{end.why}</div>
+              <div className="card lime" style={{ padding: 16 }}>
+                <div className="label">Red flags in this call</div>
+                <ul className="small" style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                  {FLAGS.map((f) => <li key={f}>{f}</li>)}
+                </ul>
+                <p className="small" style={{ margin: '10px 0 0' }}><b>Family tip:</b> agree a safe word at home that you'd never post online.</p>
+              </div>
+              <button className="btn-sm btn-ghost" onClick={reset}>Play again</button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
