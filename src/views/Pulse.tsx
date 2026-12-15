@@ -65,6 +65,8 @@ function PulseDrop({ i }: { i: number }) {
             <p className="small" style={{ color: 'var(--soft)', margin: 0 }}>Any subject teacher can open a class with this.</p>
           </div>
         </div>
+        <div className="stack">
+        <Poll key={PULSE.id} id={PULSE.id} poll={PULSE.poll} />
         <div className="card stack">
           <h2>Quick quiz</h2>
           {PULSE.quiz.map((q, qi) => (
@@ -77,12 +79,46 @@ function PulseDrop({ i }: { i: number }) {
               ))}
             </div>
           ))}
+          {all && PULSE.id === 'sample' && <a className="btn btn-sm" href="#ai-or-real" style={{ alignSelf: 'flex-start' }}>Now play the scam call simulator →</a>}
           {all && <div className={`feedback ${score === 3 ? 'good' : 'bad'}`}><b>{score} out of 3.</b> Your score goes on the class leaderboard.</div>}
           <p className="tiny muted" style={{ margin: 0 }}>
             Each drop is drafted from a news brief and approved by AI Unleashed before it publishes.
           </p>
         </div>
+        </div>
       </section>
     </>
+  )
+}
+
+function Poll({ id, poll }: { id: string; poll: { q: string; opts: string[]; sample: number[] } }) {
+  const [vote, setVote] = useState<number | null>(() => {
+    const v = localStorage.getItem(`aiu-poll-${id}`)
+    return v === null ? null : +v
+  })
+  const counts = poll.sample.map((n, i) => n + (vote === i ? 1 : 0))
+  const total = counts.reduce((a, b) => a + b, 0)
+  const cast = (i: number) => {
+    setVote(i)
+    try { localStorage.setItem(`aiu-poll-${id}`, String(i)) } catch { /* ignore */ }
+  }
+  return (
+    <div className="card lav stack">
+      <div className="row spread"><div className="label">Class poll</div><span className="tiny muted">No right answer</span></div>
+      <b style={{ fontSize: 18 }}>{poll.q}</b>
+      {poll.opts.map((o, i) =>
+        vote === null ? (
+          <button key={o} className="choice" style={{ display: 'block', width: '100%', textAlign: 'left' }} onClick={() => cast(i)}>{o}</button>
+        ) : (
+          <div key={o}>
+            <div className="row spread small"><span style={{ fontWeight: vote === i ? 800 : 500 }}>{o}{vote === i ? ' · you' : ''}</span><b>{Math.round((counts[i] / total) * 100)}%</b></div>
+            <div style={{ height: 12, borderRadius: 99, background: 'rgba(21,18,31,.1)', overflow: 'hidden', marginTop: 4 }}>
+              <div style={{ height: '100%', width: `${(counts[i] / total) * 100}%`, background: vote === i ? '#7b3fe4' : '#b9a3ef', borderRadius: 99, transition: 'width .8s cubic-bezier(.2,.8,.2,1)', transformOrigin: 'left', animation: 'barin .8s cubic-bezier(.2,.8,.2,1) both' }} />
+            </div>
+          </div>
+        ),
+      )}
+      {vote !== null && <p className="tiny muted" style={{ margin: 0 }}>{total} votes, sample class plus you. Your teacher sees the class result, never who voted what.</p>}
+    </div>
   )
 }

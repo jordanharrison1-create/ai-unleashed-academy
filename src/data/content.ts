@@ -260,6 +260,7 @@ export const PULSE = {
   ],
   soWhat:
     'Anything you post with your voice in it could be used to copy you. You don\'t need to panic, but you do need a plan.',
+  poll: { q: 'Does your family have a safe word?', opts: ['Yes', 'No, but we will now', 'No, and we don\'t need one'], sample: [3, 15, 6] },
   starter: 'If someone rang you sounding exactly like your mam or dad, how would you check it was really them?',
   tip: 'Agree a family "safe word" that only you know. If a call feels urgent and strange, hang up and ring back on the number you already have.',
   quiz: [
@@ -283,6 +284,7 @@ export const PULSE_ARCHIVE: PulseDrop[] = [
       'These apps are businesses. Many are designed to keep you chatting as long as possible, and what you tell them may be stored.',
     ],
     soWhat: 'Chatting to an AI can be fun, or useful practice for a hard conversation. It is not a replacement for people who actually know you.',
+    poll: { q: 'Have you ever chatted to an AI just for company?', opts: ['Yes, often', 'Once or twice', 'Never'], sample: [4, 9, 11] },
     starter: 'Would you tell a secret to a chatbot? What might happen to it?',
     tip: 'Never share private details with a chatbot. If an app starts to feel like something you need, take a break and talk to someone real. Childline is free on 1800 66 66 66.',
     quiz: [
@@ -302,6 +304,7 @@ export const PULSE_ARCHIVE: PulseDrop[] = [
       'A text question uses very little energy. AI images use more, and AI video uses far more. Billions of uses add up.',
     ],
     soWhat: 'Using AI is not wrong, but choosing the right tool matters. You would not boil a kettle to warm one spoon of water.',
+    poll: { q: 'Should Ireland build more data centres?', opts: ['Yes, for jobs', 'Only with clean power', 'No'], sample: [5, 14, 5] },
     starter: 'Should Ireland build more data centres? Who wins and who pays?',
     tip: 'Use a search engine for simple facts, a chatbot when you need explaining, and save AI video for when it really counts.',
     quiz: [
@@ -321,6 +324,7 @@ export const PULSE_ARCHIVE: PulseDrop[] = [
       'Used badly, it writes the part you are being marked on, and that can cost you every mark for the component.',
     ],
     soWhat: 'The question is not "can I use AI?" but "is AI helping me learn, or doing the part I am marked on?"',
+    poll: { q: 'Is it OK to use AI to make flashcards for your exams?', opts: ['Yes', 'Only if I check them', 'No'], sample: [7, 15, 2] },
     starter: 'Name one way AI could help you revise tonight without writing anything for you.',
     tip: 'Ask a chatbot to quiz you on a topic, one question at a time, and not to give the answer until you try. Log anything you use for coursework in your AI Use Log.',
     quiz: [
