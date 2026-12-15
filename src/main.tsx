@@ -4,6 +4,7 @@ import './styles.css'
 import { Icon, Mark, Toasts, Wordmark, XPChip } from './components/ui'
 import { useStore } from './store'
 import { Flame, GameLayer } from './components/game'
+import { SettingsButton, useApplySettings } from './components/settings'
 import Welcome from './views/Welcome'
 import StudentHome from './views/StudentHome'
 import Modules from './views/Modules'
@@ -18,6 +19,8 @@ import Teacher from './views/Teacher'
 import Pulse from './views/Pulse'
 import AiLog from './views/AiLog'
 import BiasDetective from './views/BiasDetective'
+import Glossary from './views/Glossary'
+import Portfolio from './views/Portfolio'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -41,10 +44,11 @@ const STUDENT_NAV: [string, string][] = [
   ['ai-or-real', 'AI or Real?'],
   ['business', '€200 Project'],
   ['pulse', 'AI Pulse'],
+  ['portfolio', 'Portfolio'],
 ]
 
-const TAB_ICON: Record<string, string> = { home: 'spark', teacher: 'users', modules: 'build', 'ai-or-real': 'spotter', business: 'founder', pulse: 'bolt' }
-const TAB_SHORT: Record<string, string> = { home: 'Home', teacher: 'Class', 'ai-or-real': 'AI or Real', business: '€200', pulse: 'Pulse' }
+const TAB_ICON: Record<string, string> = { home: 'spark', teacher: 'users', modules: 'build', 'ai-or-real': 'spotter', business: 'founder', pulse: 'bolt', portfolio: 'users' }
+const TAB_SHORT: Record<string, string> = { home: 'Home', teacher: 'Class', 'ai-or-real': 'AI or Real', business: '€200', pulse: 'Pulse', portfolio: 'Me' }
 
 function Shell({ route, children }: { route: string; children: ReactNode }) {
   const role = useStore((s) => s.role)
@@ -65,8 +69,14 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
               </a>
             ))}
           </nav>
+          {role === 'teacher' && (
+            <div style={{ marginLeft: 'auto' }}>
+              <SettingsButton />
+            </div>
+          )}
           {role === 'student' && (
             <div className="row" style={{ gap: 8, flexWrap: 'nowrap', marginLeft: 'auto' }}>
+              <SettingsButton />
               <Flame />
               <XPChip />
             </div>
@@ -105,6 +115,7 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
 }
 
 function App() {
+  useApplySettings()
   const route = useRoute()
   const role = useStore((s) => s.role)
   if (!role || route === 'welcome')
@@ -128,6 +139,8 @@ function App() {
     pulse: <Pulse />,
     'ai-log': <AiLog />,
     'bias-detective': <BiasDetective />,
+    glossary: <Glossary />,
+    portfolio: <Portfolio />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback

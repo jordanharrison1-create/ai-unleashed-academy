@@ -308,3 +308,44 @@ export const VIDEOS = {
   pulse: { title: 'This month in AI', mins: '3 min', brief: 'Monthly news drop: Jordan covers one big story, what it means for students, and sets the quiz. Filmed each month.' },
   teacher: { title: 'Teacher walkthrough', mins: '3 min', brief: 'Screen recording of the dashboard: class code, heatmap, nudges, safety switches and launching cover mode.' },
 } satisfies Record<string, { title: string; mins: string; brief: string; src?: string }>
+
+/** Framework coverage per module. U = UNESCO student AI competencies; E = EU-OECD AI Literacy Framework domains; P = PISA 2029 MAIL. */
+export const FRAMEWORKS = {
+  U: ['Human-centred mindset', 'Ethics of AI', 'AI techniques and applications', 'AI system design'],
+  E: ['Engaging with AI', 'Creating with AI', 'Managing AI', 'Designing AI'],
+}
+export const COVERAGE: Record<number, { u: number[]; e: number[]; pisa: boolean }> = {
+  0: { u: [0, 2], e: [0, 1], pisa: true },
+  1: { u: [0, 2], e: [0], pisa: false },
+  2: { u: [2, 3], e: [3], pisa: false },
+  3: { u: [2], e: [0, 3], pisa: true },
+  4: { u: [0, 2], e: [1, 2], pisa: false },
+  5: { u: [1, 2], e: [0, 2], pisa: true },
+  6: { u: [1], e: [0], pisa: true },
+  7: { u: [1, 3], e: [2, 3], pisa: true },
+  8: { u: [0, 1], e: [0, 2], pisa: false },
+  9: { u: [2, 3], e: [1, 3], pisa: false },
+  10: { u: [0, 1], e: [2], pisa: true },
+}
+
+/** Glossary. Irish terms are a first draft and need checking on téarma.ie by a fluent teacher. */
+export const GLOSSARY: { en: string; ga?: string; def: string; route?: string }[] = [
+  { en: 'Artificial intelligence (AI)', ga: 'intleacht shaorga', def: 'Computer systems that learn patterns from data and use them to make predictions, decisions or new content.', route: 'launch' },
+  { en: 'Algorithm', ga: 'algartam', def: 'A set of step-by-step instructions a computer follows. Not all algorithms are AI.' },
+  { en: 'Data', ga: 'sonraí', def: 'The examples an AI learns from: text, images, numbers, sounds.' },
+  { en: 'Training data', ga: 'sonraí oiliúna', def: 'The examples used to teach a model. A model is only as good, and as fair, as its training data.', route: 'build-a-brain' },
+  { en: 'Model', ga: 'samhail', def: 'What an AI becomes after training: a set of learned patterns it uses to make predictions.', route: 'build-a-brain' },
+  { en: 'Machine learning', def: 'Teaching computers with examples instead of writing every rule by hand.', route: 'build-a-brain' },
+  { en: 'Large language model (LLM)', def: 'A model trained on huge amounts of text to predict the next word. ChatGPT, Gemini, Copilot and Claude are built on LLMs.', route: 'language-model' },
+  { en: 'Chatbot', ga: 'bota comhrá', def: 'A program you talk to in everyday language. Modern chatbots are powered by LLMs.', route: 'language-model' },
+  { en: 'Prompt', def: 'What you type to an AI. Strong prompts have a Goal, a Return Format, Warnings and a Context Dump.', route: 'prompt-gym' },
+  { en: 'Temperature', def: 'A setting that controls how adventurous a language model is. Low is safe and repetitive; high is creative and riskier.', route: 'language-model' },
+  { en: 'Hallucination', def: 'When an AI states something false with confidence, like a made-up date or a book that does not exist.', route: 'hallucination-hunt' },
+  { en: 'Bias', ga: 'claonadh', def: 'When an AI treats some people or groups unfairly, usually because of patterns in its training data.', route: 'bias-detective' },
+  { en: 'Proxy', def: 'A piece of data that secretly stands in for another, like a club that reveals which school you went to.', route: 'bias-detective' },
+  { en: 'Deepfake', def: 'A realistic fake image, video or voice made with AI.', route: 'ai-or-real' },
+  { en: 'Generative AI', def: 'AI that creates new content: text, images, music, video or code.', route: 'launch' },
+  { en: 'AI acknowledgement', def: 'A statement and references showing exactly how you used AI in a piece of work. Required for Leaving Cert coursework.', route: 'ai-log' },
+  { en: 'Classifier', def: 'A model that sorts things into groups, like "cat" or "dog", or "spam" or "not spam".', route: 'build-a-brain' },
+  { en: 'Digital age of consent', def: 'In Ireland, 16. Under that age, online services need a parent\'s consent to process your data. One reason the Academy needs no student AI accounts.' },
+]

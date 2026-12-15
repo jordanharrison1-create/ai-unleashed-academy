@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CountUp, Icon, Mark, NeuralField, Reveal, Ring, Tilt, VideoSlot } from '../components/ui'
-import { ACTIVITIES, ALIGNMENT, ALL_BADGES, DEMO_CLASS, DEMO_LOG, ENGAGEMENT, MISCONCEPTIONS, SCHEME, SKILLS, VIDEOS, type Student } from '../data/content'
+import { ACTIVITIES, ALIGNMENT, ALL_BADGES, COVERAGE, FRAMEWORKS, MODULES, DEMO_CLASS, DEMO_LOG, ENGAGEMENT, MISCONCEPTIONS, SCHEME, SKILLS, VIDEOS, type Student } from '../data/content'
 import { LESSONS, type Lesson } from '../data/lessons'
 import { setState, today, useStore, type State } from '../store'
 import { LogoMark } from './Business'
@@ -269,6 +269,7 @@ export default function Teacher() {
               </div>
             ))}
           </div>
+          <Coverage />
         </Reveal>
       </section>
 
@@ -474,6 +475,61 @@ function CoverMode({ lesson, close }: { lesson: Lesson; close: () => void }) {
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+function Coverage() {
+  const cols = [...FRAMEWORKS.U.map((t) => ({ t, g: 'UNESCO' })), ...FRAMEWORKS.E.map((t) => ({ t, g: 'EU-OECD' })), { t: 'Media and AI literacy', g: 'PISA 2029' }]
+  const has = (n: number, c: number) => {
+    const v = COVERAGE[n]
+    if (!v) return false
+    return c < 4 ? v.u.includes(c) : c < 8 ? v.e.includes(c - 4) : v.pisa
+  }
+  const totals = cols.map((_, c) => MODULES.filter((m) => has(m.n, c)).length)
+  return (
+    <div style={{ marginTop: 28 }}>
+      <div className="row spread">
+        <h3 style={{ margin: 0 }}>Framework coverage, module by module</h3>
+        <span className="tiny muted">Every column covered by at least two modules</span>
+      </div>
+      <div className="scroll" style={{ marginTop: 12 }}>
+        <table style={{ minWidth: 860 }}>
+          <thead>
+            <tr>
+              <th>Module</th>
+              {cols.map((c) => (
+                <th key={c.t} style={{ fontSize: 11.5, lineHeight: 1.25, verticalAlign: 'bottom' }}>
+                  <span className="pill" style={{ fontSize: 10, padding: '2px 7px', marginBottom: 4, background: c.g === 'UNESCO' ? 'var(--lav)' : c.g === 'EU-OECD' ? 'var(--sky)' : 'var(--peach)' }}>{c.g}</span>
+                  <br />
+                  {c.t}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {MODULES.map((m) => (
+              <tr key={m.n}>
+                <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                  {m.n}. {m.title}
+                </td>
+                {cols.map((c, ci) => (
+                  <td key={c.t} style={{ textAlign: 'center' }}>
+                    {has(m.n, ci) ? <span style={{ display: 'inline-block', width: 16, height: 16, borderRadius: 5, background: ci < 4 ? 'var(--purple)' : ci < 8 ? '#2f7fd8' : '#e0603f' }} aria-label="covered" /> : <span style={{ color: 'var(--line)' }}>·</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+            <tr>
+              <td style={{ fontWeight: 800 }}>Modules covering it</td>
+              {totals.map((t, i) => (
+                <td key={i} style={{ textAlign: 'center', fontWeight: 800 }}>{t}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="tiny muted" style={{ marginTop: 8 }}>Mapped against the UNESCO AI competency framework for students, the EU-OECD AI Literacy Framework (2026) and the draft PISA 2029 Media and AI Literacy domain. It also supports the Department of Education's Guidance on AI in Schools (2025).</p>
     </div>
   )
 }

@@ -23,7 +23,7 @@ export function Flame() {
   const days = useStore((s) => s.streakDays)
   const n = streak(days)
   return (
-    <span className="flame" title={n ? `${n}-day streak. Earn XP today to keep it going.` : 'Earn XP today to start a streak'} style={n ? undefined : { filter: 'grayscale(1)', opacity: 0.6 }}>
+    <span className="flame" title={n ? `${n} school-day streak. Weekends don't count, and one missed school day a week is covered by a free streak freeze.` : 'Earn XP on a school day to start a streak'} style={n ? undefined : { filter: 'grayscale(1)', opacity: 0.6 }}>
       <FlameIcon /> {n}
     </span>
   )
@@ -229,5 +229,39 @@ export function GameLayer() {
       </div>
     </div>,
     document.body,
+  )
+}
+
+/** Co-op goal: the whole class pushes toward one weekly target. Competition plus collaboration beats competition alone. */
+export function ClassQuest() {
+  const xp = useStore((s) => s.xp)
+  const name = useStore((s) => s.name)
+  const others = DEMO_CLASS.slice(0, 23).reduce((a, c, i) => a + Math.round(c.aor * 2.1 + ((i * 53) % 120)), 0)
+  const goal = 6000
+  const total = others + xp
+  const pct = Math.min(1, total / goal)
+  const mine = Math.min(1, xp / goal)
+  const won = total >= goal
+  return (
+    <div className="card navy on-navy" style={{ overflow: 'hidden', position: 'relative' }}>
+      <div className="row spread" style={{ alignItems: 'flex-start' }}>
+        <div>
+          <div className="label">Class quest · this week</div>
+          <h2 style={{ marginTop: 10, marginBottom: 6, color: '#fff' }}>{won ? 'Unlocked: Deepfake Lab preview!' : 'Unlock the Deepfake Lab preview'}</h2>
+          <p className="muted small" style={{ margin: 0 }}>Everyone's XP counts. Reach {goal.toLocaleString('en-IE')} XP together before Friday.</p>
+        </div>
+        <Icon id={won ? 'check' : 'users'} size={34} style={{ color: 'var(--lime)' }} />
+      </div>
+      <div style={{ position: 'relative', height: 22, borderRadius: 99, background: 'rgba(255,255,255,.12)', marginTop: 18, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', inset: 0, width: `${pct * 100}%`, background: 'linear-gradient(90deg, #a77bff, #7b3fe4)', borderRadius: 99, transition: 'width 1s cubic-bezier(.2,.8,.2,1)' }} />
+        <div title="Your contribution" style={{ position: 'absolute', top: 0, bottom: 0, left: `${(pct - mine) * 100}%`, width: `${Math.max(mine * 100, 0.8)}%`, background: 'var(--lime)', borderRadius: 99, transition: 'all 1s' }} />
+      </div>
+      <div className="row spread small" style={{ marginTop: 10 }}>
+        <span>
+          <b style={{ color: 'var(--lime)' }}>{name || 'You'}: {xp.toLocaleString('en-IE')} XP</b> <span className="muted">· class {total.toLocaleString('en-IE')} XP</span>
+        </span>
+        <span className="muted">{Math.round(pct * 100)}%</span>
+      </div>
+    </div>
   )
 }

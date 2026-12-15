@@ -3,6 +3,12 @@ import { MODULES } from '../data/content'
 import { useStore } from '../store'
 import { labsFor } from './StudentHome'
 
+const PREVIEW: Record<number, string> = {
+  1: 'Sort 20 everyday apps into "AI" and "not AI", then design a one-line test for spotting AI in the wild.',
+  8: 'Map the jobs AI will change in your town, calculate the energy cost of a chatbot conversation, and build a career card for a job that does not exist yet.',
+  9: 'Describe a mini-app in plain English, build it with an AI app builder through the school-safe gateway, then test it on a classmate and improve it.',
+}
+
 export default function Modules() {
   const s = useStore((x) => x)
   const labs = labsFor(s)
@@ -29,6 +35,7 @@ export default function Modules() {
                   <p className="muted" style={{ margin: '6px 0 0' }}>
                     <em>{m.idea}.</em> Lab: {m.activity} · {m.minutes} min
                   </p>
+                  {!open && PREVIEW[m.n] && <p className="small" style={{ margin: '8px 0 0', borderLeft: '3px solid var(--lime-deep)', paddingLeft: 10 }}>{PREVIEW[m.n]}</p>}
                 </div>
                 {open ? (
                   <Ring value={p} size={54} stroke={5}>
@@ -52,7 +59,12 @@ export default function Modules() {
             )
           })}
         </div>
-        <p className="small muted" style={{ marginTop: 16 }}>{labs.length} labs are playable in this prototype. The remaining modules are written for the pilot.</p>
+        <div className="row spread" style={{ marginTop: 16 }}>
+          <p className="small muted" style={{ margin: 0 }}>{labs.length} labs are playable in this prototype. The remaining modules are written for the pilot.</p>
+          <a href="#glossary" className="btn btn-ghost btn-sm">
+            Glossary · Gluais <Icon id="arrow" size={14} />
+          </a>
+        </div>
       </section>
       <style>{'.modlink:hover .card{transform:translateX(6px);box-shadow:0 0 0 1px var(--gold),var(--shadow)}'}</style>
     </>

@@ -188,15 +188,32 @@ export function saveReflection(id: string, text: string, xp = 30) {
   complete(`reflect:${id}`, xp, 'Saved a reflection to the TY portfolio')
 }
 
-/** Consecutive active days ending today (or yesterday, so a streak survives until midnight). */
+/**
+ * School-day streak: counts consecutive school days (Mon to Fri) with XP. Weekends never break it,
+ * and one missed school day per week is covered by a free streak freeze. Today doesn't count against you until it's over.
+ */
 export function streak(days: string[]) {
   const set = new Set(days)
-  const d = new Date()
   const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
-  if (!set.has(key(d))) d.setDate(d.getDate() - 1)
+  const week = (x: Date) => {
+    const t = new Date(x)
+    t.setDate(t.getDate() - ((t.getDay() + 6) % 7))
+    return key(t)
+  }
+  const d = new Date()
+  const frozen = new Set<string>()
   let n = 0
-  while (set.has(key(d))) {
-    n++
+  let first = true
+  for (let guard = 0; guard < 400; guard++) {
+    const wd = d.getDay()
+    if (wd !== 0 && wd !== 6) {
+      if (set.has(key(d))) n++
+      else if (first) {
+        /* today not done yet: no penalty */
+      } else if (n > 0 && !frozen.has(week(d))) frozen.add(week(d))
+      else break
+    }
+    first = false
     d.setDate(d.getDate() - 1)
   }
   return n

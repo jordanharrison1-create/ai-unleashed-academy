@@ -5,7 +5,7 @@ import { ALL_BADGES } from '../data/content'
 import { level, useStore, useToasts } from '../store'
 import { LabScene, type SceneKind } from './scenes'
 
-export const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+export const reduced = () => (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.dataset.motion === 'off'
 
 /** The engraved brain mark from the AI Unleashed logo. `tone` picks the version for dark or light grounds. */
 export function Mark({ size = 48, tone = 'light', className = '', style }: { size?: number; tone?: 'light' | 'dark'; className?: string; style?: CSSProperties }) {
