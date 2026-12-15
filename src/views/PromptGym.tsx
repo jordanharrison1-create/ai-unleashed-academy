@@ -36,7 +36,7 @@ export default function PromptGym() {
 
   return (
     <>
-      <PageHead video={VIDEOS.gym} num="04" kicker="Module 4 · Prompting like a pro" title={<>Prompt <em className="goldtext">Gym</em></>}>
+      <PageHead scene="gym" video={VIDEOS.gym} num="04" kicker="Module 4 · Prompting like a pro" title={<>Prompt <em className="goldtext">Gym</em></>}>
         <p style={{ maxWidth: 640 }}>
           A great prompt has four parts: <b>Goal</b>, <b>Return Format</b>, <b>Warnings</b> and <b>Context Dump</b>. Write one,
           get coached, and score 9 or more out of 12 to beat each challenge.

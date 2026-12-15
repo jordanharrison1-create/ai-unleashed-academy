@@ -19,7 +19,7 @@ export default function LanguageModel() {
 
   return (
     <>
-      <PageHead video={VIDEOS.lm} num="03" kicker="Module 3 · Inside a chatbot" title={<>Be the <em className="goldtext">Language Model</em></>}>
+      <PageHead scene="lm" video={VIDEOS.lm} num="03" kicker="Module 3 · Inside a chatbot" title={<>Be the <em className="goldtext">Language Model</em></>}>
         <p style={{ maxWidth: 640, fontSize: 18 }}>
           A chatbot doesn't look anything up. It writes one word at a time by predicting what usually comes next. Once you've played its game, you'll never trust it blindly again.
         </p>

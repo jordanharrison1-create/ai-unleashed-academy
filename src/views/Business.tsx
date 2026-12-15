@@ -31,7 +31,7 @@ export default function Business() {
 
   return (
     <>
-      <PageHead video={VIDEOS.biz} kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <em className="goldtext">€200</em> business</>}>
+      <PageHead scene="biz" video={VIDEOS.biz} kicker="Project 1 · 4 to 6 weeks" title={<>Launch a <em className="goldtext">€200</em> business</>}>
         <p style={{ maxWidth: 640 }}>
           Picks up right where the workshop left off. Use AI as your co-founder to go from idea to pitch. Everything saves as you
           go and becomes a TY portfolio piece.

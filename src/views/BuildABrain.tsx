@@ -70,7 +70,7 @@ export default function BuildABrain() {
 
   return (
     <>
-      <PageHead video={VIDEOS.brain} num="02" kicker="Module 2 · How machines learn" title={<>Build a <em className="goldtext">Brain</em></>}>
+      <PageHead scene="brain" video={VIDEOS.brain} num="02" kicker="Module 2 · How machines learn" title={<>Build a <em className="goldtext">Brain</em></>}>
         <p style={{ maxWidth: 620 }}>
           Every AI learns from examples. Teach this one to tell things apart, test it, then try to break it. It runs entirely on
           this device, so nothing you draw or film leaves the classroom.

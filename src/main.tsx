@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, type ReactNode } from 'react'
 import './styles.css'
-import { Mark, Toasts, Wordmark, XPChip } from './components/ui'
+import { Icon, Mark, Toasts, Wordmark, XPChip } from './components/ui'
 import { useStore } from './store'
 import { Flame, GameLayer } from './components/game'
 import Welcome from './views/Welcome'
@@ -41,6 +41,9 @@ const STUDENT_NAV: [string, string][] = [
   ['pulse', 'AI Pulse'],
 ]
 
+const TAB_ICON: Record<string, string> = { home: 'spark', teacher: 'users', modules: 'build', 'ai-or-real': 'spotter', business: 'founder', pulse: 'bolt' }
+const TAB_SHORT: Record<string, string> = { home: 'Home', teacher: 'Class', 'ai-or-real': 'AI or Real', business: '€200', pulse: 'Pulse' }
+
 function Shell({ route, children }: { route: string; children: ReactNode }) {
   const role = useStore((s) => s.role)
   const nav: [string, string][] = role === 'teacher' ? [['teacher', 'Class'], ...STUDENT_NAV.slice(1)] : STUDENT_NAV
@@ -68,6 +71,14 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
           )}
         </div>
       </header>
+      <nav className="tabbar" aria-label="Main">
+        {nav.map(([k, v]) => (
+          <a key={k} href={`#${k}`} className={active === k ? 'on' : ''}>
+            <Icon id={TAB_ICON[k] ?? 'spark'} size={21} stroke={2} />
+            {TAB_SHORT[k] ?? v}
+          </a>
+        ))}
+      </nav>
       <main key={route} className="reveal" style={{ animationDuration: '.5s' }}>
         {children}
       </main>

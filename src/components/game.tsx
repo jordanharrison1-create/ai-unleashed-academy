@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { DEMO_CLASS } from '../data/content'
 import { complete, level, setState, streak, today, useStore, xpToday, type State } from '../store'
 import { CountUp, Icon, reduced } from './ui'
+import { Robot } from './scenes'
 
 /** Rank titles, one per level. Shown on the dashboard, the XP chip and the level-up screen. */
 export const RANKS = ['Curious Mind', 'AI Explorer', 'Pattern Spotter', 'Prompt Apprentice', 'Data Detective', 'AI Builder', 'Truth Seeker', 'Neural Ninja', 'Model Master', 'AI Unleashed']
@@ -217,6 +218,7 @@ export function GameLayer() {
     <div className="levelup" role="dialog" aria-label={`Level ${show} reached`} onClick={close}>
       <Confetti />
       <div className="box" onClick={(e) => e.stopPropagation()}>
+        <Robot size={110} mood="wow" style={{ margin: '-90px auto 6px' }} />
         <div className="label" style={{ background: 'var(--lime)', margin: '0 auto' }}>Level up!</div>
         <div className="big" style={{ marginTop: 14 }}>{show}</div>
         <h2 style={{ marginTop: 10, color: '#fff' }}>{rank(show)}</h2>

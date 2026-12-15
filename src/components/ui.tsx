@@ -3,6 +3,7 @@ import markLight from '../assets/mark-light.webp'
 import markDark from '../assets/mark-t.webp'
 import { ALL_BADGES } from '../data/content'
 import { level, useStore, useToasts } from '../store'
+import { LabScene, type SceneKind } from './scenes'
 
 export const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -320,12 +321,12 @@ export function Ring({ value, size = 120, stroke = 10, children, track = 'var(--
 }
 
 /** Navy hero used at the top of every module. */
-export function PageHead({ num, kicker, title, children, aside, video }: { num?: string; kicker: string; title: ReactNode; children?: ReactNode; aside?: ReactNode; video?: VideoInfo }) {
+export function PageHead({ num, kicker, title, children, aside, video, scene }: { num?: string; kicker: string; title: ReactNode; children?: ReactNode; aside?: ReactNode; video?: VideoInfo; scene?: SceneKind }) {
   const [watch, setWatch] = useState(false)
   return (
     <section className="hero grain">
       <NeuralField density={0.7} />
-      <div className="wrap" style={{ paddingBlock: 'clamp(36px, 6vw, 76px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 32, alignItems: 'end' }}>
+      <div className="wrap ph-grid" style={{ paddingBlock: 'clamp(36px, 6vw, 76px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 32, alignItems: 'center' }}>
         <div className="reveal">
           <a href="#home" className="small" style={{ textDecoration: 'none', color: 'var(--soft)', display: 'flex', width: 'fit-content', gap: 6, alignItems: 'center' }}>
             <Icon id="arrow" size={16} style={{ transform: 'scaleX(-1)' }} /> Dashboard
@@ -344,8 +345,22 @@ export function PageHead({ num, kicker, title, children, aside, video }: { num?:
             </div>
           )}
         </div>
-        <div className="hide-sm" style={{ textAlign: 'right' }}>
-          {aside ?? (num ? <div className="numeral goldtext">{num}</div> : <Mark size={170} tone="dark" className="glow float" />)}
+        <div className={scene ? 'ph-aside' : 'hide-sm'} style={{ textAlign: 'right', position: 'relative' }}>
+          {aside ??
+            (scene ? (
+              <>
+                <LabScene kind={scene} width={380} className="reveal" style={{ marginLeft: 'auto', maxWidth: '100%', height: 'auto', animationDelay: '.15s' }} />
+                {num && (
+                  <span className="numeral goldtext ph-num" aria-hidden="true">
+                    {num}
+                  </span>
+                )}
+              </>
+            ) : num ? (
+              <div className="numeral goldtext">{num}</div>
+            ) : (
+              <Mark size={170} tone="dark" className="glow float" />
+            ))}
         </div>
       </div>
     </section>

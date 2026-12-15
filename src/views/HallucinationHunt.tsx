@@ -17,7 +17,7 @@ export default function HallucinationHunt() {
   }, [done])
   return (
     <>
-      <PageHead video={VIDEOS.hunt} num="05" kicker="Module 5 · Research, truth and referencing" title={<>Hallucination <em className="goldtext">Hunt</em></>}>
+      <PageHead scene="hunt" video={VIDEOS.hunt} num="05" kicker="Module 5 · Research, truth and referencing" title={<>Hallucination <em className="goldtext">Hunt</em></>}>
         <p style={{ maxWidth: 640, fontSize: 18 }}>
           AI can write something that sounds perfect and is completely wrong. Your job: find the lies hiding in a confident answer, fix them, and prove it with a source.
         </p>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CountUp, Icon, Mark, NeuralField, Reveal, Tilt, VideoSlot, Wordmark } from '../components/ui'
 import { VIDEOS } from '../data/content'
+import { Robot, Speech } from '../components/scenes'
 import { setState, useStore } from '../store'
 
 const SHOWCASE = [
@@ -62,12 +63,36 @@ export default function Welcome() {
               </div>
             </div>
             <div style={{ display: 'grid', placeItems: 'center', position: 'relative' }} className="hide-sm">
-              <div aria-hidden="true" style={{ position: 'absolute', width: '88%', aspectRatio: '1', borderRadius: '50%', border: '1px solid rgba(167,123,255,.18)', animation: 'floaty 9s ease-in-out infinite' }} />
-              <div aria-hidden="true" style={{ position: 'absolute', width: '66%', aspectRatio: '1', borderRadius: '50%', border: '1px dashed rgba(167,123,255,.22)', animation: 'spin 60s linear infinite' }} />
-              <Mark size={420} tone="dark" className="glow float reveal" style={{ maxWidth: '100%', height: 'auto', animationDelay: '.2s' }} />
+              <div aria-hidden="true" style={{ position: 'absolute', width: '86%', aspectRatio: '1', borderRadius: '50%', border: '2px dashed rgba(123,63,228,.25)' }} />
+              <Mark size={360} tone="dark" className="glow float reveal" style={{ maxWidth: '80%', height: 'auto', animationDelay: '.2s' }} />
+              <div className="orbit" aria-hidden="true">
+                {[
+                  ['Prompting', '#d8f65a'],
+                  ['Deep research', '#d7ecff'],
+                  ['Build an app', '#ffe0d4'],
+                  ['Image gen', '#ebe1ff'],
+                  ['Fact-check', '#e3f8cc'],
+                ].map(([t, c], i) => {
+                  const a = (i / 5) * Math.PI * 2 - Math.PI / 2
+                  return (
+                    <span key={t} style={{ left: `${50 + Math.cos(a) * 43}%`, top: `${50 + Math.sin(a) * 43}%` }}>
+                      <b style={{ background: c }}>{t}</b>
+                    </span>
+                  )
+                })}
+              </div>
+              <div style={{ position: 'absolute', right: '-4%', bottom: '-8%', display: 'grid', justifyItems: 'end', gap: 10, zIndex: 2 }}>
+                <Speech up right style={{ animationDelay: '1s', maxWidth: 200 }}>Hi! I'm Spark. Let's level up your AI skills.</Speech>
+                <Robot size={110} style={{ marginRight: 30 }} />
+              </div>
             </div>
           </div>
 
+          <div className="marquee" aria-hidden="true" style={{ marginBottom: 22 }}>
+            <div>
+              {[0, 1].flatMap((k) => ['ChatGPT', 'Gemini', 'Copilot', 'Claude', 'Grok', 'Lovable', 'Menti', 'Canva', 'Perplexity', 'NotebookLM'].map((t) => <span key={k + t}>{t}</span>))}
+            </div>
+          </div>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', borderTop: '1px solid rgba(167,123,255,.2)', paddingTop: 22 }}>
             {[
               [11, 'Fundamentals modules'],

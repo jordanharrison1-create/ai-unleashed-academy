@@ -2,6 +2,7 @@ import { CountUp, Icon, Medals, NeuralField, Reveal, Ring, Tilt } from '../compo
 import { MODULES, PULSE, SKILLS } from '../data/content'
 import { level, streak, today, useStore, xpToday, type State } from '../store'
 import { DailyQuests, League, rank } from '../components/game'
+import { LabScene, Robot, type SceneKind } from '../components/scenes'
 
 export type Lab = { id: string; route: string; title: string; blurb: string; icon: string; progress: number; tag: string; mins: number }
 
@@ -94,7 +95,7 @@ export default function StudentHome() {
                   <p className="small muted" style={{ margin: '8px 0 0' }}>{need - into} XP to level {lvl + 1}: <b style={{ color: 'var(--ink)' }}>{rank(lvl + 1)}</b></p>
                 </div>
               </div>
-              <div className="row" style={{ gap: 34, marginTop: 28 }}>
+              <div className="home-stats" style={{ marginTop: 28 }}>
                 {[
                   [s.xp, 'XP earned'],
                   [s.badges.length, 'medals'],
@@ -110,6 +111,10 @@ export default function StudentHome() {
                   </div>
                 ))}
               </div>
+            </div>
+            <div style={{ position: 'relative' }}>
+            <div className="hide-sm" style={{ position: 'absolute', right: 26, top: -62, zIndex: 2 }} title={s.xp ? `${need - into} XP to ${rank(lvl + 1)}` : 'Start here!'}>
+              <Robot size={62} />
             </div>
             <Tilt href={`#${next.route}`} className="reveal" style={{ borderRadius: 24, padding: 'clamp(22px, 3vw, 34px)', background: 'rgba(255,255,255,.8)', border: '2px solid var(--ink)', boxShadow: '6px 6px 0 var(--ink), 0 30px 60px -30px rgba(90,40,180,.6)', backdropFilter: 'blur(8px)', color: 'var(--ink)', animationDelay: '.15s' }}>
               <div className="row spread">
@@ -135,6 +140,7 @@ export default function StudentHome() {
                 </span>
               </div>
             </Tilt>
+            </div>
           </div>
         </div>
       </section>
@@ -169,6 +175,9 @@ export default function StudentHome() {
           {labs.map((a, i) => (
             <Reveal key={a.id} delay={(i % 3) * 90}>
               <Tilt href={`#${a.route}`} className={`card ${i % 3 === 1 ? 'navy on-navy' : ''}`} style={{ height: '100%', minHeight: 230, display: 'flex', flexDirection: 'column' }}>
+                <div className="thumb">
+                  <LabScene kind={a.id as SceneKind} width={210} />
+                </div>
                 <div className="row spread">
                   <span className={`pill ${i % 3 === 1 ? 'line' : ''}`}>{a.tag}</span>
                   <Ring value={a.progress} size={42} stroke={4} track={i % 3 === 1 ? 'rgba(123,63,228,.22)' : 'var(--line)'}>

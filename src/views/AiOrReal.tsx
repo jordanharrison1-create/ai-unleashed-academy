@@ -60,7 +60,7 @@ export default function AiOrReal() {
 
   return (
     <>
-      <PageHead video={VIDEOS.aor} kicker="Daily challenge · Module 6" title={<>AI or <em className="goldtext">Real?</em></>}>
+      <PageHead scene="aor" video={VIDEOS.aor} kicker="Daily challenge · Module 6" title={<>AI or <em className="goldtext">Real?</em></>}>
         <p style={{ maxWidth: 620 }}>
           Each pair has one line written by a human and one written by AI. Tap the one you think a <b>human</b> wrote. New rounds every day.
         </p>

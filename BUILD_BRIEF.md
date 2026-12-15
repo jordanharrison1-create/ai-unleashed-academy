@@ -65,3 +65,8 @@ The single-file build (vite-plugin-singlefile) exists so the prototype can be pr
 - The look now follows the TY workshop deck: lilac paper with purple, blue and lime corner blobs; heavy black italic caps headings (Montserrat 900 italic) with lime highlighter blocks; pastel colour-coded cards; neon-purple "screen" cards; handwritten notes (Caveat). The new brain logo stays.
 - Gaming: rank titles per level (src/components/game.tsx RANKS), level-up screen with confetti, daily streak flame in the top bar, four daily quests plus a loot chest, a weekly TY League with tiers, and combo multipliers in AI or Real?.
 - Media: VideoSlot and ImageSlot components (src/components/ui.tsx). VIDEOS in src/data/content.ts holds the title, length and filming brief for each slot. Add `src` to play a real file. Shot list: /mnt/project-files/academy-prototype/shot-list.md.
+
+## v4 (15 Dec 2026): imagery and living animation
+- src/components/scenes.tsx: LabScene (a neon laptop in the deck's style whose screen plays a looping mini-demo for each lab: network firing, next-word bars, prompt parts filling, magnifier finding the false line, AI stamp, €200 chart, news waves, class heatmap) and Robot ("Spark", the Academy's guide; it blinks, bobs and waves). Pure SVG + CSS, and it respects reduced motion.
+- Scenes sit in every lab header and on the lab cards. Spark appears on the welcome page, the dashboard and the level-up screen. The welcome hero has orbiting skill chips and a tools marquee.
+- Phones: the top nav is replaced by a bottom tab bar under 720px.

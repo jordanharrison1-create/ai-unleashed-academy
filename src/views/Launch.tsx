@@ -30,7 +30,7 @@ export default function Launch() {
 
   return (
     <>
-      <PageHead video={VIDEOS.launch} num="00" kicker="Module 0 · Launch" title={<>AI <em className="goldtext">Unleashed</em></>}>
+      <PageHead scene="launch" video={VIDEOS.launch} num="00" kicker="Module 0 · Launch" title={<>AI <em className="goldtext">Unleashed</em></>}>
         <p style={{ maxWidth: 620 }}>The five skills from the workshop, in about 40 minutes. Finish them all to earn your Workshop Passport.</p>
         <div style={{ maxWidth: 520 }}>
           <div className="stepper" style={{ marginTop: 18 }}>

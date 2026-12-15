@@ -17,7 +17,7 @@ export default function Pulse() {
 
   return (
     <>
-      <PageHead kicker={`AI Pulse · ${PULSE.month}`} title={PULSE.title}>
+      <PageHead scene="pulse" kicker={`AI Pulse · ${PULSE.month}`} title={PULSE.title}>
         <p className="pill gold">Links to {PULSE.fundamental}</p>
       </PageHead>
       <section className="wrap grid g2 section" style={{ alignItems: 'start', paddingBottom: 0 }}>
