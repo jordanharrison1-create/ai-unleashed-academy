@@ -186,10 +186,11 @@ function Budget({ b, next }: { b: BusinessState; next: () => void }) {
         </div>
       </div>
       {b.budget.map((x) => (
-        <div key={x.id} className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) 56px', gap: 10, alignItems: 'center' }}>
+        <div key={x.id} className="grid" style={{ gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) 48px 36px', gap: 10, alignItems: 'center' }}>
           <input aria-label="Budget item" value={x.label} onChange={(e) => setItem(x.id, { label: e.target.value })} />
           <input aria-label={`Amount for ${x.label}`} type="range" min={0} max={150} step={5} value={x.amount} onChange={(e) => setItem(x.id, { amount: +e.target.value })} style={{ padding: 0, border: 0, accentColor: '#7b3fe4' }} />
           <b>€{x.amount}</b>
+          <button className="btn-sm btn-ghost" aria-label={`Remove ${x.label}`} onClick={() => upd({ budget: b.budget.filter((y) => y.id !== x.id) })} style={{ padding: 0, minHeight: 32, width: 32 }}>✕</button>
         </div>
       ))}
       <button className="btn-ghost btn-sm" style={{ alignSelf: 'start' }} onClick={() => upd({ budget: [...b.budget, { id: String(Date.now()), label: 'New item', amount: 0 }] })}>
@@ -213,10 +214,40 @@ function Budget({ b, next }: { b: BusinessState; next: () => void }) {
           <>Your price is lower than your cost, so every sale loses money. Raise the price or find cheaper materials.</>
         )}
       </div>
+      {Number.isFinite(be) && total > 0 && <WhatIf total={total} margin={b.price - b.unitCost} be={be} />}
       <button disabled={over || total === 0 || !Number.isFinite(be)} onClick={() => { complete('biz:budget', 40, `€200 project: budget plan saved (€${total} of €200)`); next() }}>
         Lock in budget →
       </button>
     </>
+  )
+}
+
+function WhatIf({ total, margin, be }: { total: number; margin: number; be: number }) {
+  const max = Math.max(20, Math.ceil((be * 2) / 10) * 10)
+  const [units, setUnits] = useState(Math.min(max, Math.round(be * 1.5)))
+  const profit = units * margin - total
+  const W = 520, H = 160, pad = 10
+  const lo = -total, hi = max * margin - total
+  const y = (v: number) => pad + ((hi - v) / (hi - lo || 1)) * (H - pad * 2)
+  const x = (u: number) => (u / max) * W
+  return (
+    <div className="card sky" style={{ padding: 18 }}>
+      <div className="label">What if?</div>
+      <label htmlFor="units" style={{ display: 'block', marginTop: 10 }}>If you sell <b>{units}</b>…</label>
+      <input id="units" type="range" min={0} max={max} value={units} onChange={(e) => setUnits(+e.target.value)} style={{ padding: 0, border: 0, accentColor: '#7b3fe4', width: '100%' }} />
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', marginTop: 6 }} role="img" aria-label={`Profit chart. Break even at ${be} sales.`}>
+        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="#15121f" strokeOpacity=".35" strokeDasharray="4 4" />
+        <polygon points={`${x(0)},${y(0)} ${x(be)},${y(0)} ${x(0)},${y(lo)}`} fill="#ff6b6b" fillOpacity=".25" />
+        <polygon points={`${x(be)},${y(0)} ${x(max)},${y(0)} ${x(max)},${y(hi)}`} fill="#7ccf5a" fillOpacity=".3" />
+        <line x1={x(0)} y1={y(lo)} x2={x(max)} y2={y(hi)} stroke="#7b3fe4" strokeWidth="3" />
+        <circle cx={x(units)} cy={y(units * margin - total)} r="7" fill="#d8f65a" stroke="#15121f" strokeWidth="2" style={{ transition: 'cx .2s, cy .2s' }} />
+        <text x={x(be) + 6} y={y(0) - 6} fontSize="12" fontWeight="700" fill="#15121f">Break even: {be}</text>
+      </svg>
+      <p style={{ margin: '8px 0 0', fontSize: 17 }}>
+        {profit >= 0 ? <>You make <b style={{ color: '#2c7a2c' }}>€{profit.toFixed(0)} profit</b>.</> : <>You're still <b style={{ color: 'var(--bad)' }}>€{(-profit).toFixed(0)} down</b>. Sell {Math.max(0, be - units)} more to break even.</>}
+      </p>
+      <p className="tiny muted" style={{ margin: '4px 0 0' }}>Real businesses plan for the worst case. Would you still be OK if you only sold half?</p>
+    </div>
   )
 }
 
