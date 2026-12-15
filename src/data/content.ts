@@ -552,4 +552,9 @@ export const GLOSSARY: { en: string; ga?: string; def: string; route?: string }[
   { en: 'Data centre', def: 'A building full of computers that run AI and online services. They use a lot of electricity and water for cooling.', route: 'future-me' },
   { en: 'Voice clone', def: 'An AI copy of a real person\'s voice, made from recordings. Used for fun, and for scams.', route: 'pulse' },
   { en: 'AI app builder', def: 'A tool that turns a plain-English description into a working app or website.', route: 'build-with-ai' },
+  { en: 'Primary source', def: 'Information from the people who measured or witnessed it first, like an SEAI report, rather than someone summarising it.', route: 'launch' },
+  { en: 'Harvard referencing', def: 'A standard way to credit a source: author, year, title, where to find it, and when you accessed it.', route: 'launch' },
+  { en: 'Token', def: 'A small chunk of text, often a word or part of one, that a language model reads and predicts one at a time.', route: 'language-model' },
+  { en: 'Break-even point', def: 'The number of sales you need to get back what you spent. Every sale after that is profit.', route: 'business' },
+  { en: 'Safe word', def: 'A word your family agrees in private and never posts, so you can check a caller is really who they say they are.', route: 'ai-or-real' },
 ]
