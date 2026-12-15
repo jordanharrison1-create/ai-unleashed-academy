@@ -87,3 +87,12 @@ Research and the prioritised roadmap: Claude Doc "AI Unleashed Academy: improvem
 - Class setup (`views/ClassSetup.tsx`): class code, dated term plan that skips the usual mid-term and Easter breaks, printable join poster.
 - Deeper labs: Hallucination Hunt has three case files; AI or Real? has 13 rounds; Prompt Gym adds CV and Irish oral challenges plus a keyword-stuffing guard; Be the Language Model can swap its training data (incl. a biased set); the €200 project gains a "Test it" customer-conversation step (now 6 steps).
 - Teacher: TY assessment rubric with evidence-suggested levels. Dashboard: daily recall question (`components/recall.tsx`).
+
+## v18 to v26 (15 Dec 2026, 23:00 onwards)
+- Confidence check-ins (start on the dashboard, end on the portfolio) feed a Pilot Impact panel on the teacher page (sample class blended with the live student).
+- Modules page rebuilt as three chapters with animated lab cards, a progress ring and a next-step button. Welcome showcase has 8 lab cards.
+- Phones: the dashboard's labs grid is a swipeable rail (`.lab-rail`).
+- Launch module deepened: source triage (trust / check further / skip) before the research quiz, an upgrade-a-weak-prompt step after the prompt match, and a live logo builder for the image skill that shows why "no text in the image" matters.
+- Families page: third tab, a one-page Principal's brief (what the school gets, what it asks, risks handled, three steps to start).
+- Teacher: tap a student's name for a side panel with progress, a suggested next step and a buddy who has finished the lab they're stuck on. Future Me and App Studio added to the progress table (ACTIVITIES). Scheme of work now covers all 11 modules over 12 weeks, with the €200 project as a parallel strand in weeks 6 to 11.
+- AI or Real?: voice-clone scam call simulator ("Is it really Mam?"), done key `aor:scam`, +30 XP.
