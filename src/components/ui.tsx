@@ -439,3 +439,16 @@ export function ImageSlot({ title, brief, ratio = '4 / 3', style }: { title: str
     </div>
   )
 }
+
+/** Stable shuffled display order for quiz options, so the right answer isn't always in the same slot. */
+export function mixOrder(n: number, key: string): number[] {
+  let h = 2166136261
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619)
+  const idx = Array.from({ length: n }, (_, i) => i)
+  for (let i = n - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0
+    const j = h % (i + 1)
+    ;[idx[i], idx[j]] = [idx[j], idx[i]]
+  }
+  return idx
+}

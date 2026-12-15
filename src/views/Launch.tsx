@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Icon, Mark, PageHead } from '../components/ui'
+import { Icon, Mark, PageHead, mixOrder } from '../components/ui'
 import { FACT_STEPS, IS_IT_AI, PROMPT_PARTS, SKILLS, VIDEOS } from '../data/content'
 import { award, complete, useStore } from '../store'
 
@@ -207,7 +207,7 @@ function Quiz({ q, opts, correct, why, onDone, cta }: { q: string; opts: string[
     <>
       <p style={{ fontWeight: 600, fontSize: 18 }}>{q}</p>
       <div className="stack">
-        {opts.map((o, i) => (
+        {mixOrder(opts.length, q).map((i) => [i, opts[i]] as const).map(([i, o]) => (
           <button key={i} className={`choice ${pick === null ? '' : i === correct ? 'right' : pick === i ? 'wrong' : ''}`} onClick={() => setPick(i)} disabled={pick === correct}>
             {o}
           </button>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { complete, today, useStore } from '../store'
+import { mixOrder } from './ui'
 
 /** Daily recall: one quick question from a module you've already done. Retrieval practice, spaced over days, is one of the best-evidenced ways to make learning stick. */
 const BANK: { mod: string; key: string; q: string; a: string[]; c: number; why: string }[] = [
@@ -46,7 +47,7 @@ export function DailyRecall() {
       </div>
       <p style={{ fontWeight: 800, fontSize: 18, margin: '12px 0 10px' }}>{item.q}</p>
       <div style={{ display: 'grid', gap: 6 }}>
-        {item.a.map((a, i) => (
+        {mixOrder(item.a.length, item.q).map((i) => [i, item.a[i]] as const).map(([i, a]) => (
           <button key={i} className={`choice ${pick !== null ? (i === item.c ? 'right' : i === pick ? 'wrong' : '') : ''}`} disabled={pick !== null} onClick={() => choose(i)} style={{ display: 'block', width: '100%', textAlign: 'left' }}>
             {a}
           </button>

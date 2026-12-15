@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { PageHead, VideoSlot } from '../components/ui'
+import { PageHead, VideoSlot, mixOrder } from '../components/ui'
 import { PULSE_ARCHIVE, VIDEOS } from '../data/content'
 import { complete, useStore } from '../store'
 
@@ -72,7 +72,7 @@ function PulseDrop({ i }: { i: number }) {
           {PULSE.quiz.map((q, qi) => (
             <div key={qi} className="stack" style={{ marginTop: 8 }}>
               <b>{qi + 1}. {q.q}</b>
-              {q.a.map((a, ai) => (
+              {mixOrder(q.a.length, q.q).map((ai) => [ai, q.a[ai]] as const).map(([ai, a]) => (
                 <button key={ai} className={`choice ${qi in ans ? (ai === q.c ? 'right' : ans[qi] === ai ? 'wrong' : '') : ''}`} disabled={qi in ans} onClick={() => pick(qi, ai)}>
                   {a}
                 </button>
