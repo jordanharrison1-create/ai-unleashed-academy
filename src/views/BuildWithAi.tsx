@@ -78,7 +78,7 @@ export default function BuildWithAi() {
               <div className="label">1 · Pick a problem worth solving</div>
               <div className="grid g2" style={{ gap: 8 }}>
                 {KINDS.map((x) => (
-                  <button key={x.id} className="choice" aria-pressed={kind === x.id} onClick={() => setKind(x.id)} style={{ textAlign: 'left', background: kind === x.id ? '#d8f65a' : undefined, boxShadow: kind === x.id ? 'inset 0 0 0 2px #15121f' : undefined }}>
+                  <button key={x.id} className="choice" aria-pressed={kind === x.id} onClick={() => setKind(x.id)} style={{ textAlign: 'left', display: 'block', width: '100%', background: kind === x.id ? '#d8f65a' : undefined, boxShadow: kind === x.id ? 'inset 0 0 0 2px #15121f' : undefined }}>
                     <span style={{ fontSize: 22 }}>{x.emoji}</span> <b>{x.name}</b>
                     <span className="small muted" style={{ display: 'block' }}>For {x.who}: {x.problem}.</span>
                   </button>
