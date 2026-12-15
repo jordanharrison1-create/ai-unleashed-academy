@@ -336,13 +336,53 @@ CONTEXT DUMP: We are Transition Year students in Ireland with a €200 budget. O
     <>
       <h2>5. Your website prompt</h2>
       <p>We wrote it with the four parts from Prompt Gym, using everything you've saved. Your teacher can paste it into a website builder like Lovable to generate your site.</p>
-      <pre className="card flat" style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, monospace', margin: 0 }}>{prompt}</pre>
+      <div className="grid g2" style={{ alignItems: 'start' }}>
+        <pre className="card flat" style={{ whiteSpace: 'pre-wrap', font: '13px/1.6 ui-monospace, monospace', margin: 0 }}>{prompt}</pre>
+        <SitePreview b={b} />
+      </div>
       <div className="row">
         <button className="btn-ghost" onClick={copy}>{copied ? 'Copied' : 'Copy prompt'}</button>
         <button onClick={() => { complete('biz:site', 40, '€200 project: website prompt ready'); next() }}>Done →</button>
       </div>
       <p className="tiny muted" style={{ margin: 0 }}>Students under 16 don't sign up to outside AI tools. The teacher runs the builder, or it runs through the school-safe gateway.</p>
     </>
+  )
+}
+
+function SitePreview({ b }: { b: BusinessState }) {
+  const [c1, c2, c3] = PALETTES[b.palette]
+  const dark = (h: string) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140 }
+  const ink = dark(c3) ? '#fff' : '#15121f'
+  const name = b.name || 'Your business'
+  return (
+    <div aria-label="Website preview" style={{ borderRadius: 16, overflow: 'hidden', boxShadow: '0 14px 40px rgba(40,20,90,.22)', border: '1px solid rgba(21,18,31,.15)', background: c3, color: ink, animation: 'rise .5s ease both' }}>
+      <div className="row" style={{ gap: 6, padding: '8px 12px', background: '#e9e4f5', flexWrap: 'nowrap' }}>
+        {['#ff6b6b', '#ffc24b', '#7ccf5a'].map((c) => <i key={c} style={{ width: 10, height: 10, borderRadius: 99, background: c }} />)}
+        <span className="tiny" style={{ marginLeft: 8, background: '#fff', borderRadius: 99, padding: '2px 10px', color: '#6b6385', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'yourbusiness'}.ie</span>
+      </div>
+      <div style={{ background: c1, color: dark(c1) ? '#fff' : '#15121f', padding: '22px 18px' }}>
+        <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+          <LogoMark b={b} size={40} />
+          <b style={{ fontSize: 20 }}>{name}</b>
+        </div>
+        <p style={{ margin: '10px 0 12px', fontSize: 15, opacity: 0.9 }}>{b.tagline || 'Your tagline goes here'}</p>
+        <span style={{ display: 'inline-block', background: c2, color: dark(c2) ? '#fff' : '#15121f', borderRadius: 99, padding: '6px 14px', fontWeight: 800, fontSize: 13 }}>Order now</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, padding: 14 }}>
+        {[0, 1, 2].map((i) => (
+          <div key={i} style={{ borderRadius: 10, background: dark(c3) ? 'rgba(255,255,255,.08)' : '#fff', boxShadow: '0 1px 0 rgba(0,0,0,.08)', padding: 8, animation: `rise .5s ${0.1 + i * 0.08}s ease both` }}>
+            <div style={{ height: 42, borderRadius: 8, background: `linear-gradient(135deg, ${c1}, ${c2})`, opacity: 0.85 }} />
+            <div className="tiny" style={{ fontWeight: 700, marginTop: 6 }}>Item {i + 1}</div>
+            <div className="tiny">€{b.price.toFixed(2)}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ padding: '0 14px 14px' }}>
+        <div className="tiny" style={{ fontWeight: 800 }}>Our story</div>
+        <div className="tiny" style={{ opacity: 0.75 }}>TY students selling {b.idea || 'something brilliant'} to {b.customer || 'people like you'}.</div>
+      </div>
+      <div className="tiny" style={{ textAlign: 'center', padding: 6, background: 'rgba(0,0,0,.06)' }}>A rough preview. The real builder will make its own version.</div>
+    </div>
   )
 }
 
