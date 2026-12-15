@@ -70,3 +70,11 @@ The single-file build (vite-plugin-singlefile) exists so the prototype can be pr
 - src/components/scenes.tsx: LabScene (a neon laptop in the deck's style whose screen plays a looping mini-demo for each lab: network firing, next-word bars, prompt parts filling, magnifier finding the false line, AI stamp, €200 chart, news waves, class heatmap) and Robot ("Spark", the Academy's guide; it blinks, bobs and waves). Pure SVG + CSS, and it respects reduced motion.
 - Scenes sit in every lab header and on the lab cards. Spark appears on the welcome page, the dashboard and the level-up screen. The welcome hero has orbiting skill chips and a tools marquee.
 - Phones: the top nav is replaced by a bottom tab bar under 720px.
+
+## v5 to v8 (15 Dec 2026, overnight research and build)
+Research and the prioritised roadmap: Claude Doc "AI Unleashed Academy: improvement research and roadmap" (https://claude.ai/artifact/WHXTYj74WMX6WB4EXvKfMZ).
+- New labs: Module 1 AI Uncovered (`views/WhatIsAi.tsx`), Module 7 Bias Detective (`views/BiasDetective.tsx`), Module 8 Future Me (`views/FutureMe.tsx`, energy estimates are 2025 studies, labelled rough), Module 10 AI Use Log (`views/AiLog.tsx`, SEC rules, Harvard-style references and a declaration). Only Module 9 has no lab yet.
+- Accessibility (`components/settings.tsx`): read-aloud (en-IE voice when present), text size, Lexend font, high contrast, animations off. Stored in state.settings.
+- Game: school-day streaks with one free freeze a week (`streak()` in store.ts), XP today, co-op Class Quest, seasonal EventBanner, Spark first-run Tour (all in `components/game.tsx`).
+- Pages: Portfolio (printable), Glossary with Irish terms flagged as drafts to check on téarma.ie, Families (parent pack and staff starter, printable, linked from the footer and teacher dashboard).
+- Teacher: framework coverage matrix (UNESCO, EU-OECD, PISA 2029), new labs in the heatmap, cover lessons for every new lab (`data/lessons.ts`).
