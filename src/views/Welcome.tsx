@@ -175,7 +175,7 @@ export default function Welcome() {
             <button className="plain" onClick={() => go('teacher')} style={{ marginTop: 'auto', minHeight: 52 }}>
               Open the teacher view <Icon id="arrow" size={18} />
             </button>
-            <a href="#families" onClick={() => { try { sessionStorage.setItem('aiu-fam-tab', 'principal') } catch { /* ignore */ } }} className="small" style={{ color: 'var(--gold-hi)', fontWeight: 700, textAlign: 'center' }}>
+            <a href="#families" onClick={() => { try { sessionStorage.setItem('aiu-fam-tab', 'principal') } catch { /* ignore */ } }} className="small" style={{ color: 'var(--gold-hi)', fontWeight: 700, display: 'block', width: '100%', marginTop: 4 }}>
               Principal? Read the one-page brief →
             </a>
           </Reveal>
