@@ -36,14 +36,14 @@ export type ModuleInfo = {
 // Fundamentals strand, modules 0-10 (concept doc, step 1)
 export const MODULES: ModuleInfo[] = [
   { n: 0, title: 'Launch: AI Unleashed', idea: "The workshop's five skills in one go", activity: 'Workshop Passport', route: 'launch', minutes: 40 },
-  { n: 1, title: 'What AI really is', idea: "AI finds patterns and makes predictions. It doesn't think or feel.", activity: '"Is it AI?" sorting game', minutes: 40 },
+  { n: 1, title: 'What AI really is', idea: "AI finds patterns and makes predictions. It doesn't think or feel.", activity: 'AI Uncovered', route: 'what-is-ai', minutes: 40 },
   { n: 2, title: 'How machines learn', idea: 'Training data shapes everything', activity: 'Build a Brain', route: 'build-a-brain', minutes: 40 },
   { n: 3, title: 'Inside a chatbot', idea: 'Chatbots predict the next word', activity: 'Be the Language Model', route: 'language-model', minutes: 40 },
   { n: 4, title: 'Prompting like a pro', idea: 'Goal, Return Format, Warnings, Context Dump', activity: 'Prompt Gym', route: 'prompt-gym', minutes: 40 },
   { n: 5, title: 'Research, truth and referencing', idea: 'Find, Check, Judge, Cite, Reference', activity: 'Hallucination Hunt', route: 'hallucination-hunt', minutes: 80 },
   { n: 6, title: "Seeing isn't believing", idea: 'Anything can be generated, so check the source', activity: 'AI or Real?', route: 'ai-or-real', minutes: 40 },
   { n: 7, title: 'Bias, fairness and privacy', idea: 'AI mirrors its data', activity: 'Bias Detective', route: 'bias-detective', minutes: 80 },
-  { n: 8, title: 'AI, the planet and your future', idea: 'Energy, jobs and new careers', activity: 'Career map', minutes: 40 },
+  { n: 8, title: 'AI, the planet and your future', idea: 'Energy, jobs and new careers', activity: 'Future Me', route: 'future-me', minutes: 40 },
   { n: 9, title: 'Build with AI', idea: 'Describe an idea clearly and AI can build it', activity: 'Mini-app build', minutes: 80 },
   { n: 10, title: 'Using AI honestly in school', idea: 'A helper, not a shortcut', activity: 'AI Use Log', route: 'ai-log', minutes: 40 },
 ]
@@ -198,6 +198,9 @@ export const ACTIVITIES = [
   { id: 'gym', label: 'Prompt Gym' },
   { id: 'hunt', label: 'Hallucination Hunt' },
   { id: 'aor', label: 'AI or Real?' },
+  { id: 'what', label: 'AI Uncovered' },
+  { id: 'bias', label: 'Bias Detective' },
+  { id: 'log', label: 'AI Use Log' },
   { id: 'biz', label: '€200 project' },
 ]
 
@@ -267,7 +270,7 @@ export const HUNT = {
 
 // ---------- Teacher insights (sample data for the demo class) ----------
 export const MISCONCEPTIONS = [
-  { pct: 38, text: 'think Google Translate is "not AI" because it doesn\'t chat', fix: 'Module 1 sorting game, item 5', route: 'launch' },
+  { pct: 38, text: 'think Google Translate is "not AI" because it doesn\'t chat', fix: 'Module 1, AI Uncovered: "A day with AI"', route: 'what-is-ai' },
   { pct: 31, text: 'believe chatbots look answers up on the internet', fix: 'Be the Language Model, Learn stage', route: 'language-model' },
   { pct: 24, text: 'missed the Viking error in Hallucination Hunt', fix: 'Revisit "almost right" details as a class', route: 'hallucination-hunt' },
 ]

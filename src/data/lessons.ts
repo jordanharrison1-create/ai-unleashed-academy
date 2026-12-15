@@ -128,4 +128,19 @@ export const LESSONS: Lesson[] = [
       { title: 'Where is the line?', body: 'When does AI stop helping you learn\nand start doing the work?', script: 'Students write their reflection. It goes into their portfolio and is a good topic for the end-of-year TY interview.', mins: 9 },
     ],
   },
+  {
+    id: 'what',
+    title: 'AI Uncovered',
+    module: 'Module 1 · What AI really is',
+    mins: 40,
+    summary: 'Students spot AI in an ordinary day, try to beat a learned scam filter with hand-written rules, then bust six myths.',
+    slides: [
+      { title: 'Is your toaster AI?', body: 'Shout out: something you used today\nthat you think is AI.', script: 'Collect 6 to 8 answers on the board without judging. Come back to the list at the end and sort it together.', mins: 3 },
+      { title: 'The one-line test', body: 'Did it learn from examples?\nIs it making a guess?\nThen it is AI.', script: 'Contrast a calculator (rules, same answer every time) with predictive text (learned from data, makes a guess).', mins: 4 },
+      { title: 'A day with AI', body: 'Open AI Uncovered.\nTap every moment where AI is at work.', script: 'Students work alone for 5 minutes, then compare with a partner. Discuss any they disagreed on, such as the Leap card and Google Maps.', mins: 8, open: 'what-is-ai' },
+      { title: 'Rules vs learning', body: 'Build a scam filter from rules.\nThen let the machine learn.', script: 'Students try rule combinations. No set of rules gets all 10 right. The learned model does, because it weighs clues together. This is the key idea of the whole course.', mins: 12 },
+      { title: 'Myth or fact?', body: 'Six things people believe about AI.', script: 'Run it as a class vote before students reveal each answer. The confident-means-correct myth is the one to linger on.', mins: 8 },
+      { title: 'Exit ticket', body: 'Explain AI to a First Year\nwithout the word "smart".', script: 'Students save their answer as a reflection. Read two or three good ones aloud next lesson.', mins: 5 },
+    ],
+  },
 ]

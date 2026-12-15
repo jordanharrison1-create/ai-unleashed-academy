@@ -4,8 +4,6 @@ import { useStore } from '../store'
 import { labsFor } from './StudentHome'
 
 const PREVIEW: Record<number, string> = {
-  1: 'Sort 20 everyday apps into "AI" and "not AI", then design a one-line test for spotting AI in the wild.',
-  8: 'Map the jobs AI will change in your town, calculate the energy cost of a chatbot conversation, and build a career card for a job that does not exist yet.',
   9: 'Describe a mini-app in plain English, build it with an AI app builder through the school-safe gateway, then test it on a classmate and improve it.',
 }
 

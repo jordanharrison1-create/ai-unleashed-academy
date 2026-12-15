@@ -16,7 +16,7 @@ function liveStudent(s: State): Student {
   return {
     name: `${s.name || 'Demo student'} (live)`,
     xp: s.xp,
-    status: [st(has('launch:'), 8), st(has('brain:'), 4), st(has('lm:'), 4), st(has('gym:'), 2), st(has('hunt:'), 3), st(aorN, 5), st(has('biz:'), 5)],
+    status: [st(has('launch:'), 8), st(has('brain:'), 4), st(has('lm:'), 4), st(has('gym:'), 2), st(has('hunt:'), 3), st(aorN, 5), st(['what:day', 'what:rules', 'what:myths'].filter((k) => s.done[k]).length, 3), st(['bias:spot', 'bias:proxy', 'bias:fair'].filter((k) => s.done[k]).length, 3), st(['log:learn', 'log:decide', 'log:entry'].filter((k) => s.done[k]).length, 3), st(has('biz:'), 5)],
     aor: s.aiOrReal.day === today() ? Object.values(s.aiOrReal.answers).filter(Boolean).length * 20 : 0,
     lastSeen: 'Now',
   }
@@ -131,7 +131,7 @@ export default function Teacher() {
             </div>
           </div>
           <div className="scroll" style={{ marginTop: 16 }}>
-            <table style={{ minWidth: 820 }}>
+            <table style={{ minWidth: 1080 }}>
               <thead>
                 <tr>
                   <th>Student</th>

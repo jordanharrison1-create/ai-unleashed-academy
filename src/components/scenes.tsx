@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
  * Pure SVG + CSS, so they're crisp at any size, cost almost nothing, and respect reduced motion.
  */
 
-export type SceneKind = 'launch' | 'brain' | 'lm' | 'gym' | 'hunt' | 'aor' | 'biz' | 'pulse' | 'teacher' | 'bias' | 'log'
+export type SceneKind = 'launch' | 'brain' | 'lm' | 'gym' | 'hunt' | 'aor' | 'biz' | 'pulse' | 'teacher' | 'bias' | 'log' | 'whatis' | 'future'
 
 const LIME = '#d8f65a'
 const VIOLET = '#a77bff'
@@ -209,6 +209,34 @@ function Screen({ kind }: { kind: SceneKind }) {
           <g className="sc-pop" style={{ animationDelay: '1.4s' }}>
             <rect x="196" y="120" width="68" height="24" rx="8" fill={LIME} />
             <text x="230" y="137" textAnchor="middle" fill="#15121f" fontSize="12" fontWeight="900" fontStyle="italic" fontFamily="Montserrat, sans-serif">FAIR?</text>
+          </g>
+        </g>
+      )
+    case 'whatis':
+      return (
+        <g>
+          {[...Array(24)].map((_, i) => {
+            const x = 64 + (i % 8) * 27, y = 50 + Math.floor(i / 8) * 34
+            const hit = [1, 4, 6, 9, 12, 15, 17, 20, 22].includes(i)
+            return <circle key={i} cx={x} cy={y} r={hit ? 7 : 5} fill={hit ? LIME : '#cbbfe8'} opacity={hit ? 1 : 0.45} className={hit ? 'sc-node' : ''} style={{ animationDelay: `${(i % 5) * 0.3}s` } as CSSProperties} />
+          })}
+          <path d="M91 50 L172 84 L145 118 L226 152" stroke={LIME} strokeWidth="2.5" fill="none" strokeDasharray="6 6" className="sc-flow" opacity=".8" />
+          <g className="sc-scan">
+            <circle cx="0" cy="0" r="22" fill="#ffffff22" stroke="#fff" strokeWidth="4" />
+            <line x1="16" y1="16" x2="34" y2="34" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+          </g>
+        </g>
+      )
+    case 'future':
+      return (
+        <g>
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={70 + i * 46} y={150 - (i + 1) * 22} width="30" height={(i + 1) * 22} rx="5" fill={[SKY, PEACH, VIOLET, LIME][i]} className="sc-bar" style={{ animationDelay: `${i * 0.25}s`, transformOrigin: `0 150px` } as CSSProperties} />
+          ))}
+          <path d="M72 120 Q140 60 250 46" stroke="#fff" strokeWidth="3" fill="none" strokeDasharray="100" className="sc-draw" />
+          <g className="sc-pop" style={{ animationDelay: '1s' }}>
+            <circle cx="250" cy="46" r="12" fill={LIME} />
+            <path d="M244 46 l4 4 8 -8" stroke="#15121f" strokeWidth="3" fill="none" strokeLinecap="round" />
           </g>
         </g>
       )
