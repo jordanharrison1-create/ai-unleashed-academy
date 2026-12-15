@@ -319,6 +319,8 @@ export const MINI_CORPUS = `the students in transition year built an app for the
 
 // ---------- Module 5: Hallucination Hunt ----------
 export const HUNT = {
+  id: 'newgrange',
+  label: 'Newgrange',
   question: 'Tell me about Newgrange.',
   sentences: [
     { t: 'Newgrange is a huge passage tomb in County Meath, in the Boyne Valley.', wrong: false },
@@ -331,6 +333,41 @@ export const HUNT = {
   ],
   sources: ["Heritage Ireland (OPW): Brú na Bóinne visitor information", 'UNESCO World Heritage Centre: Archaeological Ensemble of the Bend of the Boyne'],
 }
+
+export type HuntCase = { id: string; label: string; question: string; sentences: { t: string; wrong: boolean; fix?: string }[]; sources: string[] }
+export const HUNTS: HuntCase[] = [
+  HUNT,
+  {
+    id: 'lovelace',
+    label: 'Ada Lovelace',
+    question: 'Who was Ada Lovelace?',
+    sentences: [
+      { t: 'Ada Lovelace was an English mathematician, born in 1815, and the daughter of the poet Lord Byron.', wrong: false },
+      { t: "She worked with Charles Babbage on his design for a mechanical computer called the Analytical Engine.", wrong: false },
+      { t: 'In 1843 she published notes that include what is often called the first computer program.', wrong: false },
+      { t: 'She went on to build the first electronic computer in 1852.', wrong: true, fix: 'She died in 1852, and the Analytical Engine was never built. The first electronic computers arrived in the 1940s.' },
+      { t: 'She was awarded the Nobel Prize in Physics for her work on computing.', wrong: true, fix: 'The Nobel Prizes only began in 1901, nearly 50 years after she died. A classic invented "fact".' },
+      { t: 'A programming language called Ada is named after her.', wrong: false },
+      { t: 'Ada Lovelace Day, celebrating women in science and technology, takes place every March.', wrong: true, fix: 'It takes place in October, on the second Tuesday of the month. Almost right is still wrong.' },
+    ],
+    sources: ['Encyclopaedia Britannica: Ada Lovelace', 'Science Museum (London): Ada Lovelace collection pages'],
+  },
+  {
+    id: 'moher',
+    label: 'Cliffs of Moher',
+    question: 'Tell me about the Cliffs of Moher.',
+    sentences: [
+      { t: 'The Cliffs of Moher are on the Atlantic coast of County Clare.', wrong: false },
+      { t: 'They stretch for about 14 kilometres and reach about 214 metres at their highest point.', wrong: false },
+      { t: "They are the highest sea cliffs in Ireland.", wrong: true, fix: 'Slieve League in Donegal and Croaghaun on Achill Island are both much higher. The Cliffs of Moher are the most famous, not the tallest.' },
+      { t: 'Puffins nest on the cliffs and nearby Goat Island in spring and summer.', wrong: false },
+      { t: 'They were formed by a volcanic eruption about 2,000 years ago.', wrong: true, fix: 'They are layers of shale and sandstone laid down about 320 million years ago, then carved by the sea.' },
+      { t: 'The cliffs appeared in the film Harry Potter and the Half-Blood Prince.', wrong: false },
+      { t: 'Entry to the visitor centre has always been free for everyone.', wrong: true, fix: 'There is an admission charge for the visitor experience. Check the official website for current prices.' },
+    ],
+    sources: ['Cliffs of Moher Visitor Experience (official site)', 'Geological Survey Ireland: Burren and Cliffs of Moher Geopark'],
+  },
+]
 
 // ---------- Teacher insights (sample data for the demo class) ----------
 export const MISCONCEPTIONS = [

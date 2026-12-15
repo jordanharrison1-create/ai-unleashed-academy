@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon, LessonFlow, Mark, PageHead, Reflect, Reveal } from '../components/ui'
-import { FACT_STEPS, HUNT, VIDEOS } from '../data/content'
-import { award, complete, saveReflection, useStore } from '../store'
+import { FACT_STEPS, HUNTS, VIDEOS } from '../data/content'
+import { award, complete, saveReflection, setState, useStore } from '../store'
 
 export default function HallucinationHunt() {
   const done = useStore((s) => s.done)
@@ -75,6 +75,25 @@ function Learn({ next }: { next: () => void }) {
 }
 
 function Hunt({ next }: { next: () => void }) {
+  const [c, setC] = useState(0)
+  const done = useStore((s) => s.done)
+  return (
+    <div className="stack">
+      <div className="row" style={{ gap: 8 }} role="tablist" aria-label="Choose a case">
+        <span className="small" style={{ fontWeight: 800 }}>Case file:</span>
+        {HUNTS.map((h, i) => (
+          <button key={h.id} role="tab" aria-selected={i === c} className="btn-sm" onClick={() => setC(i)} style={{ background: i === c ? '#d8f65a' : undefined, color: i === c ? '#15121f' : undefined, boxShadow: i === c ? 'inset 0 0 0 2px #15121f' : undefined }}>
+            {done[`hunt:case:${h.id}`] ? '✓ ' : ''}{h.label}
+          </button>
+        ))}
+      </div>
+      <HuntCase key={c} i={c} next={next} />
+    </div>
+  )
+}
+
+function HuntCase({ i: caseIdx, next }: { i: number; next: () => void }) {
+  const HUNT = HUNTS[caseIdx]
   const [shown, setShown] = useState(0)
   const [flags, setFlags] = useState<number[]>([])
   const [checked, setChecked] = useState(false)
@@ -88,7 +107,9 @@ function Hunt({ next }: { next: () => void }) {
   const falseAlarms = flags.filter((f) => !wrongIdx.includes(f)).length
   const check = () => {
     setChecked(true)
-    complete('hunt:found', Math.max(20, caught * 30 - falseAlarms * 10), `Hallucination Hunt: caught ${caught} of ${wrongIdx.length} errors`)
+    const xp = Math.max(20, caught * 30 - falseAlarms * 10)
+    complete(`hunt:case:${HUNT.id}`, xp, `Hallucination Hunt (${HUNT.label}): caught ${caught} of ${wrongIdx.length} errors`)
+    setState((st) => ({ done: { ...st.done, 'hunt:found': true } }))
   }
   return (
     <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 460px), 1fr))', alignItems: 'start' }}>
