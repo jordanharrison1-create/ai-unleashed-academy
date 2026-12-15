@@ -226,6 +226,7 @@ const ICONS: Record<string, string> = {
   oracle: 'M5 19h14M7 19V9a5 5 0 0110 0v10M10 13h4',
   hunter: 'M11 4a7 7 0 104.9 12L20 20M8 11h6M11 8v6',
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  boss: 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z',
   play: 'M8 5v14l11-7z',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   check: 'M5 12.5l4.5 4.5L19 7',

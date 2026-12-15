@@ -20,6 +20,7 @@ export const EXTRA_BADGES: Skill[] = [
   { id: 'hunter', name: 'Truth Hunter', short: 'Hallucination Hunt', colour: '#7b3fe4' },
   { id: 'detective', name: 'Bias Detective', short: 'Fixed a biased model', colour: '#e0603f' },
   { id: 'honest', name: 'Honest Broker', short: 'AI Use Log', colour: '#4f9a1c' },
+  { id: 'boss', name: 'Boss Slayer', short: 'Beat the final boss', colour: '#15121f' },
 ]
 
 export const ALL_BADGES = [...SKILLS, ...EXTRA_BADGES]

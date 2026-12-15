@@ -463,3 +463,4 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--violet); outlin
 @media (prefers-reduced-motion: reduce) { .pulse-ring { animation: none; } }
 @keyframes barin { from { transform: scaleX(0) } }
 @keyframes storybar { from { width: 0 } to { width: 100% } }
+@keyframes shake { 20% { transform: translateX(-6px) rotate(-3deg) } 40% { transform: translateX(6px) rotate(3deg) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }

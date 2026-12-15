@@ -86,7 +86,7 @@ export default function Modules() {
             <p className="muted" style={{ margin: 0, maxWidth: 420 }}>Every skill, one real business. Runs alongside the modules and ends at the Expo.</p>
           </Reveal>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
-            {([['business', 'biz', 'P1', 'Launch a €200 business', 'Idea, real customer tests, budget, brand, website prompt and a 60-second pitch.', '4 to 6 weeks'], ['expo', 'future', 'Expo', 'The Expo wall', "See every team's pitch, invest €300 of pretend money and find the class favourite.", '20 min']] as const).map(([route, scene, tag, title, blurb, mins], i) => (
+            {([['business', 'biz', 'P1', 'Launch a €200 business', 'Idea, real customer tests, budget, brand, website prompt and a 60-second pitch.', '4 to 6 weeks'], ['expo', 'future', 'Expo', 'The Expo wall', "See every team's pitch, invest €300 of pretend money and find the class favourite.", '20 min'], ['boss', 'hunt', 'Boss', 'The final boss', 'Twelve timed questions from all 11 modules. Three hearts. Beat The Deepfake.', '10 min']] as const).map(([route, scene, tag, title, blurb, mins], i) => (
               <Reveal key={route} delay={i * 70}>
                 <a href={`#${route}`} className="card modcard peach" style={{ display: 'grid', gap: 10, textDecoration: 'none', color: 'inherit', height: '100%', padding: 0, overflow: 'hidden' }}>
                   <div style={{ background: 'linear-gradient(160deg, #2c1460, #140829)', padding: '14px 14px 6px', position: 'relative' }}>

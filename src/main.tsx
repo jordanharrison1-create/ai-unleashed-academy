@@ -27,6 +27,7 @@ import Families from './views/Families'
 import BuildWithAi from './views/BuildWithAi'
 import ClassSetup from './views/ClassSetup'
 import Expo from './views/Expo'
+import Boss from './views/Boss'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -132,7 +133,7 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
 const TITLES: Record<string, string> = {
   home: 'Dashboard', modules: 'Modules', launch: 'Launch', 'prompt-gym': 'Prompt Gym', 'build-a-brain': 'Build a Brain', 'language-model': 'Be the Language Model',
   'hallucination-hunt': 'Hallucination Hunt', 'ai-or-real': 'AI or Real?', business: '€200 business', teacher: 'Teacher dashboard', pulse: 'AI Pulse', 'ai-log': 'AI Use Log',
-  'bias-detective': 'Bias Detective', glossary: 'Glossary', portfolio: 'Portfolio', 'what-is-ai': 'AI Uncovered', 'future-me': 'Future Me', families: 'Parents and staff', 'build-with-ai': 'App Studio', 'class-setup': 'Class setup', expo: 'Expo wall',
+  'bias-detective': 'Bias Detective', glossary: 'Glossary', portfolio: 'Portfolio', 'what-is-ai': 'AI Uncovered', 'future-me': 'Future Me', families: 'Parents and staff', 'build-with-ai': 'App Studio', 'class-setup': 'Class setup', expo: 'Expo wall', boss: 'Final boss',
 }
 
 function App() {
@@ -176,6 +177,7 @@ function App() {
     'build-with-ai': <BuildWithAi />,
     'class-setup': <ClassSetup />,
     expo: <Expo />,
+    boss: <Boss />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
   const key = views[route] ? route : fallback
