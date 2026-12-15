@@ -77,6 +77,35 @@ export default function Modules() {
             </div>
           </div>
         ))}
+        <div>
+          <Reveal className="row spread" style={{ alignItems: 'end', marginBottom: 14 }}>
+            <div>
+              <div className="label">The project</div>
+              <h2 style={{ margin: '8px 0 0' }}>Put it all to work</h2>
+            </div>
+            <p className="muted" style={{ margin: 0, maxWidth: 420 }}>Every skill, one real business. Runs alongside the modules and ends at the Expo.</p>
+          </Reveal>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
+            {([['business', 'biz', 'P1', 'Launch a €200 business', 'Idea, real customer tests, budget, brand, website prompt and a 60-second pitch.', '4 to 6 weeks'], ['expo', 'future', 'Expo', 'The Expo wall', "See every team's pitch, invest €300 of pretend money and find the class favourite.", '20 min']] as const).map(([route, scene, tag, title, blurb, mins], i) => (
+              <Reveal key={route} delay={i * 70}>
+                <a href={`#${route}`} className="card modcard peach" style={{ display: 'grid', gap: 10, textDecoration: 'none', color: 'inherit', height: '100%', padding: 0, overflow: 'hidden' }}>
+                  <div style={{ background: 'linear-gradient(160deg, #2c1460, #140829)', padding: '14px 14px 6px', position: 'relative' }}>
+                    <LabScene kind={scene} width="100%" />
+                    <span className="serif" style={{ position: 'absolute', top: 10, left: 14, fontSize: 28, lineHeight: 1, background: '#d8f65a', color: '#15121f', padding: '2px 10px', borderRadius: 8, transform: 'rotate(-4deg)' }}>{tag}</span>
+                  </div>
+                  <div style={{ padding: '4px 18px 18px', display: 'grid', gap: 6 }}>
+                    <h3 style={{ margin: 0 }}>{title}</h3>
+                    <p className="small" style={{ margin: 0 }}>{blurb}</p>
+                    <div className="row spread" style={{ marginTop: 6 }}>
+                      <span className="small muted">{mins}</span>
+                      <span className="small" style={{ fontWeight: 800 }}>Open →</span>
+                    </div>
+                  </div>
+                </a>
+              </Reveal>
+            ))}
+          </div>
+        </div>
         <div className="row spread">
           <p className="small muted" style={{ margin: 0 }}>Mapped to the UNESCO AI competency framework for students and the EU-OECD AI Literacy Framework. Teachers can see the full coverage matrix.</p>
           <a href="#glossary" className="btn btn-ghost btn-sm">
