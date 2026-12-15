@@ -180,23 +180,76 @@ function Quiz({ q, opts, correct, why, onDone, cta }: { q: string; opts: string[
   )
 }
 
+const SEL: React.CSSProperties = { background: '#d8f65a', color: '#15121f', boxShadow: 'inset 0 0 0 2px #15121f' }
+
+const SOURCES: { name: string; what: string; best: 'trust' | 'check' | 'skip'; why: string }[] = [
+  { name: 'SEAI, Energy in Ireland report', what: 'Government energy agency, yearly statistics with methods explained', best: 'trust', why: 'A public body that publishes its data and how it was collected. Still note the year.' },
+  { name: 'A heat pump company blog', what: '"Ireland is smashing its green targets! Book a free survey today."', best: 'check', why: 'It may quote real numbers, but it is selling something. Follow its links back to the original source.' },
+  { name: 'A Reddit thread', what: 'Anonymous users arguing about wind farms, 400 upvotes', best: 'skip', why: 'Upvotes measure popularity, not accuracy. Useful for ideas, never as a source.' },
+  { name: 'Wikipedia: Wind power in Ireland', what: 'Well-linked summary with 120 references at the bottom', best: 'check', why: 'Great starting map. Do not cite it, cite the references it points to.' },
+  { name: 'EirGrid system data', what: 'The grid operator\'s published figures on wind share of electricity', best: 'trust', why: 'The organisation that actually runs the grid, publishing its own measurements.' },
+  { name: 'A chatbot answer with no links', what: '"Ireland got 52.7% of its electricity from wind in 2023."', best: 'skip', why: 'Might be right, might be invented. No source means nothing to check, so you cannot use it as is.' },
+]
+const BIN_LABEL = { trust: 'Trust', check: 'Check further', skip: 'Skip' } as const
+
 function Research({ onDone }: { onDone: () => void }) {
+  const [bins, setBins] = useState<Record<number, 'trust' | 'check' | 'skip'>>({})
+  const [checked, setChecked] = useState(false)
+  const score = SOURCES.filter((s, i) => bins[i] === s.best).length
+  const all = Object.keys(bins).length === SOURCES.length
   return (
     <Step kicker="Skill 2 · Deep research" title="Research like a detective">
       <p>Deep research tools can read dozens of websites for you in minutes. They are brilliant at finding sources and terrible at knowing which ones to trust. That part is your job.</p>
-      <Quiz
-        q="You need three reliable facts about wind energy in Ireland for a CBA. What's the best approach?"
-        opts={[
-          'Ask a chatbot and copy the first answer',
-          'Use a deep research tool, then open the sources it found and check them yourself',
-          'Pick the website that ranks first on Google',
-          'Ask a friend what they wrote',
-        ]}
-        correct={1}
-        why="Exactly. Let AI do the searching, then you check where every fact came from, like SEAI or EirGrid reports."
-        onDone={onDone}
-        cta="Earn Deep Diver →"
-      />
+      <div className="card lav" style={{ padding: 18 }}>
+        <div className="label">Your research question</div>
+        <p className="serif" style={{ fontSize: 'clamp(18px, 2.4vw, 22px)', margin: '6px 0 0' }}>How much of Ireland's electricity comes from wind?</p>
+        <p className="small" style={{ margin: '6px 0 0' }}>A deep research tool came back with these six sources. Sort each one.</p>
+      </div>
+      <div className="stack">
+        {SOURCES.map((s, i) => {
+          const ok = checked && bins[i] === s.best
+          const bad = checked && bins[i] !== s.best
+          return (
+            <div key={i} className="card flat" style={{ borderColor: ok ? 'var(--good)' : bad ? 'var(--bad)' : undefined }}>
+              <b>{s.name}</b>
+              <p className="small" style={{ margin: '4px 0 8px' }}>{s.what}</p>
+              <div className="row" style={{ gap: 6 }}>
+                {(['trust', 'check', 'skip'] as const).map((b) => (
+                  <button key={b} className="btn-sm" style={bins[i] === b ? SEL : undefined} aria-pressed={bins[i] === b} onClick={() => { setBins((x) => ({ ...x, [i]: b })); setChecked(false) }}>
+                    {BIN_LABEL[b]}
+                  </button>
+                ))}
+              </div>
+              {checked && <p className="small" style={{ margin: '8px 0 0' }}><b>{ok ? 'Yes. ' : `Best answer: ${BIN_LABEL[s.best]}. `}</b>{s.why}</p>}
+            </div>
+          )
+        })}
+      </div>
+      <div className="row">
+        <button onClick={() => setChecked(true)} disabled={!all}>Check my sort</button>
+        {checked && <span className="serif" style={{ fontSize: 22 }}>{score} / {SOURCES.length}</span>}
+      </div>
+      {checked && (
+        <>
+          <div className={`feedback ${score >= 4 ? 'good' : 'bad'}`}>
+            {score >= 4 ? 'Strong detective work. ' : 'Tricky, right? '}
+            The rule: trust people who <b>measured it themselves</b> and show their method, check anyone who is <b>summarising or selling</b>, and skip anything you <b>can't trace back</b>.
+          </div>
+          <Quiz
+            q="So what's the best way to use a deep research tool for a CBA?"
+            opts={[
+              'Copy its summary straight into my project',
+              'Let it find sources, then open the best ones and take the facts from them directly',
+              'Only use the first source it lists',
+              'Ask it to rate its own sources and believe the ratings',
+            ]}
+            correct={1}
+            why="Exactly. AI does the searching, you do the judging, and your facts come from the original sources like SEAI or EirGrid."
+            onDone={onDone}
+            cta="Earn Deep Diver →"
+          />
+        </>
+      )}
     </Step>
   )
 }
@@ -249,33 +302,107 @@ function MiniWidget({ f }: { f: string }) {
   return <div className="tiny">Row 1: Ms Byrne · Row 2: Fionn, Eoin…</div>
 }
 
+const BRAND = {
+  subject: [
+    { id: 'dumbbell', label: 'A dumbbell' },
+    { id: 'bolt', label: 'A lightning bolt' },
+    { id: 'peak', label: 'A mountain peak' },
+  ],
+  style: [
+    { id: 'flat', label: 'Flat, minimal' },
+    { id: 'neon', label: 'Neon glow' },
+    { id: 'sketch', label: 'Hand-drawn' },
+  ],
+  colours: [
+    { id: 'purple', label: 'Purple and lime', bg: '#7b3fe4', fg: '#d8f65a' },
+    { id: 'navy', label: 'Navy and gold', bg: '#1d2a4a', fg: '#f2c14e' },
+    { id: 'black', label: 'Black and orange', bg: '#15121f', fg: '#ff8a3d' },
+  ],
+} as const
+
+function LogoPreview({ subject, style, colour, noText }: { subject?: string; style?: string; colour?: string; noText: boolean }) {
+  const c = BRAND.colours.find((x) => x.id === colour) ?? { bg: '#e9e4f5', fg: '#8a7fa8' }
+  const sw = style === 'sketch' ? 4 : 0
+  const filter = style === 'neon' ? 'url(#glow)' : undefined
+  const shape =
+    subject === 'dumbbell' ? (
+      <g fill={c.fg} stroke={style === 'sketch' ? c.fg : 'none'} strokeWidth={sw} fillOpacity={style === 'sketch' ? 0.15 : 1} strokeLinejoin="round">
+        <rect x="26" y="44" width="14" height="42" rx="5" /><rect x="100" y="44" width="14" height="42" rx="5" /><rect x="40" y="60" width="60" height="10" rx="4" />
+      </g>
+    ) : subject === 'bolt' ? (
+      <path d="M78 22 44 76h24l-8 42 36-56H72z" fill={c.fg} stroke={style === 'sketch' ? c.fg : 'none'} strokeWidth={sw} fillOpacity={style === 'sketch' ? 0.15 : 1} strokeLinejoin="round" />
+    ) : subject === 'peak' ? (
+      <path d="M20 104 58 40l18 28 12-16 32 52z" fill={c.fg} stroke={style === 'sketch' ? c.fg : 'none'} strokeWidth={sw} fillOpacity={style === 'sketch' ? 0.15 : 1} strokeLinejoin="round" />
+    ) : (
+      <text x="70" y="80" textAnchor="middle" fontSize="40" fill={c.fg}>?</text>
+    )
+  return (
+    <svg width="180" height="180" viewBox="0 0 140 140" role="img" aria-label="Logo preview" style={{ borderRadius: 28, boxShadow: '0 10px 30px rgba(40,20,90,.25)', transition: 'all .3s' }}>
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+      </defs>
+      <rect width="140" height="140" rx="28" fill={c.bg} />
+      <g filter={filter} key={`${subject}${style}${colour}`} style={{ animation: 'rise .45s ease both' }}>{shape}</g>
+      {!noText && subject && <text x="70" y="128" textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff" letterSpacing="1">LIFT LAAB</text>}
+    </svg>
+  )
+}
+
 function ImageGen({ onDone }: { onDone: () => void }) {
+  const [quizDone, setQuizDone] = useState(false)
+  const [pick, setPick] = useState<{ subject?: string; style?: string; colour?: string }>({})
+  const [noText, setNoText] = useState(false)
+  const lab = (k: 'subject' | 'style' | 'colours', id?: string) => (BRAND[k] as readonly { id: string; label: string }[]).find((x) => x.id === id)?.label.toLowerCase()
+  const ready = pick.subject && pick.style && pick.colour
+  const prompt = `A ${lab('style', pick.style) ?? '[style]'} logo of ${lab('subject', pick.subject) ?? '[subject]'} for a student gym brand called Lift Lab. Colours: ${lab('colours', pick.colour) ?? '[colours]'}. Simple shapes, plain background.${noText ? ' Do not put any text or letters in the image.' : ''}`
   return (
     <Step kicker="Skill 4 · Image generation" title="From sketch to brand">
-      <p>Image generators draw exactly what you describe, so vague words get vague pictures. In the workshop, a pencil sketch became the Lift Lab brand. Which prompt will get a usable logo?</p>
-      <div className="row" style={{ justifyContent: 'center', margin: '6px 0' }}>
-        <svg width="110" height="110" viewBox="0 0 110 110" aria-label="Rough pencil sketch of a dumbbell logo">
-          <rect width="110" height="110" rx="12" fill="#fff" />
-          <path d="M22 55h66M22 40v30M30 36v38M88 40v30M80 36v38" stroke="#555" strokeWidth="3" strokeLinecap="round" fill="none" strokeDasharray="1 0" />
-          <text x="55" y="96" textAnchor="middle" fontSize="11" fill="#555" fontFamily="cursive">lift lab?</text>
-        </svg>
-        <span style={{ fontSize: 28 }}>→</span>
-        <svg width="110" height="110" viewBox="0 0 110 110" aria-label="Finished logo">
-          <rect width="110" height="110" rx="24" fill="#7b3fe4" />
-          <rect x="20" y="38" width="10" height="34" rx="4" fill="#d8f65a" />
-          <rect x="80" y="38" width="10" height="34" rx="4" fill="#d8f65a" />
-          <rect x="30" y="52" width="50" height="6" rx="3" fill="#fff" />
-          <text x="55" y="94" textAnchor="middle" fontSize="13" fill="#fff" fontFamily="Fraunces, serif">LIFT LAB</text>
-        </svg>
-      </div>
-      <Quiz
-        q="Which prompt gives the best logo?"
-        opts={['"Make a cool gym logo"', '"A flat, minimal logo of a dumbbell for a student gym brand called Lift Lab. Navy and gold. Simple shapes, no text in the image, white background."', '"Logo, gym, nice, modern, 4k, amazing"']}
-        correct={1}
-        why="Yes. Style, subject, name, colours, and a warning (no text, since image AI often misspells words). That's all four parts of a prompt again."
-        onDone={onDone}
-        cta="Earn Brand Maker →"
-      />
+      <p>Image generators draw exactly what you describe, so vague words get vague pictures. In the workshop, a pencil sketch became the Lift Lab brand.</p>
+      {!quizDone ? (
+        <Quiz
+          q="Which prompt gives the best logo?"
+          opts={['"Make a cool gym logo"', '"A flat, minimal logo of a dumbbell for a student gym brand called Lift Lab. Purple and lime. Simple shapes, no text in the image, white background."', '"Logo, gym, nice, modern, 4k, amazing"']}
+          correct={1}
+          why="Yes. Style, subject, name, colours, and a warning (no text, since image AI often misspells words). That's all four parts of a prompt again."
+          onDone={() => setQuizDone(true)}
+          cta="Now design your own →"
+        />
+      ) : (
+        <div className="grid g2" style={{ alignItems: 'start' }}>
+          <div className="stack">
+            {(['subject', 'style', 'colours'] as const).map((k) => {
+              const key = k === 'colours' ? 'colour' : k
+              return (
+                <div key={k}>
+                  <div className="label">{k === 'colours' ? 'Colours' : k[0].toUpperCase() + k.slice(1)}</div>
+                  <div className="row" style={{ gap: 6, marginTop: 6 }}>
+                    {BRAND[k].map((o) => (
+                      <button key={o.id} className="btn-sm" aria-pressed={pick[key] === o.id} style={pick[key] === o.id ? SEL : undefined} onClick={() => setPick((p) => ({ ...p, [key]: o.id }))}>
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+            <label className="row" style={{ gap: 10, cursor: 'pointer', fontWeight: 600 }}>
+              <input type="checkbox" checked={noText} onChange={(e) => setNoText(e.target.checked)} style={{ width: 22, height: 22, minHeight: 0, accentColor: '#7b3fe4' }} />
+              Add a warning: no text in the image
+            </label>
+            <div className="card flat small" style={{ fontFamily: 'ui-monospace, monospace' }}>{prompt}</div>
+          </div>
+          <div className="stack" style={{ display: 'grid', justifyItems: 'center', textAlign: 'center' }}>
+            <LogoPreview subject={pick.subject} style={pick.style} colour={pick.colour} noText={noText} />
+            {ready && !noText && <div className="feedback bad" style={{ textAlign: 'left' }}>See "LIFT LAAB"? Image AI often misspells words. Add the warning and put the name on later in Canva or Slides.</div>}
+            {ready && noText && (
+              <>
+                <div className="feedback good" style={{ textAlign: 'left' }}>Clean logo, no spelling mistakes. Real designers add the brand name afterwards, where they control the font.</div>
+                <button className="btn-gold" onClick={onDone}>Earn Brand Maker →</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </Step>
   )
 }
