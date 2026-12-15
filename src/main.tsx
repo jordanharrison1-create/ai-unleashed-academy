@@ -138,6 +138,14 @@ function App() {
   useApplySettings()
   const route = useRoute()
   const role = useStore((s) => s.role)
+  if (!role && route === 'families')
+    return (
+      <>
+        <header className="top"><div className="wrap row spread" style={{ minHeight: 64 }}><a className="brand" href="#welcome" aria-label="AI Unleashed Academy home"><Mark size={46} tone="dark" /><Wordmark sub="Academy" /></a><a className="btn btn-sm" href="#welcome">Back to the Academy</a></div></header>
+        <main id="main-content" tabIndex={-1}><Families /></main>
+        <Toasts />
+      </>
+    )
   if (!role || route === 'welcome')
     return (
       <>

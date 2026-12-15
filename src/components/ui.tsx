@@ -323,13 +323,15 @@ export function Ring({ value, size = 120, stroke = 10, children, track = 'var(--
 /** Navy hero used at the top of every module. */
 export function PageHead({ num, kicker, title, children, aside, video, scene }: { num?: string; kicker: string; title: ReactNode; children?: ReactNode; aside?: ReactNode; video?: VideoInfo; scene?: SceneKind }) {
   const [watch, setWatch] = useState(false)
+  const role = useStore((s) => s.role)
+  const back = role === 'teacher' ? ['#teacher', 'Class dashboard'] : role ? ['#home', 'Dashboard'] : ['#welcome', 'Home']
   return (
     <section className="hero grain">
       <NeuralField density={0.7} />
       <div className="wrap ph-grid" style={{ paddingBlock: 'clamp(36px, 6vw, 76px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 32, alignItems: 'center' }}>
         <div className="reveal">
-          <a href="#home" className="small" style={{ textDecoration: 'none', color: 'var(--soft)', display: 'flex', width: 'fit-content', gap: 6, alignItems: 'center' }}>
-            <Icon id="arrow" size={16} style={{ transform: 'scaleX(-1)' }} /> Dashboard
+          <a href={back[0]} className="small" style={{ textDecoration: 'none', color: 'var(--soft)', display: 'flex', width: 'fit-content', gap: 6, alignItems: 'center' }}>
+            <Icon id="arrow" size={16} style={{ transform: 'scaleX(-1)' }} /> {back[1]}
           </a>
           <div style={{ marginTop: 18 }}>
             <span className="label">{kicker}</span>

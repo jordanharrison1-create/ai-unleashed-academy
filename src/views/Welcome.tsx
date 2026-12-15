@@ -166,7 +166,7 @@ export default function Welcome() {
               No AI expertise needed. <em className="goldtext">No prep.</em>
             </p>
             <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0, display: 'grid', gap: 10 }}>
-              {['Set up a class in two minutes: code, dated term plan, join poster', 'Live class dashboard with skill insights and nudges', 'Cover mode: every lab is a ready lesson, script included', 'TY assessment rubric, portfolios and certificates', 'Switch any AI feature on or off for your class'].map((t) => (
+              {['Set up a class in two minutes: code, dated term plan, join poster', 'Live class dashboard with skill insights and nudges', 'Cover mode: every lab is a ready lesson, script included', 'TY assessment rubric, portfolios and certificates', 'Switch any AI feature on or off for your class', 'A first-lesson checklist: ready in under an hour'].map((t) => (
                 <li key={t} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', color: 'var(--cream)' }}>
                   <Icon id="check" size={18} style={{ color: 'var(--gold-hi)', marginTop: 3 }} /> {t}
                 </li>
@@ -175,6 +175,9 @@ export default function Welcome() {
             <button className="plain" onClick={() => go('teacher')} style={{ marginTop: 'auto', minHeight: 52 }}>
               Open the teacher view <Icon id="arrow" size={18} />
             </button>
+            <a href="#families" onClick={() => { try { sessionStorage.setItem('aiu-fam-tab', 'principal') } catch { /* ignore */ } }} className="small" style={{ color: 'var(--gold-hi)', fontWeight: 700, textAlign: 'center' }}>
+              Principal? Read the one-page brief →
+            </a>
           </Reveal>
         </div>
       </section>
