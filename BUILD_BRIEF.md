@@ -106,3 +106,11 @@ Research and the prioritised roadmap: Claude Doc "AI Unleashed Academy: improvem
 - Final boss (`#boss`, views/Boss.tsx): 12 timed questions across all modules, 3 hearts, combos, a relaxed no-timer mode, and the Boss Slayer medal (`boss:win`, +150 XP). The Modules page has a project chapter (P1, Expo, Boss). Up next on the dashboard points to the boss, then the Expo, once every lab is done.
 - Quizzes: `mixOrder(n, key)` in ui.tsx gives a stable shuffled option order (Launch, Pulse, daily recall). The Boss shuffles per run.
 - The Principal's brief is reachable from the welcome page without signing in. PageHead back links are role-aware.
+
+## v40 to v44 (16 Dec 2026, just after midnight)
+- Glossary: primary source, Harvard referencing, token, break-even point, safe word.
+- Teacher: an exit ticket wall of lab reflections (sample plus the live student), filtered by lab, with thin or confused answers flagged.
+- If a teacher nudges the live student, a banner appears on that student's dashboard (`state.nudge`).
+- Reflections: sentence-starter chips above every reflection box.
+- Certificate: a "with distinction" line for students who beat the final boss.
+- Type-check with `npx tsc --noEmit -p tsconfig.app.json`. The root tsconfig only holds references, so `tsc -p .` checks nothing.
