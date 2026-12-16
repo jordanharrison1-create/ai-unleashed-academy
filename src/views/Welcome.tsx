@@ -281,6 +281,12 @@ export default function Welcome() {
           </div>
         </Reveal>
       </section>
+      <footer className="wrap small muted" style={{ paddingBottom: 32, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <span>© AI Unleashed</span>
+        <a href="/privacy">Privacy notice</a>
+        <a href="#families">For parents and staff</a>
+        <a href="https://www.aiunleashedireland.com">aiunleashedireland.com</a>
+      </footer>
       <style>{'@keyframes spin{to{transform:rotate(360deg)}}'}</style>
     </div>
   )

@@ -116,6 +116,10 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
             <p className="small muted" style={{ margin: '12px 0 0', maxWidth: 760 }}>
               Every AI feature runs through the school-safe gateway, so students never need accounts on outside AI tools. <SaveNote />{' '}
               <DemoSwitch />
+              <a href="/privacy" style={{ color: 'var(--gold-hi)' }}>
+                Privacy
+              </a>
+              {' · '}
               <a href="#families" style={{ color: 'var(--gold-hi)' }}>
                 For parents and staff
               </a>
