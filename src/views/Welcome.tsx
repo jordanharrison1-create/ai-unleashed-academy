@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CountUp, Icon, Mark, NeuralField, Reveal, Tilt, VideoSlot, Wordmark } from '../components/ui'
 import { VIDEOS } from '../data/content'
 import { LabScene, Robot, Speech, type SceneKind } from '../components/scenes'
 import { setState, useStore } from '../store'
+import { signInUrl, useBackend } from '../api/client'
+import { devTeacherLogin, joinClass } from '../api/sync'
 
 const SHOWCASE: { kind: SceneKind; title: string; text: string }[] = [
   { kind: 'brain', title: 'Build a Brain', text: 'Train a real image recogniser in under a minute, on the device, then break it with bad data.' },
@@ -25,11 +27,43 @@ const FIT = [
 export default function Welcome() {
   const saved = useStore((s) => s.name)
   const [name, setName] = useState(saved)
-  const [code, setCode] = useState('UNL-4821')
+  const b = useBackend((x) => x)
+  const online = b.status === 'online'
+  const cfg = b.config
+  const [code, setCode] = useState(online ? '' : 'UNL-4821')
+  // The demo code only makes sense without a server
+  useEffect(() => { if (online) setCode((c) => (c === 'UNL-4821' ? '' : c)) }, [online])
+  const [comeback, setComeback] = useState('')
+  const [showComeback, setShowComeback] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(() => {
+    try { const e = sessionStorage.getItem('aiu-signin-error'); sessionStorage.removeItem('aiu-signin-error'); return e ?? '' } catch { return '' }
+  })
 
-  const go = (role: 'student' | 'teacher') => {
+  // Demo mode: no server, so just pick a role on this device.
+  const demo = (role: 'student' | 'teacher') => {
     setState(() => ({ role, name: role === 'student' ? name.trim() || 'Student' : name }))
     location.hash = role === 'teacher' ? 'teacher' : 'home'
+  }
+  const go = async (role: 'student' | 'teacher') => {
+    if (!online) return demo(role)
+    if (role === 'teacher') return document.getElementById('teacher-signin')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (!name.trim()) return setErr('Type your first name.')
+    if (code.replace(/[^A-Z0-9]/gi, '').length < 4) return setErr('Type the class code your teacher gave you.')
+    setBusy(true)
+    setErr('')
+    try {
+      await joinClass(code, name, comeback)
+      location.hash = 'home'
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const sso = (p: 'google' | 'microsoft', as: 'teacher' | 'student') => {
+    if (as === 'student' && code.replace(/[^A-Z0-9]/gi, '').length < 4) return setErr('Type your class code first, then sign in.')
+    location.href = signInUrl(p, as, as === 'student' ? code : undefined)
   }
 
   return (
@@ -61,7 +95,7 @@ export default function Welcome() {
                 <button className="btn-gold" onClick={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })} style={{ fontSize: 16, minHeight: 52, paddingInline: 28 }}>
                   Get started <Icon id="arrow" size={18} />
                 </button>
-                <button className="btn-ghost" onClick={() => go('teacher')} style={{ minHeight: 52 }}>
+                <button className="btn-ghost" onClick={() => void go('teacher')} style={{ minHeight: 52 }}>
                   I'm a teacher
                 </button>
               </div>
@@ -146,16 +180,39 @@ export default function Welcome() {
             </div>
             <div>
               <label htmlFor="nm">Your first name</label>
-              <input id="nm" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aoife" maxLength={24} autoComplete="off" onKeyDown={(e) => e.key === 'Enter' && go('student')} />
+              <input id="nm" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Aoife" maxLength={24} autoComplete="off" onKeyDown={(e) => e.key === 'Enter' && void go('student')} />
             </div>
             <div>
               <label htmlFor="cc">Class code</label>
-              <input id="cc" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-              <p className="tiny muted" style={{ marginTop: 8 }}>A demo code is filled in for you. In the pilot, students sign in with their school Google or Microsoft account, and only a first name is stored.</p>
+              <input id="cc" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="UNL-XXXX" autoComplete="off" onKeyDown={(e) => e.key === 'Enter' && void go('student')} />
+              {online ? (
+                showComeback ? (
+                  <div style={{ marginTop: 10 }}>
+                    <label htmlFor="cb">Comeback code</label>
+                    <input id="cb" value={comeback} onChange={(e) => setComeback(e.target.value.toUpperCase())} placeholder="From your last device" autoComplete="off" />
+                  </div>
+                ) : (
+                  <button className="tiny" style={{ marginTop: 8, minHeight: 0, padding: 0, background: 'none', boxShadow: 'none', textDecoration: 'underline', color: 'var(--ink)', fontWeight: 600 }} onClick={() => setShowComeback(true)}>
+                    Joined before on another device?
+                  </button>
+                )
+              ) : (
+                <p className="tiny muted" style={{ marginTop: 8 }}>A demo code is filled in for you. In the pilot, your teacher gives you a real code, and only your first name is stored.</p>
+              )}
             </div>
-            <button className="btn-gold" onClick={() => go('student')} style={{ fontSize: 16, minHeight: 52 }}>
-              Start my AI journey <Icon id="arrow" size={18} />
+            {err && <div className="feedback bad" role="alert">{err}</div>}
+            <button className="btn-gold" onClick={() => void go('student')} disabled={busy} style={{ fontSize: 16, minHeight: 52 }}>
+              {busy ? 'Joining…' : 'Start my AI journey'} <Icon id="arrow" size={18} />
             </button>
+            {online && (cfg?.google || cfg?.microsoft) && (
+              <div className="stack" style={{ gap: 8 }}>
+                <p className="tiny muted" style={{ margin: 0, textAlign: 'center' }}>Or, if your school uses them, type the class code and sign in with your school account</p>
+                <div className="row" style={{ gap: 8, justifyContent: 'center' }}>
+                  {cfg.google && <button className="btn-ghost btn-sm" onClick={() => sso('google', 'student')}><SsoMark p="google" /> School Google</button>}
+                  {cfg.microsoft && <button className="btn-ghost btn-sm" onClick={() => sso('microsoft', 'student')}><SsoMark p="microsoft" /> School Microsoft</button>}
+                </div>
+              </div>
+            )}
           </Reveal>
           <Reveal delay={120} className="card navy stack on-navy">
             <div className="row spread">
@@ -172,9 +229,18 @@ export default function Welcome() {
                 </li>
               ))}
             </ul>
-            <button className="plain" onClick={() => go('teacher')} style={{ marginTop: 'auto', minHeight: 52 }}>
-              Open the teacher view <Icon id="arrow" size={18} />
-            </button>
+            {online && (cfg?.google || cfg?.microsoft || cfg?.devLogin) ? (
+              <div id="teacher-signin" style={{ display: 'grid', gap: 10, marginTop: 'auto', justifyItems: 'stretch' }}>
+                {cfg.google && <button className="plain" onClick={() => sso('google', 'teacher')} style={{ minHeight: 52 }}><SsoMark p="google" /> Sign in with Google</button>}
+                {cfg.microsoft && <button className="plain" onClick={() => sso('microsoft', 'teacher')} style={{ minHeight: 52 }}><SsoMark p="microsoft" /> Sign in with Microsoft</button>}
+                {cfg.devLogin && <button className="btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => void devTeacherLogin().then(() => (location.hash = 'teacher'))}>Test sign-in (local only)</button>}
+                <button className="tiny" onClick={() => demo('teacher')} style={{ justifySelf: 'start', background: 'none', boxShadow: 'none', color: 'var(--gold-hi)', textDecoration: 'underline', minHeight: 0, padding: 0 }}>Or explore the demo class first</button>
+              </div>
+            ) : (
+              <button className="plain" onClick={() => demo('teacher')} style={{ marginTop: 'auto', minHeight: 52 }}>
+                Open the teacher view <Icon id="arrow" size={18} />
+              </button>
+            )}
             <a href="#families" onClick={() => { try { sessionStorage.setItem('aiu-fam-tab', 'principal') } catch { /* ignore */ } }} className="small" style={{ color: 'var(--gold-hi)', fontWeight: 700, display: 'block', width: '100%', marginTop: 4 }}>
               Principal? Read the one-page brief →
             </a>
@@ -217,5 +283,23 @@ export default function Welcome() {
       </section>
       <style>{'@keyframes spin{to{transform:rotate(360deg)}}'}</style>
     </div>
+  )
+}
+
+/** Small provider marks for the sign-in buttons (brand colours, no external images). */
+function SsoMark({ p }: { p: 'google' | 'microsoft' }) {
+  if (p === 'microsoft')
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style={{ flex: 'none' }}>
+        <rect width="7.5" height="7.5" fill="#f25022" /><rect x="8.5" width="7.5" height="7.5" fill="#7fba00" /><rect y="8.5" width="7.5" height="7.5" fill="#00a4ef" /><rect x="8.5" y="8.5" width="7.5" height="7.5" fill="#ffb900" />
+      </svg>
+    )
+  return (
+    <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" style={{ flex: 'none' }}>
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
+      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
+    </svg>
   )
 }

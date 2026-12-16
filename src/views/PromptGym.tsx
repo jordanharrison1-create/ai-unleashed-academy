@@ -3,6 +3,9 @@ import { useMemo, useState } from 'react'
 import { Icon, PageHead, Typewriter } from '../components/ui'
 import { CHALLENGES, PILLARS, coachOffline, coachPrompt, type CoachResult } from '../ai/gateway'
 import { award, complete, logActivity, useStore } from '../store'
+import { useBackend } from '../api/client'
+import { askLive, type LiveAnswer } from '../api/sync'
+import { SchoolAiHandoff } from '../components/schoolAi'
 
 const PCOL: Record<string, string> = { goal: '#7b3fe4', format: '#2f7fd8', warnings: '#b0533f', context: '#2f8f6b' }
 
@@ -15,14 +18,28 @@ export default function PromptGym() {
   const done = useStore((s) => s.done)
   const coachOn = useStore((s) => s.toggles.coach)
   const live = useMemo(() => coachOffline(text, ch), [text, ch])
+  // Real AI answers only when the school's server is connected and the teacher has switched them on
+  const serverAi = useBackend((b) => b.status === 'online' && b.me?.user?.kind === 'student' && !!b.config?.ai)
+  const liveToggle = useStore((s) => !!s.toggles.liveAI)
+  const liveOn = serverAi && liveToggle
+  const [answer, setAnswer] = useState<LiveAnswer | null>(null)
+  const [answerErr, setAnswerErr] = useState('')
+  const [asked, setAsked] = useState('')
 
   const pick = (i: number) => {
     setCi(i)
     setText(CHALLENGES[i].starter)
     setRes(null)
+    setAnswer(null)
+    setAnswerErr('')
   }
   const coach = async () => {
     setBusy(true)
+    setAnswerErr('')
+    if (liveOn) {
+      setAsked(text)
+      askLive('prompt-gym', text).then(setAnswer, (e: Error) => { setAnswer(null); setAnswerErr(e.message) })
+    }
     const r = await coachPrompt(text, ch)
     setRes(r)
     setBusy(false)
@@ -90,7 +107,7 @@ export default function PromptGym() {
               )}
             </div>
             <p className="tiny muted" style={{ margin: 0 }}>
-              The coach runs through the school-safe gateway. In this prototype it works offline on this device.
+              The coach scores your prompt on this device, so it works even offline.
             </p>
           </div>
 
@@ -104,12 +121,27 @@ export default function PromptGym() {
             <p className="pill">A vague prompt tends to get…</p>
             <pre style={{ whiteSpace: 'pre-wrap', font: '15px/1.6 Manrope, sans-serif', margin: '12px 0 0' }}>{ch.weakOutput}</pre>
           </div>
-          <div className="card navy on-navy">
-            <p className="pill line">A four-part prompt gets…</p>
-            <pre style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, Menlo, Consolas, monospace', margin: '12px 0 0', overflowX: 'auto', minHeight: 150 }}><Typewriter key={ch.id + String(!!res)} text={ch.strongOutput} /></pre>
-          </div>
+          {answer ? (
+            <div className="card navy on-navy">
+              <p className="pill line">Live answer to your prompt</p>
+              <p className="tiny" style={{ margin: '8px 0 0', opacity: 0.75 }}>“{asked.slice(0, 120)}{asked.length > 120 ? '…' : ''}”</p>
+              <pre style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 Manrope, sans-serif', margin: '12px 0 0', overflowX: 'auto', minHeight: 150 }}><Typewriter key={answer.reply} text={answer.reply} /></pre>
+              {answer.redacted && <p className="tiny" style={{ color: '#d8f65a', margin: '8px 0 0' }}>The gateway removed personal details before the AI saw your prompt.</p>}
+            </div>
+          ) : (
+            <div className="card navy on-navy">
+              <p className="pill line">{busy && liveOn ? 'Asking the AI…' : 'A four-part prompt gets…'}</p>
+              <pre style={{ whiteSpace: 'pre-wrap', font: '14px/1.6 ui-monospace, Menlo, Consolas, monospace', margin: '12px 0 0', overflowX: 'auto', minHeight: 150 }}><Typewriter key={ch.id + String(!!res)} text={ch.strongOutput} /></pre>
+            </div>
+          )}
         </div>
-        <p className="tiny muted" style={{ marginTop: 8 }}>Example answers written in advance for this prototype. In the pilot, students see live answers through the gateway.</p>
+        {answerErr && <div className="feedback bad" style={{ marginTop: 8 }}>{answerErr}</div>}
+        <p className="tiny muted" style={{ marginTop: 8 }}>
+          {liveOn
+            ? `Live answers come through the school-safe gateway: personal details are stripped, unsafe requests are blocked, and your teacher can see what was asked.${answer?.remaining != null ? ` ${answer.remaining} answers left today.` : ''} AI can be wrong, so check anything important.`
+            : 'Example answers written in advance. When your teacher switches on live AI, you see a real answer to your own prompt here.'}
+        </p>
+        <SchoolAiHandoff task={ch.title} prompt={text} purpose="Brainstorming ideas" doneKey={`gym:${ch.id}`} />
         <a href="#ai-log" className="card lime" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 14, alignItems: 'center', marginTop: 20, textDecoration: 'none', color: 'inherit' }}>
           <Icon id="factcheck" size={26} />
           <span>
