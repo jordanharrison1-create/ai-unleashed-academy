@@ -231,7 +231,9 @@ export function buildApp(cfg: Config, db: Db, gatewayDeps?: Partial<GatewayDeps>
     try {
       if ((await stat(file)).isDirectory()) file = join(file, 'index.html')
     } catch {
-      file = join(root, 'index.html')
+      // Clean addresses for static pages: /privacy serves privacy.html (Google and Microsoft sign-in link to it)
+      const page = `${file}.html`
+      file = extname(file) === '' && (await stat(page).then(() => true, () => false)) ? page : join(root, 'index.html')
     }
     try {
       const body = await readFile(file)
