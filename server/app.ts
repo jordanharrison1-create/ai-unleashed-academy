@@ -11,7 +11,7 @@ import {
 import { aiEnabled, ask, type GatewayDeps } from './gateway.ts'
 
 // gemini/copilot: "open in your school's AI" buttons. Off until the teacher confirms the school allows students to use them.
-export const DEFAULT_SETTINGS = { coach: true, camera: true, leaderboard: true, liveAI: false, gemini: false, copilot: false }
+export const DEFAULT_SETTINGS = { coach: true, camera: true, leaderboard: true, liveAI: false, gemini: false, copilot: false, chatgpt: false }
 type Settings = typeof DEFAULT_SETTINGS
 const MAX_PROGRESS = 400_000
 

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 // single-file preview, everything stays in "demo" mode and the portal works offline.
 
 export type ServerConfig = { google: boolean; microsoft: boolean; ai: boolean; devLogin: boolean }
-export type ClassSettings = { coach: boolean; camera: boolean; leaderboard: boolean; liveAI: boolean; gemini: boolean; copilot: boolean }
+export type ClassSettings = { coach: boolean; camera: boolean; leaderboard: boolean; liveAI: boolean; gemini: boolean; copilot: boolean; chatgpt: boolean }
 export type Me =
   | { user: null }
   | { user: { kind: 'teacher'; id: string; name: string; email: string | null } }

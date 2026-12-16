@@ -276,6 +276,12 @@ export default function Teacher() {
               <Toggle k="leaderboard" label="Class leaderboard" desc="Show first names and scores for AI or Real?" />
               <Toggle k="gemini" label="Open in school Gemini" desc="Students take a prompt to your school's Gemini, then paste the answer back to judge it. Only if your school allows students to use it." />
               <Toggle k="copilot" label="Open in school Copilot" desc="The same with your school's Microsoft Copilot Chat (students 13+). Only if your school allows students to use it." />
+              <Toggle
+                k="chatgpt"
+                label="Open in ChatGPT"
+                desc="The same hand-off to ChatGPT. Off by default."
+                warn="ChatGPT runs on students' own personal accounts, not a school one, so you can't see or manage them. OpenAI's terms require users to be 13 or over, with a parent or guardian's permission under 18. Check your school's AI policy and parents' consent before relying on it. Gemini or Copilot on school accounts is the safer choice where your school has them."
+              />
               <Toggle k="liveAI" label="Live AI answers" desc={live.signedIn && live.config?.ai ? 'Real AI answers in Prompt Gym, through the school-safe gateway. Off by default.' : 'Turns on once the school-safe gateway is connected. Off by default.'} disabled={!(live.signedIn && live.config?.ai)} />
             </div>
           </Reveal>
@@ -439,9 +445,10 @@ function Spark({ data }: { data: number[] }) {
   )
 }
 
-function Toggle({ k, label, desc, disabled }: { k: string; label: string; desc: string; disabled?: boolean }) {
+function Toggle({ k, label, desc, disabled, warn }: { k: string; label: string; desc: string; disabled?: boolean; warn?: string }) {
   const on = useStore((s) => s.toggles[k])
   return (
+    <div>
     <div className="row spread" style={{ flexWrap: 'nowrap' }}>
       <div>
         <b>{label}</b>
@@ -460,6 +467,8 @@ function Toggle({ k, label, desc, disabled }: { k: string; label: string; desc: 
           else setState((s) => ({ toggles: { ...s.toggles, [k]: !on } }))
         }}
       />
+    </div>
+    {on && warn && <p className="small" role="note" style={{ margin: '8px 0 0', padding: '10px 12px', borderRadius: 12, background: '#fff3c4' }}>{warn}</p>}
     </div>
   )
 }

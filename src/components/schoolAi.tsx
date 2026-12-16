@@ -5,11 +5,14 @@ import { complete, logActivity, setState, useStore, type AiLogEntry } from '../s
 // "Open in your school's AI": the student takes a ready-made prompt to the Gemini or Copilot
 // their school already licenses (signed in with their school account), then pastes the answer
 // back here to judge it. It costs nothing to run, and the pasted answer and reflection land in
-// their AI Use Log, so the teacher still sees what happened.
+// their AI Use Log, so the teacher still sees what happened. ChatGPT can be added too, but it runs on the
+// student's personal account, so it is a separate teacher switch with its own warning.
 
 const TOOLS = {
   gemini: { name: 'Gemini', org: 'Google', url: 'https://gemini.google.com/app', colour: '#2f7fd8' },
   copilot: { name: 'Copilot', org: 'Microsoft', url: 'https://m365.cloud.microsoft/chat', colour: '#4f9a1c' },
+  // ChatGPT uses the student's own account, not a school one: OpenAI requires parent or guardian permission under 18.
+  chatgpt: { name: 'ChatGPT', org: 'OpenAI', url: 'https://chatgpt.com/', colour: '#15121f' },
 } as const
 type ToolId = keyof typeof TOOLS
 
@@ -59,12 +62,14 @@ export function SchoolAiHandoff({ task, prompt, purpose, doneKey }: { task: stri
       <div className="row spread">
         <div>
           <div className="label">Try it for real</div>
-          <h3 style={{ margin: '8px 0 0' }}>Take your prompt to your school's AI</h3>
+          <h3 style={{ margin: '8px 0 0' }}>Take your prompt to a real AI</h3>
         </div>
         <Icon id="bolt" size={26} style={{ color: 'var(--gold)' }} />
       </div>
       <p className="small muted" style={{ marginTop: 6 }}>
-        Your school uses {tools.map((t) => TOOLS[t].name).join(' and ')}. Copy your prompt across, see what it really does, then come back and judge it. Sign in with your <b>school</b> account, never a personal one, and never paste personal details.
+        Your teacher has switched on {tools.map((t) => TOOLS[t].name).join(tools.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')}. Copy your prompt across, see what it really does, then come back and judge it. Never paste personal details.
+        {tools.some((t) => t !== 'chatgpt') && <> For Gemini and Copilot, sign in with your <b>school</b> account.</>}
+        {tools.includes('chatgpt') && <> ChatGPT uses your own account: only use it if you're 13 or over and, if you're under 18, a parent or guardian has said yes.</>}
       </p>
 
       <div className="row" style={{ gap: 8 }}>

@@ -59,6 +59,8 @@ Schools that already license Gemini (Google Workspace for Education) or Microsof
 
 No other website can run a school's Gemini or Copilot licence, and their chat pages can't be embedded, so this hand-off is the way to use them. Both are off by default for every class.
 
+Teachers can also switch on **Open in ChatGPT** separately. It's off by default and shows the teacher a warning when switched on: ChatGPT runs on students' own personal accounts, which the school can't see or manage, and OpenAI's terms require users to be 13 or over, with a parent or guardian's permission under 18. The school's own AI policy and parental consent apply.
+
 ## All settings
 
 | Variable | Needed | What it does |
