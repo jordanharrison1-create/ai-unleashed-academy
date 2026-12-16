@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Built preview and local server data
+dist-preview
+data/
+*.db
+*.db-*

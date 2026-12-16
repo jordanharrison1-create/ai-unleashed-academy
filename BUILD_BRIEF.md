@@ -32,7 +32,7 @@ All content is plain data in `src/data/` so it can move to a CMS later.
 
 ## Non-negotiable rules
 - **No student accounts on outside AI tools.** Ireland's digital age of consent is 16 and many TY students are 15. Every AI call goes through `src/ai/gateway.ts`.
-- **Gateway** (to build for the pilot): our own EU-hosted endpoint that strips personal data, applies a teen-safe system prompt and filter, logs every exchange to the teacher view, then calls the model provider. Today it runs an offline rule-based coach.
+- **Gateway**: `server/gateway.ts` strips personal data, screens unsafe prompts (self-harm goes to Childline and Text About It without calling the model), applies a teen-safe system prompt, caps daily use and logs every exchange for the teacher. The prompt coach itself still scores on the device (`src/ai/gateway.ts`).
 - **Camera/video never leaves the device.**
 - Minimum student data: first name, class, progress. Sign-in via school Google/Microsoft accounts.
 - Every sample/demo value is labelled as such in the UI. Don't invent testimonials or results.
@@ -47,14 +47,23 @@ Every lab follows Learn → Do → Reflect; reflections save to the student's TY
 ## Run it
 ```
 npm install
-npm run dev      # local dev server
-npm run build    # dist/index.html, a single self-contained file
+npm run build && DEV_LOGIN=1 npm start   # full app with server on :8787
+npm run dev:server & npm run dev          # hot reload, Vite proxies /api and /auth
+npm run build:preview                     # dist-preview/index.html, single file, demo mode (for the artifact)
+npm test                                  # server tests (node:test)
+npm run typecheck                         # app and server
 ```
-The single-file build (vite-plugin-singlefile) exists so the prototype can be previewed anywhere. For hosting, drop that plugin and deploy `dist/` normally (webcam needs a real https origin; it is blocked inside sandboxed previews).
+Without a server (the preview), the portal runs in demo mode exactly as before. Setup for Google, Microsoft, hosting and the AI key: `docs/BACKEND_SETUP.md`.
 
-## Next (step 3: pilot-ready)
-1. Backend + auth: EU-hosted (e.g. Supabase EU or Firebase europe-west), school SSO, real class codes, replace `localStorage` in `src/store.ts`.
-2. Live gateway for Prompt Gym (Claude via our endpoint), with teacher-visible logs.
+## Backend (step 3, built 16 Dec 2026)
+- `server/` is plain Node 22 (type stripping, no build step), `node:sqlite`, one dependency (`@anthropic-ai/sdk`). One container (`Dockerfile`, `render.yaml` for Render Frankfurt) serves the app, API, sign-in and gateway.
+- Sign-in: Google and Microsoft OpenID Connect (code + PKCE) for teachers (allowlist `TEACHER_EMAILS`) and students (with a class code). Students can also join with class code + first name, and get a comeback code for other devices. Session cookie `aiu_sid`.
+- Front end: `src/api/client.ts` (detects the server, otherwise demo mode) and `src/api/sync.ts` (local-first progress sync with a dirty flag, shared-device safety via `aiu-owner`, teacher classes, nudges, live AI). Teacher dashboard uses the real roster when signed in (`views/TeacherLive.tsx`: class bar, students and data with export/delete, live AI activity with flags); otherwise the sample class.
+- Students can no longer open `#teacher` or `#class-setup`. PWA: `public/manifest.webmanifest`, `public/sw.js`, icons.
+
+## Next
+1. Jordan: domain, hosting, Google and Microsoft app registrations, AI key (docs/BACKEND_SETUP.md). DPA/DPIA and privacy notice.
+2. Postgres instead of SQLite if more than one server is needed (all queries live in `server/`).
 3. Build a Brain: swap pixel features for MobileNet embeddings (TensorFlow.js, self-hosted weights).
 4. AI or Real?: licensed image and voice rounds.
 5. Remaining Fundamentals modules (1, 3, 5, 7, 8, 9, 10), real AI Pulse workflow (Claude drafts, Jordan approves).

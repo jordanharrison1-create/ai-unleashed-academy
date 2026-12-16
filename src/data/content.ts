@@ -361,7 +361,7 @@ function seeded(i: number) {
   return x - Math.floor(x)
 }
 
-export type Student = { name: string; xp: number; status: number[]; aor: number; lastSeen: string }
+export type Student = { name: string; xp: number; status: number[]; aor: number; lastSeen: string; id?: string }
 
 export const DEMO_CLASS: Student[] = FIRST.map((f, i) => {
   const r = seeded(i + 1)

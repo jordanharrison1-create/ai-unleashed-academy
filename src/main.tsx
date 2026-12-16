@@ -28,6 +28,8 @@ import BuildWithAi from './views/BuildWithAi'
 import ClassSetup from './views/ClassSetup'
 import Expo from './views/Expo'
 import Boss from './views/Boss'
+import { useBackend } from './api/client'
+import { signOut, startBackend } from './api/sync'
 
 // Hash routing (#prompt-gym etc.) so links work in any host, including previews.
 function useRoute() {
@@ -112,11 +114,8 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
           <div>
             <Wordmark sub="Academy · prototype for the January 2027 pilot" />
             <p className="small muted" style={{ margin: '12px 0 0', maxWidth: 760 }}>
-              Every AI feature runs through the school-safe gateway, so students never need accounts on outside AI tools. Progress is saved in this browser only.{' '}
-              <a href="#welcome" style={{ color: 'var(--gold-hi)' }}>
-                Switch between student and teacher view
-              </a>
-              {' · '}
+              Every AI feature runs through the school-safe gateway, so students never need accounts on outside AI tools. <SaveNote />{' '}
+              <DemoSwitch />
               <a href="#families" style={{ color: 'var(--gold-hi)' }}>
                 For parents and staff
               </a>
@@ -129,6 +128,40 @@ function Shell({ route, children }: { route: string; children: ReactNode }) {
     </>
   )
 }
+
+/** Where progress lives, and who is signed in. */
+function SaveNote() {
+  const b = useBackend((x) => x)
+  const u = b.status === 'online' ? b.me?.user : null
+  if (!u) return <>{b.status === 'online' ? 'Sign in or join a class to save progress to your school account.' : 'In this demo, progress is saved in this browser only.'}</>
+  const comeback = b.me && 'comeback' in b.me ? b.me.comeback : null
+  return (
+    <>
+      Signed in as <b>{u.name}</b>
+      {u.kind === 'student' && b.me && 'class' in b.me ? <> in {b.me.class.name}. Progress saves to your class automatically.</> : '.'}
+      {comeback && <> Your comeback code for another device is <b style={{ letterSpacing: '.08em' }}>{comeback}</b>.</>}{' '}
+      <button className="plain" onClick={() => void signOut()} style={{ display: 'inline', minHeight: 0, padding: 0, background: 'none', boxShadow: 'none', color: 'var(--gold-hi)', textDecoration: 'underline', font: 'inherit' }}>
+        Sign out
+      </button>
+      {' · '}
+    </>
+  )
+}
+
+function DemoSwitch() {
+  const signedIn = useBackend((b) => b.status === 'online' && !!b.me?.user)
+  if (signedIn) return null
+  return (
+    <>
+      <a href="#welcome" style={{ color: 'var(--gold-hi)' }}>
+        Switch between student and teacher view
+      </a>
+      {' · '}
+    </>
+  )
+}
+
+const TEACHER_ONLY = ['teacher', 'class-setup']
 
 const TITLES: Record<string, string> = {
   home: 'Dashboard', modules: 'Modules', launch: 'Launch', 'prompt-gym': 'Prompt Gym', 'build-a-brain': 'Build a Brain', 'language-model': 'Be the Language Model',
@@ -148,13 +181,15 @@ function App() {
         <Toasts />
       </>
     )
-  if (!role || route === 'welcome')
+  if (!role || route === 'welcome') {
+    document.title = 'AI Unleashed Academy · AI learning for Irish schools'
     return (
       <>
         <Welcome />
         <Toasts />
       </>
     )
+  }
   const views: Record<string, ReactNode> = {
     home: <StudentHome />,
     modules: <Modules />,
@@ -180,9 +215,15 @@ function App() {
     boss: <Boss />,
   }
   const fallback = role === 'teacher' ? 'teacher' : 'home'
-  const key = views[route] ? route : fallback
+  // Students never see the teacher pages, even by typing the address
+  const key = views[route] && !(role === 'student' && TEACHER_ONLY.includes(route)) ? route : fallback
   document.title = `${TITLES[key] ?? 'Dashboard'} · AI Unleashed Academy`
   return <Shell route={key}>{views[key]}</Shell>
 }
 
+void startBackend()
 createRoot(document.getElementById('root')!).render(<App />)
+
+// Installable web app: cache the shell so the portal opens fast and works on patchy school Wi-Fi.
+if ('serviceWorker' in navigator && location.protocol === 'https:' && import.meta.env.PROD)
+  addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => null))

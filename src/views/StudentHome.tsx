@@ -1,3 +1,4 @@
+import { seenNudge } from '../api/sync'
 import { CountUp, Icon, Medals, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
 import { MODULES, PULSE, SKILLS, ALL_BADGES } from '../data/content'
 import { level, setState, streak, today, useStore, xpToday, type State } from '../store'
@@ -162,7 +163,7 @@ export default function StudentHome() {
               <span style={{ fontSize: 24 }} aria-hidden="true">👋</span>
               <span><b>Your teacher sent you a nudge.</b> {s.nudge.text}</span>
             </span>
-            <button className="btn-sm" onClick={() => setState(() => ({ nudge: null }))}>Thanks</button>
+            <button className="btn-sm" onClick={() => { setState(() => ({ nudge: null })); void seenNudge() }}>Thanks</button>
           </div>
         )}
         <EventBanner />

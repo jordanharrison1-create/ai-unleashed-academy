@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 
-// Prototype state lives in the browser (localStorage). In the hosted pilot this
-// moves to an EU-hosted backend keyed by school sign-in (see BUILD_BRIEF.md).
+// State lives in the browser (localStorage) so every lab works offline and in previews.
+// When the portal runs with its server (server/), src/api/sync.ts mirrors a signed-in
+// student's state to the school's account, so it follows them across devices.
 
 export type Role = 'student' | 'teacher'
 
@@ -122,6 +123,22 @@ export function useStore<T>(sel: (s: State) => T): T {
 }
 
 export const getState = () => state
+
+/** Listen to every state change (used by the backend sync). */
+export function subscribe(fn: () => void) {
+  subs.add(fn)
+  return () => subs.delete(fn)
+}
+
+/** A full state from a partial one (e.g. a student's saved progress on the teacher's roster). */
+export const withDefaults = (p: Partial<State> | null | undefined): State => ({ ...initial, ...(p ?? {}) })
+
+/** Replace the whole state, e.g. with progress loaded from the school's server. */
+export function replaceState(next: Partial<State>) {
+  state = { ...initial, ...next }
+  save()
+  subs.forEach((f) => f())
+}
 
 export function today() {
   const d = new Date()

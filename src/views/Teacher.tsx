@@ -7,6 +7,9 @@ import { getState, setState, today, useStore, type State } from '../store'
 import { LogoMark } from './Business'
 import { STATEMENTS } from '../components/confidence'
 import { Radar, skillScores } from './StudentHome'
+import { AiActivity, LiveClassBar, ManageStudents, lastSeenLabel, rosterState, useTeacherLive } from './TeacherLive'
+import { getBackend } from '../api/client'
+import { nudgeStudent, updateClassSettings } from '../api/sync'
 
 const STATUS = ['Not started', 'In progress', 'Done', 'Stuck']
 
@@ -26,10 +29,23 @@ function liveStudent(s: State): Student {
 export default function Teacher() {
   const s = useStore((x) => x)
   const [lesson, setLesson] = useState<Lesson | null>(null)
+  const live = useTeacherLive()
+  const realClass = live.cls && live.roster ? live.roster : null
   const [nudged, setNudgedRaw] = useState<string[]>([])
   const setNudged = (f: string[] | ((n: string[]) => string[])) => setNudgedRaw((prev) => {
     const next = typeof f === 'function' ? f(prev) : f
-    const liveName = next.find((n) => n.includes('(live)') && !prev.includes(n))
+    const added = next.filter((n) => !prev.includes(n))
+    if (realClass && live.cls) {
+      // Real class: the nudge goes to the student's dashboard through the server
+      for (const n of added) {
+        const st = students.find((x) => x.name === n)
+        if (!st?.id) continue
+        const j = st.status.findIndex((v) => v !== 2)
+        void nudgeStudent(live.cls.id, st.id, j >= 0 ? `Keep going with ${ACTIVITIES[j].label}. You've got this.` : 'Brilliant work. Try the final boss next.')
+      }
+      return next
+    }
+    const liveName = added.find((n) => n.includes('(live)'))
     if (liveName) {
       const st = liveStudent(getState())
       const j = st.status.findIndex((v) => v !== 2)
@@ -39,32 +55,75 @@ export default function Teacher() {
   })
   const [filter, setFilter] = useState<number | null>(null)
   const [open, setOpen] = useState<Student | null>(null)
-  const students = useMemo(() => [liveStudent(s), ...DEMO_CLASS], [s])
+  const students = useMemo(
+    () => (realClass ? realClass.map((r) => ({ ...liveStudent(rosterState(r)), name: r.name, id: r.id, lastSeen: lastSeenLabel(r.lastSeen) })) : [liveStudent(s), ...DEMO_CLASS]),
+    [s, realClass],
+  )
+  const noStudents = students.length === 0
+  // Daily active students over the last 20 school days, from each student's saved activity days
+  const engagement = useMemo(() => {
+    if (!realClass) return ENGAGEMENT
+    const days: string[] = []
+    const d = new Date()
+    while (days.length < 20) {
+      if (d.getDay() !== 0 && d.getDay() !== 6) days.unshift(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+      d.setDate(d.getDate() - 1)
+    }
+    return days.map((day) => realClass.filter((r) => ((r.state?.streakDays as string[] | undefined) ?? []).includes(day)).length)
+  }, [realClass])
+  const lastWeek = engagement.slice(-10, -5).reduce((a, b) => a + b, 0)
+  const trend = lastWeek ? Math.round((engagement.slice(-5).reduce((a, b) => a + b, 0) / lastWeek - 1) * 100) : null
+  // Portfolio and rubric look at one student at a time in a real class
+  const [focusId, setFocusId] = useState<string | null>(null)
+  const focus = realClass ? realClass.find((r) => r.id === focusId) ?? realClass[0] : null
+  const focusState = focus ? rosterState(focus) : s
+  const activity = realClass
+    ? realClass
+        .flatMap((r) => ((r.state?.log as State['log'] | undefined) ?? []).map((l) => ({ who: r.name, text: l.text, t: l.t })))
+        .sort((a, b) => b.t - a.t)
+        .slice(0, 9)
+        .map((l) => ({ who: l.who, text: l.text, when: new Date(l.t).toLocaleString('en-IE', { weekday: 'short', hour: '2-digit', minute: '2-digit' }), live: true }))
+    : [...s.log.slice(0, 6).map((l) => ({ who: `${l.who} (live)`, text: l.text, when: new Date(l.t).toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }), live: true })), ...DEMO_LOG.map((l) => ({ ...l, live: false }))].slice(0, 9)
   const stuck = students.filter((x) => x.status.includes(3) || x.lastSeen === 'Last week')
   const doneCells = students.reduce((a, x) => a + x.status.filter((v) => v === 2).length, 0)
-  const pct = Math.round((doneCells / (students.length * ACTIVITIES.length)) * 100)
-  const avgAor = Math.round(students.reduce((a, x) => a + x.aor, 0) / students.length)
+  const pct = noStudents ? 0 : Math.round((doneCells / (students.length * ACTIVITIES.length)) * 100)
+  const avgAor = noStudents ? 0 : Math.round(students.reduce((a, x) => a + x.aor, 0) / students.length)
   const active = students.filter((x) => x.lastSeen === 'Today' || x.lastSeen === 'Now').length
   const shown = filter === null ? students : students.filter((x) => x.status.includes(filter))
   // class skill profile: sample class average blended with the live student
   const classSkills = useMemo(() => {
+    if (realClass) {
+      const all = realClass.map((r) => skillScores(rosterState(r)))
+      return Object.fromEntries(SKILLS.map((k) => [k.id, all.length ? all.reduce((a, x) => a + x[k.id], 0) / all.length : 0]))
+    }
     const live = skillScores(s)
     const base: Record<string, number> = { prompting: 0.68, research: 0.52, build: 0.61, image: 0.47, factcheck: 0.41 }
     return Object.fromEntries(SKILLS.map((k) => [k.id, (base[k.id] * 24 + live[k.id]) / 25]))
-  }, [s])
+  }, [s, realClass])
 
   return (
     <>
+      <LiveClassBar />
       <section className="hero grain">
         <NeuralField density={0.8} />
         <div className="wrap" style={{ paddingBlock: 'clamp(36px, 6vw, 70px)' }}>
           <div className="row spread" style={{ alignItems: 'flex-end' }}>
             <div className="reveal">
-              <div className="label">Demo class · code UNL-4821 · Tuesday double</div>
-              <h1 style={{ margin: '12px 0 8px' }}>
-                TY Group <em className="goldtext">A</em>
-              </h1>
-              <p style={{ maxWidth: 600, margin: 0 }}>{students.length} students. The highlighted row is live: play any lab in the student view and watch it update here. Everyone else is sample data.</p>
+              {live.cls ? (
+                <>
+                  <div className="label">Your class · join code <span style={{ letterSpacing: '.08em' }}>{live.cls.code}</span></div>
+                  <h1 style={{ margin: '12px 0 8px' }}>{live.cls.name}</h1>
+                  <p style={{ maxWidth: 600, margin: 0 }}>{noStudents ? `No students yet. Put ${live.cls.code} on the board, or print the join poster from Class setup.` : `${students.length} student${students.length === 1 ? '' : 's'}. Progress updates live as they work.`}</p>
+                </>
+              ) : (
+                <>
+                  <div className="label">Demo class · code UNL-4821 · Tuesday double</div>
+                  <h1 style={{ margin: '12px 0 8px' }}>
+                    TY Group <em className="goldtext">A</em>
+                  </h1>
+                  <p style={{ maxWidth: 600, margin: 0 }}>{students.length} students. The highlighted row is live: play any lab in the student view and watch it update here. Everyone else is sample data.</p>
+                </>
+              )}
             </div>
             <div className="row reveal" style={{ animationDelay: '.15s' }}>
               <button className="btn-gold" onClick={() => setLesson(LESSONS[0])} style={{ minHeight: 52 }}>
@@ -102,16 +161,16 @@ export default function Teacher() {
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))' }}>
           <Reveal className="card">
             <div className="label">Class skill profile</div>
-            <h3 style={{ marginTop: 8 }}>Strongest at prompting. <em>Fact-checking needs work.</em></h3>
+            <h3 style={{ marginTop: 8 }}>{skillHeadline(classSkills)}</h3>
             <Radar scores={classSkills} size={300} />
           </Reveal>
           <Reveal delay={100} className="card">
             <div className="label">Engagement · last 4 weeks</div>
             <h3 style={{ marginTop: 8 }}>
-              <CountUp to={ENGAGEMENT.slice(-5).reduce((a, b) => a + b, 0)} /> sessions this week, <em>up 31%</em>
+              <CountUp to={engagement.slice(-5).reduce((a, b) => a + b, 0)} /> sessions this week{trend !== null && <>, <em>{trend >= 0 ? 'up' : 'down'} {Math.abs(trend)}%</em></>}
             </h3>
-            <Spark data={ENGAGEMENT} />
-            <p className="tiny muted" style={{ margin: '8px 0 0' }}>Daily active students. Gaps are weekends. Sample data.</p>
+            <Spark data={engagement} />
+            <p className="tiny muted" style={{ margin: '8px 0 0' }}>Daily active students. Gaps are weekends.{realClass ? '' : ' Sample data.'}</p>
           </Reveal>
           <Reveal delay={200} className="card navy on-navy">
             <div className="label">Misconceptions to address</div>
@@ -215,11 +274,18 @@ export default function Teacher() {
               <Toggle k="coach" label="Prompt Gym coach" desc="AI feedback on student prompts" />
               <Toggle k="camera" label="Webcam in Build a Brain" desc="Video stays on the device and is never uploaded" />
               <Toggle k="leaderboard" label="Class leaderboard" desc="Show first names and scores for AI or Real?" />
-              <Toggle k="liveAI" label="Live AI answers" desc="Arrives with the pilot gateway. Off by default." disabled />
+              <Toggle k="liveAI" label="Live AI answers" desc={live.signedIn && live.config?.ai ? 'Real AI answers in Prompt Gym, through the school-safe gateway. Off by default.' : 'Turns on once the school-safe gateway is connected. Off by default.'} disabled={!(live.signedIn && live.config?.ai)} />
             </div>
           </Reveal>
         </div>
       </section>
+
+      {live.cls && realClass && (
+        <section className="wrap section grid g2" style={{ paddingBottom: 0, alignItems: 'start' }}>
+          <ManageStudents classId={live.cls.id} roster={realClass} reload={live.reload} />
+          <AiActivity classId={live.cls.id} />
+        </section>
+      )}
 
       <section className="wrap section" style={{ paddingBottom: 0 }}>
         <Reveal>
@@ -297,14 +363,25 @@ export default function Teacher() {
 
       <section className="wrap section">
         <div className="grid g2" style={{ alignItems: 'start' }}>
-          <Portfolio s={s} />
+          <div className="stack" style={{ gap: 12 }}>
+            {realClass && realClass.length > 0 && (
+              <label className="row card flat" style={{ gap: 10, padding: 12 }}>
+                <b className="small">Portfolio and rubric for</b>
+                <select value={focus?.id ?? ''} onChange={(e) => setFocusId(e.target.value)}>
+                  {realClass.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </select>
+              </label>
+            )}
+            <Portfolio s={focusState} />
+          </div>
           <Reveal delay={100} className="card">
             <div className="label">AI activity</div>
             <p className="small muted" style={{ marginTop: 6 }}>Every AI interaction in your class, visible to you.</p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {[...s.log.slice(0, 6).map((l) => ({ who: `${l.who} (live)`, text: l.text, when: new Date(l.t).toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }) })), ...DEMO_LOG].slice(0, 9).map((l, i) => (
+              {activity.length === 0 && <li className="small muted" style={{ padding: '10px 0' }}>Nothing yet. Activity appears here as students work.</li>}
+              {activity.map((l, i) => (
                 <li key={i} style={{ padding: '10px 0', borderBottom: '1px solid var(--line)', display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto', gap: 12, alignItems: 'start' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 99, background: l.who.includes('(live)') ? 'var(--gold)' : 'var(--line)', marginTop: 8 }} />
+                  <span style={{ width: 8, height: 8, borderRadius: 99, background: l.live ? 'var(--gold)' : 'var(--line)', marginTop: 8 }} />
                   <div>
                     <b className="small">{l.who}</b>
                     <div className="small">{l.text}</div>
@@ -316,8 +393,8 @@ export default function Teacher() {
           </Reveal>
         </div>
         <div className="stack" style={{ marginTop: 24, gap: 24 }}>
-          <ExitTickets s={s} />
-          <Rubric s={s} />
+          <ExitTickets s={s} real={realClass ? realClass.map(rosterState) : null} />
+          <Rubric s={focusState} />
           <Impact s={s} />
         </div>
       </section>
@@ -368,7 +445,19 @@ function Toggle({ k, label, desc, disabled }: { k: string; label: string; desc: 
         <b>{label}</b>
         <div className="small muted">{desc}</div>
       </div>
-      <button className={`switch ${on ? 'on' : ''}`} role="switch" aria-checked={!!on} aria-label={label} disabled={disabled} onClick={() => setState((s) => ({ toggles: { ...s.toggles, [k]: !on } }))} />
+      <button
+        className={`switch ${on ? 'on' : ''}`}
+        role="switch"
+        aria-checked={!!on}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => {
+          const b = getBackend()
+          // Signed-in teacher: the switch changes the class on the server, so it reaches every student
+          if (b.status === 'online' && b.me?.user?.kind === 'teacher' && b.activeClass) void updateClassSettings(b.activeClass, { [k]: !on })
+          else setState((s) => ({ toggles: { ...s.toggles, [k]: !on } }))
+        }}
+      />
     </div>
   )
 }
@@ -796,10 +885,10 @@ const SAMPLE_TICKETS: { who: string; lab: string; text: string; flag?: boolean }
   { who: 'Ava P.', lab: 'gym', text: 'Warnings made the biggest difference. Telling it what NOT to do fixed half my answer.' },
 ]
 
-function ExitTickets({ s }: { s: State }) {
+function ExitTickets({ s, real }: { s: State; real: State[] | null }) {
   const [lab, setLab] = useState<string | null>(null)
-  const live = Object.entries(s.reflections ?? {}).filter(([k]) => k in TICKET_LABS).map(([k, t]) => ({ who: `${s.name || 'Demo student'} (live)`, lab: k, text: t, flag: t.trim().split(/\s+/).length < 4 }))
-  const all = [...live, ...SAMPLE_TICKETS]
+  const tickets = (st: State, who: string) => Object.entries(st.reflections ?? {}).filter(([k]) => k in TICKET_LABS).map(([k, t]) => ({ who, lab: k, text: t, flag: t.trim().split(/\s+/).length < 4 }))
+  const all = real ? real.flatMap((st) => tickets(st, st.name)) : [...tickets(s, `${s.name || 'Demo student'} (live)`), ...SAMPLE_TICKETS]
   const shown = lab ? all.filter((x) => x.lab === lab) : all
   const labs = Array.from(new Set(all.map((x) => x.lab)))
   const flagged = all.filter((x) => x.flag).length
@@ -827,4 +916,12 @@ function ExitTickets({ s }: { s: State }) {
       </div>
     </Reveal>
   )
+}
+
+function skillHeadline(sc: Record<string, number>) {
+  const ranked = SKILLS.map((k) => ({ k, v: sc[k.id] ?? 0 })).sort((a, b) => b.v - a.v)
+  if (!ranked.length || ranked[0].v === 0) return <>No skills data yet. <em>It fills in as students play.</em></>
+  const top = ranked[0].k.short.toLowerCase()
+  const low = ranked[ranked.length - 1].k.short
+  return <>Strongest at {top}. <em>{low} needs work.</em></>
 }

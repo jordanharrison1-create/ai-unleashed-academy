@@ -1,16 +1,11 @@
-// School-safe AI gateway.
+// School-safe AI gateway (client side).
 //
-// Every AI feature in the portal calls this module, never an AI provider
-// directly. In the prototype it runs an offline, rule-based coach so it works
-// with no accounts, no network and no student data leaving the device.
-//
-// For the pilot, `liveGateway` will POST to our own EU-hosted endpoint which:
-//   - strips names and anything that looks like personal data,
-//   - applies a teen-safe system prompt and content filter,
-//   - logs the exchange to the teacher's class view,
-//   - then calls the model provider.
-// Students never hold an account with an outside AI tool (Irish digital age of
-// consent is 16).
+// The prompt coach scores prompts on the device, so Prompt Gym works offline and
+// in previews. Live AI answers go through the Academy server (server/gateway.ts),
+// never to an AI provider directly. The server strips personal details, blocks
+// unsafe requests, applies a teen-safe system prompt, caps daily use and logs every
+// exchange for the teacher. Students never hold an account with an outside AI tool
+// (Irish digital age of consent is 16). See src/api/sync.ts askLive().
 
 export type Pillar = 'goal' | 'format' | 'warnings' | 'context'
 

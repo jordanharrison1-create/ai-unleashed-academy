@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Icon, Mark, PageHead, Reveal } from '../components/ui'
 import { MODULES } from '../data/content'
+import { useBackend } from '../api/client'
+import { createClass } from '../api/sync'
 
 /** Teacher class setup: a class code, a dated term plan that skips the usual breaks, and a join poster to print. */
 
@@ -25,12 +27,29 @@ function code(name: string) {
 const fmt = (d: Date) => d.toLocaleDateString('en-IE', { weekday: 'short', day: 'numeric', month: 'short' })
 
 export default function ClassSetup() {
-  const [name, setName] = useState('TY Group A')
+  const b = useBackend((x) => x)
+  const teacherIn = b.status === 'online' && b.me?.user?.kind === 'teacher'
+  const realCls = teacherIn ? b.classes.find((c) => c.id === b.activeClass) ?? null : null
+  const [name, setName] = useState(realCls?.name ?? 'TY Group A')
+  const [saving, setSaving] = useState(false)
   const [start, setStart] = useState('2027-01-11')
   const [perWeek, setPerWeek] = useState(1)
   const [project, setProject] = useState(true)
   const [msg, setMsg] = useState('')
-  const classCode = code(name || 'class')
+  // A signed-in teacher's class has a real code from the server; the demo makes one up from the name.
+  const isReal = !!realCls && realCls.name === name
+  const classCode = isReal ? realCls!.code : code(name || 'class')
+  const save = async () => {
+    setSaving(true)
+    try {
+      await createClass(name || 'My class')
+      setMsg('')
+    } catch (e) {
+      setMsg((e as Error).message)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const plan = useMemo(() => {
     const items = MODULES.map((m) => ({ title: m.title, tag: `Module ${m.n}`, lab: m.activity, lessons: Math.max(1, Math.round(m.minutes / 40)) }))
@@ -109,9 +128,16 @@ export default function ClassSetup() {
               <li>Type this <b>class code</b> on the welcome screen</li>
               <li>Use your first name only</li>
             </ol>
-            <button className="btn-gold no-print" style={{ marginTop: 14 }} onClick={print}>
-              Print the join poster and plan
-            </button>
+            {teacherIn && !isReal ? (
+              <button className="btn-gold no-print" style={{ marginTop: 14 }} onClick={() => void save()} disabled={saving}>
+                {saving ? 'Creating…' : 'Create this class and get its real code'}
+              </button>
+            ) : (
+              <button className="btn-gold no-print" style={{ marginTop: 14 }} onClick={print}>
+                Print the join poster and plan
+              </button>
+            )}
+            {!teacherIn && <p className="tiny no-print" style={{ color: 'var(--soft)', marginTop: 8 }}>Demo code. Teachers who sign in get a real code students can join with.</p>}
             {msg && <p className="small" style={{ color: 'var(--soft)' }}>{msg}</p>}
           </Reveal>
         </div>
