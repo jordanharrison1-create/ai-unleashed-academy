@@ -44,6 +44,8 @@ Schools on Google Workspace for Education: the school's IT admin may need to all
 3. Copy the Application (client) ID into `MS_CLIENT_ID` and the secret value into `MS_CLIENT_SECRET`.
 4. Optional but recommended: Branding & properties > add the publisher domain, so schools see a verified name.
 
+**Teachers with Hotmail or Outlook.com addresses** (personal Microsoft accounts): in the app registration, open Manifest and set `"requestedAccessTokenVersion": 2` (under `api`), save, then Authentication > Supported account types > **Accounts in any organizational directory and personal Microsoft accounts**. On Render set `MS_TENANT` to `common`. Personal accounts are let in only for addresses listed exactly in `TEACHER_EMAILS`; students are always asked to use a school account or the class code.
+
 Many Irish schools' Microsoft 365 tenants block users from consenting to new apps. The school's IT admin approves it once at: Entra admin centre > Enterprise applications > AI Unleashed Academy > Permissions > Grant admin consent. Give each pilot school this step in their welcome pack.
 
 ## 5. Live AI (Anthropic)
@@ -71,7 +73,7 @@ Teachers can also switch on **Open in ChatGPT** separately. It's off by default 
 | `TEACHER_DOMAINS` | Optional | Or allow whole school domains, e.g. `myschool.ie` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google sign-in | From step 3 |
 | `MS_CLIENT_ID`, `MS_CLIENT_SECRET` | For Microsoft sign-in | From step 4 |
-| `MS_TENANT` | Optional | Defaults to `organizations` (any school or work account) |
+| `MS_TENANT` | Optional | Defaults to `organizations` (any school or work account). Set `common` to also let listed teachers use personal Hotmail/Outlook accounts |
 | `ANTHROPIC_API_KEY` | For live AI | From step 5 |
 | `AI_MODEL`, `AI_DAILY_LIMIT` | Optional | Model and per-student daily cap |
 | `DEV_LOGIN` | Never in production | `1` adds a test teacher sign-in for local development |
