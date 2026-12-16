@@ -188,3 +188,27 @@ test('expired classes are purged with their students', () => {
   assert.equal(purgeExpired(db, new Date('2026-12-16')), 1)
   assert.equal((db.prepare('SELECT COUNT(*) AS n FROM students').get() as { n: number }).n, 0)
 })
+
+test('Microsoft personal accounts (Hotmail) work for listed teachers only, never for students', async () => {
+  const s = setup({ microsoft: { clientId: 'cid', clientSecret: 'sec', tenant: 'common' }, teacherEmails: ['me@hotmail.com'], teacherDomains: ['school.ie'], publicUrl: 'https://academy.test' })
+  const idToken = (claims: object) => `x.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.y`
+  const ms = (claims: object) => (async () => new Response(JSON.stringify({ id_token: idToken(claims) }))) as typeof fetch
+  const stateOf = (url: string) => new URL(url).searchParams.get('state')!
+  const personal = '9188040d-6c67-4c5b-b112-36a304b66dad'
+
+  const u1 = startSignIn(s.db, s.cfg, 'microsoft', { as: 'teacher' })
+  assert.match(u1, /login\.microsoftonline\.com\/common\//)
+  const t = await finishSignIn(s.db, s.cfg, 'microsoft', 'c', stateOf(u1), ms({ sub: 's', oid: 'o1', tid: personal, email: 'Me@Hotmail.com', name: 'Jordan' }))
+  assert.equal(t.kind, 'teacher')
+  // a personal account isn't let in through a school domain rule
+  const u2 = startSignIn(s.db, s.cfg, 'microsoft', { as: 'teacher' })
+  await assert.rejects(finishSignIn(s.db, s.cfg, 'microsoft', 'c', stateOf(u2), ms({ sub: 's', oid: 'o2', tid: personal, preferred_username: 'x@school.ie' })), /pilot list/)
+
+  s.db.prepare("INSERT INTO classes (id, teacher_id, name, code, settings, retain_until, created_at) VALUES ('c1', ?, 'TY', 'ABCD', '{}', '2099-01-01', 0)").run(t.id)
+  const u3 = startSignIn(s.db, s.cfg, 'microsoft', { as: 'student', code: 'ABCD' })
+  await assert.rejects(finishSignIn(s.db, s.cfg, 'microsoft', 'c', stateOf(u3), ms({ sub: 's', oid: 'o3', tid: personal, given_name: 'Sam' })), /school Microsoft account/)
+  // school accounts still work for students
+  const u4 = startSignIn(s.db, s.cfg, 'microsoft', { as: 'student', code: 'ABCD' })
+  assert.equal((await finishSignIn(s.db, s.cfg, 'microsoft', 'c', stateOf(u4), ms({ sub: 's', oid: 'o4', tid: 'school-tenant', given_name: 'Sam' }))).kind, 'student')
+  s.close()
+})

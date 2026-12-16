@@ -125,6 +125,9 @@ export function startSignIn(db: Db, cfg: Config, p: Provider, intent: Intent) {
   return `${pc.auth}?${q}`
 }
 
+/** Tenant id Microsoft gives every personal account (consumers). */
+export const PERSONAL_MS_TENANT = '9188040d-6c67-4c5b-b112-36a304b66dad'
+
 export type Claims = { sub: string; oid?: string; tid?: string; email?: string; preferred_username?: string; email_verified?: boolean; name?: string; given_name?: string; hd?: string }
 
 /**
@@ -164,6 +167,13 @@ export async function finishSignIn(db: Db, cfg: Config, p: Provider, code: strin
   const subject = p === 'microsoft' && c.oid ? `${c.tid}:${c.oid}` : c.sub
   const email = (c.email ?? c.preferred_username ?? '').toLowerCase() || null
   if (p === 'google' && c.email && c.email_verified === false) throw new HttpError(403, 'Verify your Google email first')
+  // Personal Microsoft accounts (Hotmail, Outlook.com) all sign in under this one tenant id. Allowed for listed teachers
+  // only: students must use a school account or the class code, so no child's personal account is linked to a class.
+  const personalMs = p === 'microsoft' && c.tid === PERSONAL_MS_TENANT
+  if (personalMs && intent.as !== 'teacher')
+    throw new HttpError(403, 'Use your school Microsoft account, or join with your class code and first name.')
+  if (personalMs && !(email && cfg.teacherEmails.includes(email)))
+    throw new HttpError(403, "Personal Microsoft accounts work only for teachers on the pilot list. Ask AI Unleashed to add you.")
 
   if (intent.as === 'teacher') {
     if (!teacherAllowed(cfg, email)) throw new HttpError(403, "This account isn't on the pilot teacher list yet. Ask AI Unleashed to add you.")
