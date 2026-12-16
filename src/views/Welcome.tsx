@@ -222,7 +222,7 @@ export default function Welcome() {
             <p className="serif" style={{ fontSize: 28, lineHeight: 1.2, margin: 0 }}>
               No AI expertise needed. <em className="goldtext">No prep.</em>
             </p>
-            <ul style={{ paddingLeft: 0, listStyle: 'none', margin: 0, display: 'grid', gap: 10 }}>
+            <ul style={{ paddingLeft: 0, listStyle: 'none', margin: '0 0 8px', display: 'grid', gap: 10 }}>
               {['Set up a class in two minutes: code, dated term plan, join poster', 'Live class dashboard with skill insights and nudges', 'Cover mode: every lab is a ready lesson, script included', 'TY assessment rubric, portfolios and certificates', 'Switch any AI feature on or off for your class', 'A first-lesson checklist: ready in under an hour'].map((t) => (
                 <li key={t} className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', color: 'var(--cream)' }}>
                   <Icon id="check" size={18} style={{ color: 'var(--gold-hi)', marginTop: 3 }} /> {t}
@@ -230,7 +230,8 @@ export default function Welcome() {
               ))}
             </ul>
             {online && (cfg?.google || cfg?.microsoft || cfg?.devLogin) ? (
-              <div id="teacher-signin" style={{ display: 'grid', gap: 10, marginTop: 'auto', justifyItems: 'stretch' }}>
+              <div id="teacher-signin" style={{ display: 'grid', gap: 10, marginTop: 'auto', paddingTop: 20, borderTop: '1px solid rgba(255,255,255,.14)', justifyItems: 'stretch' }}>
+                <p className="tiny" style={{ margin: '0 0 2px', color: 'var(--cream)', opacity: 0.8, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase' }}>Teacher sign-in</p>
                 {cfg.google && <button className="plain" onClick={() => sso('google', 'teacher')} style={{ minHeight: 52 }}><SsoMark p="google" /> Sign in with Google</button>}
                 {cfg.microsoft && <button className="plain" onClick={() => sso('microsoft', 'teacher')} style={{ minHeight: 52 }}><SsoMark p="microsoft" /> Sign in with Microsoft</button>}
                 {cfg.devLogin && <button className="btn-ghost btn-sm" style={{ justifySelf: 'start' }} onClick={() => void devTeacherLogin().then(() => (location.hash = 'teacher'))}>Test sign-in (local only)</button>}
