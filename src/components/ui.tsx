@@ -393,6 +393,12 @@ export function Reflect({ id, prompt, onSave }: { id: string; prompt: string; on
     <div className="card stack reveal">
       <div className="label">Reflect · goes into your TY portfolio</div>
       <h2 style={{ margin: 0 }}>{prompt}</h2>
+      <div className="row" style={{ gap: 6 }} aria-label="Sentence starters">
+        <span className="tiny muted">Stuck? Start with:</span>
+        {['I used to think… Now I think…', 'The most surprising thing was…', 'This matters in real life because…', 'Next time I would…'].map((st) => (
+          <button key={st} className="chip" onClick={() => setT((x) => (x.trim() ? `${x.trim()} ` : '') + st.replace(/….*$/, ' '))}>{st}</button>
+        ))}
+      </div>
       <textarea value={t} onChange={(e) => setT(e.target.value)} placeholder="Write a few honest sentences. There's no wrong answer." aria-label={prompt} />
       <div className="row spread">
         <span className="small muted">{words} words{words < 25 ? ' · aim for 25 or more' : ''}</span>
