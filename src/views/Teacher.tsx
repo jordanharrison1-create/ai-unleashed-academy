@@ -306,6 +306,7 @@ export default function Teacher() {
           </Reveal>
         </div>
         <div className="stack" style={{ marginTop: 24, gap: 24 }}>
+          <ExitTickets s={s} />
           <Rubric s={s} />
           <Impact s={s} />
         </div>
@@ -770,5 +771,50 @@ function TeacherStart({ openLesson }: { openLesson: () => void }) {
         </div>
       </Reveal>
     </section>
+  )
+}
+
+const TICKET_LABS: Record<string, string> = { brain: 'Build a Brain', lm: 'Language Model', gym: 'Prompt Gym', hunt: 'Hallucination Hunt', bias: 'Bias Detective', what: 'AI Uncovered', future: 'Future Me', build: 'App Studio', log: 'AI Use Log' }
+const SAMPLE_TICKETS: { who: string; lab: string; text: string; flag?: boolean }[] = [
+  { who: 'Cian O.', lab: 'brain', text: 'It only learns what the examples have in common. When I fed it rubbish labels it got really confident and really wrong.' },
+  { who: 'Saoirse K.', lab: 'brain', text: 'AI learns from loads of examples and guesses.' },
+  { who: 'Niamh D.', lab: 'lm', text: 'I thought it looked things up. It actually just picks the next likely word, which is why it can sound right and be wrong.' },
+  { who: 'Oisín B.', lab: 'lm', text: 'Still not sure how it knows facts then?', flag: true },
+  { who: 'Róisín C.', lab: 'hunt', text: 'The Viking date was almost right, which is what made it so easy to miss. Almost right is still wrong.' },
+  { who: 'Eoin H.', lab: 'bias', text: 'The robot never saw gender, but the club question gave it away anyway. That was a proxy.' },
+  { who: 'Darragh F.', lab: 'hunt', text: 'idk', flag: true },
+  { who: 'Ava P.', lab: 'gym', text: 'Warnings made the biggest difference. Telling it what NOT to do fixed half my answer.' },
+]
+
+function ExitTickets({ s }: { s: State }) {
+  const [lab, setLab] = useState<string | null>(null)
+  const live = Object.entries(s.reflections ?? {}).filter(([k]) => k in TICKET_LABS).map(([k, t]) => ({ who: `${s.name || 'Demo student'} (live)`, lab: k, text: t, flag: t.trim().split(/\s+/).length < 4 }))
+  const all = [...live, ...SAMPLE_TICKETS]
+  const shown = lab ? all.filter((x) => x.lab === lab) : all
+  const labs = Array.from(new Set(all.map((x) => x.lab)))
+  const flagged = all.filter((x) => x.flag).length
+  return (
+    <Reveal className="card">
+      <div className="row spread" style={{ alignItems: 'flex-end' }}>
+        <div>
+          <div className="label">Exit tickets</div>
+          <h2 style={{ margin: '8px 0 0' }}>What your class wrote</h2>
+          <p className="small muted" style={{ margin: '6px 0 0' }}>Every lab ends with a one-line reflection. {flagged ? `${flagged} look thin or confused and are worth a quick word.` : ''}</p>
+        </div>
+        <div className="row" style={{ gap: 6 }}>
+          <button className={`chip ${lab === null ? 'on' : ''}`} onClick={() => setLab(null)}>All</button>
+          {labs.map((l) => <button key={l} className={`chip ${lab === l ? 'on' : ''}`} onClick={() => setLab(l)}>{TICKET_LABS[l]}</button>)}
+        </div>
+      </div>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: 12, marginTop: 16 }}>
+        {shown.map((x, i) => (
+          <div key={i} className="note" style={{ fontSize: 19, transform: `rotate(${i % 2 ? 0.7 : -0.7}deg)`, outline: x.flag ? '2px dashed #ff6b6b' : undefined, outlineOffset: 2 }}>
+            <b style={{ fontFamily: 'var(--sans)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '.06em', color: 'var(--purple)' }}>{x.who} · {TICKET_LABS[x.lab]}</b>
+            <br />{x.text}
+            {x.flag && <div className="tiny" style={{ fontFamily: 'var(--sans)', color: '#c23b3b', fontWeight: 700, marginTop: 4 }}>Check in with them</div>}
+          </div>
+        ))}
+      </div>
+    </Reveal>
   )
 }
