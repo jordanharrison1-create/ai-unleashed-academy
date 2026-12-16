@@ -36,6 +36,7 @@ export function Certificate() {
           <p style={{ margin: '14px 0 0' }}>This certifies that</p>
           <div className="hand" style={{ fontSize: 'clamp(34px, 5vw, 48px)', lineHeight: 1.1 }}>{s.name || 'Your name'}</div>
           <p style={{ margin: '6px auto 0', maxWidth: 460 }}>has completed all eleven Fundamentals modules: what AI is, how it learns, prompting, research and referencing, deepfakes, bias, the planet and careers, building with AI, and using AI honestly.</p>
+          {s.done['boss:win'] && <div className="pill" style={{ margin: '12px auto 0', background: '#15121f', color: '#d8f65a', fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>★ With distinction · final boss defeated</div>}
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginTop: 22, fontSize: 13 }}>
             <span><b>{date}</b><br />Date</span>
             <span><b>{s.xp.toLocaleString('en-IE')} XP</b><br />Earned</span>
@@ -47,7 +48,7 @@ export function Certificate() {
         {earned ? (
           <button className="btn-gold" onClick={print}><Icon id="check" size={16} /> Print my certificate</button>
         ) : (
-          <span className="small"><b>{doneN} of {MODULES.length}</b> modules complete. Finish them all to unlock your certificate.</span>
+          <span className="small"><b>{doneN} of {MODULES.length}</b> modules complete. Finish them all to unlock your certificate. Beat the <a href="#boss">final boss</a> to add a distinction.</span>
         )}
         {msg && <span className="small muted">{msg}</span>}
       </div>
