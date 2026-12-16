@@ -274,6 +274,8 @@ export default function Teacher() {
               <Toggle k="coach" label="Prompt Gym coach" desc="AI feedback on student prompts" />
               <Toggle k="camera" label="Webcam in Build a Brain" desc="Video stays on the device and is never uploaded" />
               <Toggle k="leaderboard" label="Class leaderboard" desc="Show first names and scores for AI or Real?" />
+              <Toggle k="gemini" label="Open in school Gemini" desc="Students take a prompt to your school's Gemini, then paste the answer back to judge it. Only if your school allows students to use it." />
+              <Toggle k="copilot" label="Open in school Copilot" desc="The same with your school's Microsoft Copilot Chat (students 13+). Only if your school allows students to use it." />
               <Toggle k="liveAI" label="Live AI answers" desc={live.signedIn && live.config?.ai ? 'Real AI answers in Prompt Gym, through the school-safe gateway. Off by default.' : 'Turns on once the school-safe gateway is connected. Off by default.'} disabled={!(live.signedIn && live.config?.ai)} />
             </div>
           </Reveal>

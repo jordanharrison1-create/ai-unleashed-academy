@@ -24,7 +24,7 @@ export const config = {
   teacherDomains: list(env.TEACHER_DOMAINS),
 
   anthropicKey: env.ANTHROPIC_API_KEY ?? '',
-  aiModel: env.AI_MODEL || 'claude-opus-5-5',
+  aiModel: env.AI_MODEL || 'claude-haiku-5-5', // Jordan's pick for the pilot: fast, cheapest, with daily caps
   aiDailyLimit: Number(env.AI_DAILY_LIMIT ?? 30),
 
   /** Local testing only: lets you sign in as a teacher without Google or Microsoft. Never set this in production. */

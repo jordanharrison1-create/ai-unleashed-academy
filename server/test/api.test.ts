@@ -38,6 +38,7 @@ test('teacher creates a class, students join with the code, progress syncs to th
   const c = (await teacher('/api/classes', { method: 'POST', body: { name: 'TY Group A' } })).body.class
   assert.match(c.code, /^UNL-[A-Z2-9]{4}$/)
   assert.equal(c.settings.liveAI, false)
+  assert.equal(c.settings.gemini, false, 'school AI hand-off is off until the teacher confirms the school allows it')
 
   const aoife = s.agent()
   assert.equal((await aoife('/api/join', { method: 'POST', body: { code: 'unl-xxxx', name: 'Aoife' } })).status, 404)

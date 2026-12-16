@@ -74,7 +74,7 @@ const initial: State = {
   streakDays: [],
   aiOrReal: { day: '', answers: {} },
   business: defaultBusiness,
-  toggles: { coach: true, camera: true, liveAI: false, leaderboard: true },
+  toggles: { coach: true, camera: true, liveAI: false, leaderboard: true, gemini: true, copilot: true },
   log: [],
   reflections: {},
   xpDay: { day: '', xp: 0 },

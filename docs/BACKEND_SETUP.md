@@ -50,8 +50,14 @@ Many Irish schools' Microsoft 365 tenants block users from consenting to new app
 
 1. console.anthropic.com > create an organisation for AI Unleashed > Billing: add a card and set a monthly spend limit.
 2. API keys > create a key named "academy". Put it in `ANTHROPIC_API_KEY` on Render.
-3. Optional: `AI_MODEL` picks the model (default `claude-opus-5-5`; `claude-haiku-5-5` is far cheaper and fine for short answers). `AI_DAILY_LIMIT` caps answers per student per day (default 30).
+3. Optional: `AI_MODEL` picks the model. The default is `claude-haiku-5-5` (Jordan's choice for the pilot: fast and cheapest); `claude-sonnet-5-5` or `claude-opus-5-5` give richer answers at higher cost. `AI_DAILY_LIMIT` caps answers per student per day (default 30).
 4. Teachers then switch on **Live AI answers** in Safety controls for their class.
+
+## School Gemini and Copilot (free to run)
+
+Schools that already license Gemini (Google Workspace for Education) or Microsoft 365 Copilot Chat can use them alongside the built-in AI. There's nothing to set up on our side. A teacher switches on **Open in school Gemini** or **Open in school Copilot** in Safety controls, and only if the school lets students use that tool. In Prompt Gym, students then copy their prompt, open the tool signed in with their school account, paste the answer back, and judge it. The answer and their reflection go into their AI Use Log, so the teacher can see them.
+
+No other website can run a school's Gemini or Copilot licence, and their chat pages can't be embedded, so this hand-off is the way to use them. Both are off by default for every class.
 
 ## All settings
 

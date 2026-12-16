@@ -5,6 +5,7 @@ import { CHALLENGES, PILLARS, coachOffline, coachPrompt, type CoachResult } from
 import { award, complete, logActivity, useStore } from '../store'
 import { useBackend } from '../api/client'
 import { askLive, type LiveAnswer } from '../api/sync'
+import { SchoolAiHandoff } from '../components/schoolAi'
 
 const PCOL: Record<string, string> = { goal: '#7b3fe4', format: '#2f7fd8', warnings: '#b0533f', context: '#2f8f6b' }
 
@@ -140,6 +141,7 @@ export default function PromptGym() {
             ? `Live answers come through the school-safe gateway: personal details are stripped, unsafe requests are blocked, and your teacher can see what was asked.${answer?.remaining != null ? ` ${answer.remaining} answers left today.` : ''} AI can be wrong, so check anything important.`
             : 'Example answers written in advance. When your teacher switches on live AI, you see a real answer to your own prompt here.'}
         </p>
+        <SchoolAiHandoff task={ch.title} prompt={text} purpose="Brainstorming ideas" doneKey={`gym:${ch.id}`} />
         <a href="#ai-log" className="card lime" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 14, alignItems: 'center', marginTop: 20, textDecoration: 'none', color: 'inherit' }}>
           <Icon id="factcheck" size={26} />
           <span>
