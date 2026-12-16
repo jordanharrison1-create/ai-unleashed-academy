@@ -1,6 +1,6 @@
 import { CountUp, Icon, Medals, NeuralField, Reveal, Ring, Tilt } from '../components/ui'
 import { MODULES, PULSE, SKILLS, ALL_BADGES } from '../data/content'
-import { level, streak, today, useStore, xpToday, type State } from '../store'
+import { level, setState, streak, today, useStore, xpToday, type State } from '../store'
 import { ClassQuest, DailyQuests, EventBanner, League, Tour, rank } from '../components/game'
 import { LabScene, Robot, type SceneKind } from '../components/scenes'
 import { DailyRecall } from '../components/recall'
@@ -156,6 +156,15 @@ export default function StudentHome() {
 
       <Tour />
       <section className="wrap" style={{ paddingTop: 28 }}>
+        {s.nudge && (
+          <div className="card lime row spread" role="status" style={{ marginBottom: 16, animation: 'pop2 .4s both' }}>
+            <span className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
+              <span style={{ fontSize: 24 }} aria-hidden="true">👋</span>
+              <span><b>Your teacher sent you a nudge.</b> {s.nudge.text}</span>
+            </span>
+            <button className="btn-sm" onClick={() => setState(() => ({ nudge: null }))}>Thanks</button>
+          </div>
+        )}
         <EventBanner />
       </section>
       <section className="wrap section" style={{ paddingBottom: 0, paddingTop: 28 }}>

@@ -38,6 +38,7 @@ export type State = {
   freezeWeek: string
   spark: { colour: string; gear: string }
   confidence?: { start?: number[]; end?: number[] }
+  nudge?: { text: string; t: number } | null
 }
 
 export type AiLogEntry = { id: number; date: string; tool: string; purpose: string; task: string; prompt: string; output: string; changes: string }

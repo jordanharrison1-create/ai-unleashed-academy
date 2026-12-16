@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { CountUp, Icon, Mark, NeuralField, Reveal, Ring, Tilt, VideoSlot } from '../components/ui'
 import { ACTIVITIES, ALIGNMENT, ALL_BADGES, COVERAGE, FRAMEWORKS, MODULES, DEMO_CLASS, DEMO_LOG, ENGAGEMENT, MISCONCEPTIONS, SCHEME, SKILLS, VIDEOS, type Student } from '../data/content'
 import { LESSONS, type Lesson } from '../data/lessons'
-import { setState, today, useStore, type State } from '../store'
+import { getState, setState, today, useStore, type State } from '../store'
 import { LogoMark } from './Business'
 import { STATEMENTS } from '../components/confidence'
 import { Radar, skillScores } from './StudentHome'
@@ -26,7 +26,17 @@ function liveStudent(s: State): Student {
 export default function Teacher() {
   const s = useStore((x) => x)
   const [lesson, setLesson] = useState<Lesson | null>(null)
-  const [nudged, setNudged] = useState<string[]>([])
+  const [nudged, setNudgedRaw] = useState<string[]>([])
+  const setNudged = (f: string[] | ((n: string[]) => string[])) => setNudgedRaw((prev) => {
+    const next = typeof f === 'function' ? f(prev) : f
+    const liveName = next.find((n) => n.includes('(live)') && !prev.includes(n))
+    if (liveName) {
+      const st = liveStudent(getState())
+      const j = st.status.findIndex((v) => v !== 2)
+      setState(() => ({ nudge: { text: j >= 0 ? `Keep going with ${ACTIVITIES[j].label}. You've got this.` : 'Brilliant work. Try the final boss next.', t: Date.now() } }))
+    }
+    return next
+  })
   const [filter, setFilter] = useState<number | null>(null)
   const [open, setOpen] = useState<Student | null>(null)
   const students = useMemo(() => [liveStudent(s), ...DEMO_CLASS], [s])
